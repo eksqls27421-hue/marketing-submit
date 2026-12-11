@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>마케팅 제출 서류</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📋</text></svg>">
+<style>
+  :root{--ink:#1d1d1f;--sub:#6e6e73;--line:#e3e3e8;--bg:#f5f5f7;--card:#fff;--pt:#1f6f5c;--pt-soft:#e6f2ee;--err:#c62828}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;font-size:16px;line-height:1.5}
+  .wrap{max-width:820px;margin:0 auto;padding:20px 16px 120px}
+  #formView,#doneView{max-width:560px;margin:0 auto}
+  header h1{font-size:22px;margin:4px 0 2px;letter-spacing:-.3px}
+  header p{margin:0 0 20px;color:var(--sub);font-size:14px}
+  .notice{background:#fff;border:1px solid var(--line);border-left:4px solid var(--pt);border-radius:12px;padding:14px 16px;margin:8px 0 18px;font-size:14.5px}
+  .notice p{margin:0 0 4px}.notice p:last-child{margin:0}
+  .notice .b{font-weight:600}
+  .notice .red{color:#d32f2f;font-weight:700;margin-top:8px}
+  .pick{font-weight:700;margin:0 0 10px}
+  .grp{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin:14px 2px 0;padding-top:12px;border-top:1px solid var(--line)}
+  .grp b{font-size:16px}
+  .grp span{color:var(--sub);font-size:13px}
+  .forms{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .form-card{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font:inherit;color:inherit;cursor:pointer}
+  .form-card:active{background:var(--pt-soft)}
+  .form-card .ic{font-size:26px;width:44px;height:44px;border-radius:12px;background:var(--pt-soft);display:flex;align-items:center;justify-content:center;flex:none}
+  .form-card b{display:block;font-size:16px;word-break:keep-all}
+  .form-card span{display:block;color:var(--sub);font-size:13px;word-break:keep-all}
+  .form-card .arr{margin-left:auto;color:#b0b0b5;font-size:20px}
+  .form-card.wide{grid-column:1/-1}
+  .gate{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 16px;text-align:center}
+  .gate b{display:block;font-size:16px;margin-bottom:10px}
+  .gate input{text-align:center;font-size:22px;letter-spacing:6px;max-width:220px;margin:0 auto 10px;display:block}
+  .gate button{border:0;border-radius:10px;background:var(--pt);color:#fff;font:inherit;font-weight:600;padding:12px 28px;cursor:pointer}
+  .gate .err{min-height:1.2em}
+  @media(max-width:600px){.forms{grid-template-columns:minmax(0,1fr)}}
+  .back{background:none;border:0;color:var(--pt);font:inherit;font-size:15px;padding:6px 0;margin-bottom:6px;cursor:pointer}
+  .field{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 16px;margin-bottom:10px}
+  .field label.lb{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+  .req{color:var(--err);margin-left:3px}
+  .help{color:var(--sub);font-size:13px;margin:-4px 0 8px}
+  input[type=text],input[type=tel],input[type=email],input[type=url],input[type=number],input[type=date],input[type=password],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);appearance:none;-webkit-appearance:none}
+  select{background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(135deg,#888 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+  textarea{min-height:110px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--pt);border-color:transparent}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer}
+  .opts input{accent-color:var(--pt);width:18px;height:18px;margin:0}
+  .othertext{margin-top:8px}
+  .pairbox > .lb{display:block;font-weight:600;font-size:15px;margin-bottom:10px}
+  .pairgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .pairgrid.three > .field:first-child{grid-column:1/-1}
+  .pairgrid.stack{grid-template-columns:minmax(0,1fr)}
+  .pairbox .field{border:0;padding:0;margin:0;background:none;border-radius:0;min-width:0}
+  .pairbox .field .lb{font-size:13px;color:var(--sub);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:20px}
+  .pairbox .field.bad .lb,.pairbox .field.bad .err{color:var(--err)}
+  .pairbox textarea{min-height:96px}
+  .pairbox .linkrow{margin-top:6px}
+  .pairbox .help{font-size:12.5px}
+  input[type=number]{-moz-appearance:textfield}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .opts label:has(input:checked){border-color:var(--pt);background:var(--pt-soft);font-weight:600}
+  .photo-btn{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px dashed #b9c9c3;border-radius:12px;padding:18px;color:var(--pt);font-weight:600;cursor:pointer;background:#fafcfb}
+  .photo-btn input{display:none}
+  .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+  .thumb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eee}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .pdfthumb{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:11.5px;line-height:1.3;word-break:break-all;background:#fff4f0;color:#b3402a}
+  .thumb button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:24px;padding:0;cursor:pointer}
+  .count{font-size:13px;color:var(--sub);margin-top:6px}
+  .vids{display:grid;gap:6px;margin-top:10px}
+  .vid{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+  .vid span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vid small{color:var(--sub);flex:none}
+  .vid button{flex:none;width:26px;height:26px;border-radius:50%;border:0;background:#eee;font-size:14px;cursor:pointer}
+  .field.bad{border-color:var(--err)}
+  .err{color:var(--err);font-size:13px;margin-top:6px}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(245,245,247,.96);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .bar .in{max-width:560px;margin:0 auto}
+  .submit{width:100%;border:0;border-radius:12px;background:var(--pt);color:#fff;font:inherit;font-size:17px;font-weight:700;padding:15px;cursor:pointer}
+  .submit:disabled{opacity:.55}
+  .btnrow{display:flex;gap:8px;align-items:stretch}
+  .btnrow .submit{flex:1}
+  .backsm{flex:none;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--sub);font:inherit;font-size:14px;font-weight:600;padding:0 14px;cursor:pointer}
+  .progress{height:6px;background:#dfe7e4;border-radius:3px;overflow:hidden;margin-bottom:8px;display:none}
+  .progress i{display:block;height:100%;width:0;background:var(--pt);transition:width .2s}
+  .status{font-size:13px;color:var(--sub);text-align:center;margin-bottom:6px;min-height:0}
+  .done{text-align:center;padding:60px 10px}
+  .done .big{font-size:54px}
+  .done h2{margin:10px 0 6px}
+  .done p{color:var(--sub);margin:0 0 24px;word-break:break-all}
+  .ghost{border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px 18px;font:inherit;font-weight:600;cursor:pointer;width:100%;margin-bottom:8px}
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  .sheet .panel{background:var(--bg);width:100%;max-width:560px;max-height:92vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column}
+  @media(min-width:600px){.sheet{align-items:center}.sheet .panel{border-radius:18px;max-height:88vh}}
+  .sheet .head{padding:18px 18px 6px}
+  .sheet .head h2{margin:0;font-size:19px}
+  .sheet .head p{margin:4px 0 0;color:var(--sub);font-size:13.5px}
+  .sheet .body{overflow:auto;padding:8px 14px 12px}
+  .rv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+  .rv dt{font-size:12.5px;color:var(--sub);margin:0 0 2px}
+  .rv dd{margin:0 0 10px;font-size:15px;white-space:pre-wrap;word-break:break-word}
+  .rv dd:last-child{margin-bottom:0}
+  .rv dd.empty{color:#b0b0b5}
+  .rv .thumbs{margin-top:4px}
+  .sheet .foot{display:flex;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  .sheet .foot button{flex:1;border-radius:12px;padding:14px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+  .sheet .foot .edit{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .sheet .foot .go{background:var(--pt);border:0;color:#fff;flex:1.6}
+  .guide{background:#fff8e6;border:1px solid #f0d9a6;border-radius:14px;padding:14px 16px;margin:0 0 12px}
+  .guide b{display:block;font-size:14.5px;margin-bottom:6px}
+  .guide ul{margin:0;padding-left:18px;font-size:14px;line-height:1.55}
+  .guide li{margin:2px 0}
+  .linkrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:13.5px}
+  .linkrow a{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--ink);text-decoration:none;background:#fff;font-weight:600}
+  .linkrow .st{color:var(--sub)}
+  .linkrow .ok{color:var(--pt);font-weight:600}
+  #placeStatus,.kakaoSt{flex-basis:100%;min-height:3em}
+  .menu{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#fafafa}
+  .menu .mh{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:8px}
+  .menu .mh button{border:0;background:none;color:var(--sub);font:inherit;font-size:13px;cursor:pointer}
+  .menu input,.menu textarea{margin-bottom:6px}
+  .menu textarea{min-height:70px}
+  .menu .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  .menu .photo-btn{padding:12px}
+  .addmenu{width:100%;margin-top:10px;border:1.5px dashed #b9c9c3;background:#fff;color:var(--pt);border-radius:12px;padding:12px;font:inherit;font-weight:700;cursor:pointer}
+  .aibox{background:linear-gradient(135deg,#eef4ff,#f4effe);border:1px solid #d9e0f5;border-radius:14px;padding:14px;margin-bottom:10px}
+  .aibtn{width:100%;border:0;border-radius:12px;background:#4b5bdc;color:#fff;font:inherit;font-size:16px;font-weight:700;padding:13px;cursor:pointer}
+  .aibtn:disabled{opacity:.6}
+  .aist{font-size:13px;color:var(--sub);margin-top:8px}
+  .aitag{display:inline-block;font-size:11.5px;font-weight:600;color:#4b5bdc;background:#eef0ff;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+  .trbtn{border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:#fff;color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+  .trbtn:disabled{opacity:.6}
+  .adminq{margin-bottom:4px}
+  .rv dd a{color:var(--pt);word-break:break-all}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- 홈: 양식 고르기 -->
+  <section id="home">
+    <header>
+      <h1 id="siteTitle">마케팅 제출 서류</h1>
+    </header>
+    <div class="notice" id="notice"></div>
+    <p class="pick">작성할 양식을 골라주세요</p>
+    <div class="forms" id="formList"></div>
+  </section>
+
+  <!-- 양식 작성 -->
+  <section id="formView" class="hidden">
+    <button class="back" id="backBtn">‹ 양식 목록</button>
+    <header>
+      <h1 id="fTitle"></h1>
+      <p id="fDesc"></p>
+    </header>
+    <form id="theForm" novalidate></form>
+  </section>
+
+  <!-- 완료 -->
+  <section id="doneView" class="hidden">
+    <div class="done">
+      <div class="big">✅</div>
+      <h2>제출 완료!</h2>
+      <p id="doneMsg"></p>
+      <button class="ghost" id="againBtn">같은 양식 하나 더 작성</button>
+      <button class="ghost" id="homeBtn">다른 양식 고르기</button>
+    </div>
+  </section>
+</div>
+
+<div class="sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="panel">
+    <div class="head">
+      <h2 id="sheetTitle">이렇게 전송돼요</h2>
+      <p>내용을 확인하고 <b>전송하기</b>를 눌러주세요. 고칠 게 있으면 수정하기를 눌러주세요.</p>
+    </div>
+    <div class="body" id="sheetBody"></div>
+    <div class="foot">
+      <button type="button" class="edit" id="editBtn">수정하기</button>
+      <button type="button" class="go" id="sendBtn">전송하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="bar hidden" id="bar">
+  <div class="in">
+    <div class="progress" id="prog"><i></i></div>
+    <div class="status" id="status"></div>
+    <div class="btnrow">
+      <button class="backsm" id="barBack" type="button">‹ 뒤로</button>
+      <button class="submit" id="submitBtn" type="button">제출하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 서버(구글 Apps Script) 주소 — 화면은 여기(GitHub Pages)에, 저장·사진·시트·메일은 구글에서 처리 =====
+const API = 'https://script.google.com/macros/s/AKfycby8jgHNCf3hNAsDcwf8reYu1-W4d6A1yh49d3bUocVsdjwqT_CeI8tzt07dRkBFVAVHnA/exec';
+const ADMIN_PARAM = new URLSearchParams(location.search).get('admin') || '';
+let CONFIG = null, FORMS = [], COMMON = [];
+const MAX_SIDE = 1600, JPEG_Q = 0.85;
+const MAX_VIDEO = 40 * 1024 * 1024, CHUNK = 4 * 1024 * 1024; // 영상 1개 40MB, 4MB씩 나눠 올림
+let current = null;      // 현재 양식
+let photos = {};         // key -> [{name, dataUrl}]
+let busy = false;
+
+const $ = id => document.getElementById(id);
+function el(tag, attrs, kids){
+  const n = document.createElement(tag);
+  if (attrs) for (const k in attrs){
+    if (k === 'text') n.textContent = attrs[k];
+    else if (k === 'class') n.className = attrs[k];
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), attrs[k]);
+    else n.setAttribute(k, attrs[k]);
+  }
+  (kids || []).forEach(c => c && n.appendChild(c));
+  return n;
+}
+function store(k, v){ try{ if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v);}catch(e){ return null; } }
+function today(){ const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+function acode(){ return store('acode') || ''; }
+async function run(fn, ...args){
+  let r;
+  try {
+    const res = await fetch(API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({fn, args}) });
+    r = await res.json();
+  } catch (e){ throw new Error('인터넷 연결을 확인하고 다시 시도해주세요.'); }
+  if (r.error) throw new Error(r.error);
+  return r.result;
+}
+
+// ---------- 화면 전환 ----------
+function show(id){
+  ['home','formView','doneView'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+  $('bar').classList.toggle('hidden', id !== 'formView');
+  window.scrollTo(0,0);
+}
+
+// ---------- 홈 ----------
+function renderHome(){
+  if (CONFIG.title){ $('siteTitle').textContent = CONFIG.title; document.title = CONFIG.title; }
+  const nt = $('notice'); nt.innerHTML = '';
+  (CONFIG.notice || []).forEach(t => nt.appendChild(typeof t === 'string' ? el('p', {text:t}) : el('p', {text:t.text, class: t.red ? 'red' : (t.bold ? 'b' : '')})));
+  nt.classList.toggle('hidden', !(CONFIG.notice || []).length);
+  const list = $('formList'); list.innerHTML = '';
+  document.querySelector('#home .pick').classList.remove('hidden');
+  const card = f => el('button', {class:'form-card' + (f.wide ? ' wide' : ''), type:'button', onclick:() => openForm(f.id)}, [
+    el('div', {class:'ic', text: f.icon || '📝'}),
+    el('div', null, [el('b', {text:f.title}), f.desc ? el('span', {text:f.desc}) : null]),
+    el('div', {class:'arr', text:'›'})
+  ]);
+  const groups = (CONFIG.groups || []).slice();
+  const known = groups.map(g => g.id);
+  if (FORMS.some(f => known.indexOf(f.group) < 0)) groups.push({id:'__etc', title:'📁 기타'});
+  groups.forEach(g => {
+    const items = FORMS.filter(f => g.id === '__etc' ? known.indexOf(f.group) < 0 : f.group === g.id);
+    if (!items.length) return;
+    if (g.title) list.appendChild(el('div', {class:'grp'}, [el('b', {text:g.title}), g.desc ? el('span', {text:g.desc}) : null]));
+    items.forEach(f => list.appendChild(card(f)));
+  });
+  list.appendChild(el('div', {class:'grp'}, [el('b', {text:'📋 내가 보낸 서류'}), el('span', {text:'보낸 내용 다시 보기'})]));
+  list.appendChild(el('button', {class:'form-card wide', type:'button', onclick: renderMine}, [
+    el('div', {class:'ic', text:'📋'}),
+    el('div', null, [el('b', {text:'보낸 서류 확인하기'}), el('span', {text: myLocal().length ? '이 폰에서 보낸 ' + myLocal().length + '건 · 연락처로 다른 폰 내역도 찾기' : '연락처로 보낸 내역 찾기'})]),
+    el('div', {class:'arr', text:'›'})
+  ]));
+  show('home');
+}
+
+function gateBox(){
+  const inp = el('input', {type:'tel', inputmode:'numeric', maxlength:'10', placeholder:'••••', autocomplete:'off'});
+  const msg = el('div', {class:'err'});
+  const btn = el('button', {type:'button', text:'입장하기'});
+  const go = async () => {
+    const v = inp.value.trim(); if (!v){ msg.textContent = '입장 코드를 입력해주시기 바랍니다.'; return; }
+    btn.disabled = true; msg.textContent = '';
+    try {
+      if (await run('checkCode', v)){ store('acode', v); renderHome(); }
+      else { msg.textContent = '입장 코드가 맞지 않습니다. 카톡으로 받으신 코드를 확인해주시기 바랍니다.'; inp.select(); }
+    } catch (e){ msg.textContent = '확인하지 못했습니다. 잠시 후 다시 눌러주시기 바랍니다.'; }
+    finally { btn.disabled = false; }
+  };
+  btn.addEventListener('click', go);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  setTimeout(() => inp.focus(), 50);
+  return el('div', {class:'gate'}, [el('b', {text:'🔒 입장 코드를 입력해주시기 바랍니다'}), inp, msg, btn]);
+}
+function codeExpired(e){
+  if (e && e.message && e.message.indexOf('CODE:') >= 0){ try{ localStorage.removeItem('acode'); }catch(_){} alert(e.message.replace('CODE: ', '')); renderHome(); return true; }
+  return false;
+}
+
+// ---------- 양식 ----------
+function openForm(id){
+  current = FORMS.find(f => f.id === id);
+  lastAuto = ''; lastKakao = '';
+  photos = {};
+  $('fTitle').textContent = current.title;
+  $('fDesc').textContent = current.desc || '';
+  const form = $('theForm'); form.innerHTML = '';
+
+  // 작성 전 안내 박스
+  if (current.notice && current.notice.length){
+    form.appendChild(el('div', {class:'guide'}, [
+      el('b', {text:'📌 작성 전 확인해주세요'}),
+      el('ul', null, current.notice.map(t => el('li', {text:t})))
+    ]));
+  }
+
+  // 매장명 (항상 맨 위, 기기에 기억)
+  const storeInput = el('input', {type:'text', name:'__store', value: savedStore(), placeholder:'매장명 입력', autocomplete:'organization'});
+  form.appendChild(fieldBox({key:'__store', label:'매장명 (한글)', required:true, help: current.storeHelp || '예) 스케줄 성수점 · 한 번 입력하면 다음부터 자동으로 채워집니다.'}, storeInput));
+  let findTimer = null;
+  const findAll = () => { autoFindPlace(); autoFindKakao(); autoFillKakao(); };
+  storeInput.addEventListener('input', () => { clearTimeout(findTimer); findTimer = setTimeout(findAll, 900); updateSearchLinks(); });
+  storeInput.addEventListener('blur', () => { clearTimeout(findTimer); findAll(); });
+
+  const fl = allFields();
+  for (let i = 0; i < fl.length; i++){
+    const f = fl[i], g = fl[i+1];
+    if (f.pairNext && g){
+      const h3 = g.pairNext === '+' ? fl[i+2] : null;
+      form.appendChild(pairBox(f, g, h3)); i += h3 ? 2 : 1;
+    }
+    else form.appendChild(renderField(f));
+  }
+  if (CONFIG.ai && current.fields.some(f => f.ai || f.kakao)){
+    const pf = (current.aiAfter && form.querySelector('.field[data-key="'+current.aiAfter+'"]')) || form.querySelector('.field[data-key="placeUrl"]') || form.querySelector('.field[data-key="kakaoUrl"]'); const box = aiBox();
+    if (pf) pf.after(box); else form.appendChild(box);
+  }
+  updateSearchLinks();
+  if (storeInput.value && !(form.querySelector('[name="placeUrl"]') || {}).value) autoFindPlace();
+  if (storeInput.value){ autoFindKakao(); autoFillKakao(); }
+  setStatus(''); setProgress(null);
+  $('submitBtn').disabled = false;
+  show('formView');
+}
+
+function allFields(){
+  const hide = current.hide || [];
+  return COMMON.filter(f => hide.indexOf(f.key) < 0 && (!f.onlyIn || f.onlyIn.indexOf(current.id) >= 0))
+    .concat(current.fields);
+}
+function fieldBox(f, ...inputs){
+  const box = el('div', {class:'field', 'data-key': f.key});
+  const lb = el('label', {class:'lb', text: f.label});
+  if (f.required) lb.appendChild(el('span', {class:'req', text:'*'}));
+  box.appendChild(lb);
+  if (f.help) box.appendChild(el('div', {class:'help', text: f.help}));
+  inputs.forEach(i => box.appendChild(i));
+  return box;
+}
+
+function pairBox(f, g, h3){
+  const sub = x => renderField(Object.assign({}, x, {label: x.short || x.label, help: '', inPair: true}));
+  const helps = [f.help, g.help, h3 && h3.help].filter(Boolean);
+  return el('div', {class:'field pairbox', 'data-key': 'pair_' + f.key}, [
+    el('div', {class:'lb', text: f.pairNext}),
+    helps.length ? el('div', {class:'help', text: helps.join(' ')}) : null,
+    el('div', {class:'pairgrid' + (h3 ? ' three' : '') + (f.key === 'address' && g.key === 'addressEn' ? ' stack' : '')}, [sub(f), sub(g), h3 ? sub(h3) : null])
+  ]);
+}
+function renderField(f){
+  const ph = f.placeholder || '';
+  switch (f.type){
+    case 'textarea': return fieldBox(f, el('textarea', {name:f.key, placeholder:ph}));
+    case 'email':    return fieldBox(f, el('input', {type:'email', name:f.key, inputmode:'email', autocomplete:'email', placeholder:ph, value: f.remember ? (remembered(f.key)) : ''}));
+    case 'url': {
+      const uin = linkInput(el('input', {type:'url', name:f.key, inputmode:'url', placeholder:ph}));
+      if (f.auto === 'kakao'){ uin.dataset.kakao = '1'; uin.addEventListener('input', () => { uin.dataset.auto = ''; }); }
+      const kids = [uin];
+      if (f.search) kids.push(el('div', {class:'linkrow'}, [el('a', {class:'search-link', 'data-engine': f.search, target:'_blank', rel:'noopener', href:'#', text: f.search === 'kakao' ? '🔍 카카오맵에서 찾기' : f.search === 'google' ? '🔍 구글 지도에서 찾기' : '🔍 네이버에서 찾기'}), el('span', {class:'st' + (f.auto === 'kakao' ? ' kakaoSt' : ''), text: f.search === 'google' ? '구글 지도 → 매장 → 공유 → 링크 복사 후 붙여넣으시면 됩니다.' : '매장 페이지 → 공유 → 복사 후 그대로 붙여넣으시면 링크만 자동으로 남습니다.'})]));
+      return fieldBox(f, ...kids);
+    }
+    case 'place': {
+      const input = el('input', {type:'url', name:f.key, inputmode:'url', placeholder:'https://naver.me/… 링크', value: remembered(f.key)});
+      linkInput(input);
+      input.addEventListener('input', () => { input.dataset.auto = ''; });
+      const row = el('div', {class:'linkrow'}, [
+        el('a', {class:'search-link', 'data-engine':'naver', target:'_blank', rel:'noopener', href:'#', text:'🔍 네이버에서 찾기'}),
+        el('span', {class:'st', id:'placeStatus', text:'🔍 네이버에서 찾기 → 매장 → 공유 → 복사 후 그대로 붙여넣으시면 링크만 자동으로 남습니다.'})
+      ]);
+      return fieldBox(f, input, row);
+    }
+    case 'menus': {
+      const wrap = el('div', {class:'menus', id:'mn_'+f.key});
+      const add = el('button', {type:'button', class:'addmenu', text:'+ 메뉴 추가', onclick:() => addMenu(f)});
+      const box = fieldBox(f, wrap, add);
+      setTimeout(() => { for (let i = 0; i < (f.min || 1); i++) addMenu(f); }, 0);
+      return box;
+    }
+    case 'tel':      return fieldBox(f, el('input', {type:'tel', name:f.key, inputmode:'tel', placeholder:ph, value: f.remember ? (remembered(f.key)) : ''}));
+    case 'number': {
+      const inp = el('input', {type:'number', name:f.key, inputmode:'numeric', min:'0', step:'1', placeholder:ph});
+      inp.addEventListener('keydown', e => { if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault(); });
+      inp.addEventListener('input', () => { if (inp.value.indexOf('-') >= 0 || Number(inp.value) < 0) inp.value = String(Math.abs(Number(inp.value) || 0)); });
+      return fieldBox(f, inp);
+    }
+    case 'pin': {
+      const inp = el('input', {type:'password', name:f.key, inputmode:'numeric', maxlength:'4', autocomplete:'new-password', placeholder:'숫자 4자리'});
+      inp.addEventListener('input', () => { inp.value = inp.value.replace(/[^0-9]/g, '').slice(0, 4); });
+      return fieldBox(f, inp);
+    }
+    case 'date':     return fieldBox(f, el('input', {type:'date', name:f.key, value: f.defaultToday === false ? '' : today()}));
+    case 'select': {
+      const s = el('select', {name:f.key}, [el('option', {value:'', text:'선택해주세요'})]);
+      (f.options||[]).forEach(o => s.appendChild(el('option', {value:o, text:o})));
+      return fieldBox(f, s);
+    }
+    case 'radio': {
+      const wrap = el('div', {class:'opts'});
+      (f.options||[]).forEach(o => wrap.appendChild(el('label', null, [el('input', {type:'radio', name:f.key, value:o}), document.createTextNode(o)])));
+      return fieldBox(f, wrap);
+    }
+    case 'checkbox': {
+      const wrap = el('div', {class:'opts'});
+      (f.options||[]).forEach(o => wrap.appendChild(el('label', null, [el('input', {type:'checkbox', name:f.key, value:o}), document.createTextNode(o)])));
+      if (!f.other) return fieldBox(f, wrap);
+      const oc = el('input', {type:'checkbox', name:f.key, value:'__other'});
+      const ot = el('input', {type:'text', name:f.key + '__other', class:'othertext hidden', placeholder: f.other + ' 직접 입력'});
+      oc.addEventListener('change', () => { ot.classList.toggle('hidden', !oc.checked); if (oc.checked) ot.focus(); });
+      ot.addEventListener('input', () => { if (ot.value.trim()) clearErr(f.key); });
+      wrap.appendChild(el('label', null, [oc, document.createTextNode(f.other)]));
+      return fieldBox(f, wrap, ot);
+    }
+    case 'photo': {
+      photos[f.key] = [];
+      const input = el('input', {type:'file', accept: f.pdf ? 'image/*,application/pdf,.pdf' : 'image/*', multiple:'multiple'});
+      input.addEventListener('change', e => addPhotos(f, e.target.files).then(() => { input.value = ''; }));
+      const btn = el('label', {class:'photo-btn'}, [document.createTextNode(f.pdf ? '📷 사진 · 📄 PDF 추가' : '📷 사진 추가'), input]);
+      return fieldBox(f, btn, el('div', {class:'thumbs', id:'th_'+f.key}), el('div', {class:'count', id:'ct_'+f.key}));
+    }
+    case 'video': {
+      photos[f.key] = [];
+      const input = el('input', {type:'file', accept:'video/*', multiple:'multiple'});
+      input.addEventListener('change', e => { addVideos(f, e.target.files); input.value = ''; });
+      const btn = el('label', {class:'photo-btn'}, [document.createTextNode('🎬 영상 추가'), input]);
+      return fieldBox(f, btn, el('div', {class:'vids', id:'th_'+f.key}), el('div', {class:'count', id:'ct_'+f.key}));
+    }
+    default: {
+      const inp = el('input', {type:'text', name:f.key, placeholder:ph, value: f.remember ? (remembered(f.key)) : ''});
+      if (!f.tr) return fieldBox(f, inp);
+      const src = f.from === '__store' ? '매장명' : '한글 주소';
+      const lang = f.tr === 'en' ? '영문' : f.tr === 'zh-CN' ? '중국어' : '영문·중국어';
+      const btn = el('button', {type:'button', class:'trbtn', text: f.inPair ? '🔤 ' + lang + ' 자동 번역' : '🔤 ' + src + '으로 ' + lang + ' 자동 번역'});
+      const st = el('span', {class:'st'});
+      btn.addEventListener('click', () => doTranslate(f, inp, btn, st));
+      return fieldBox(f, inp, el('div', {class:'linkrow'}, [btn, st]));
+    }
+  }
+}
+
+// ---------- 링크 정리: 공유 문구를 통째로 붙여넣어도 링크만 남김 ----------
+function extractUrl(v){
+  const m = String(v || '').match(/https?:\/\/[^\s"'<>]+/);
+  return m ? m[0].replace(/[),.\]]+$/, '') : '';
+}
+function linkInput(inp){
+  const fix = () => {
+    const raw = inp.value; const url = extractUrl(raw);
+    if (url && url !== raw.trim()){
+      inp.value = url;
+      const row = inp.parentNode && inp.parentNode.querySelector('.st');
+      if (row){ row.className = 'ok'; row.textContent = '✅ 링크만 남겼습니다. 맞는지 확인해주시기 바랍니다.'; }
+    }
+  };
+  inp.addEventListener('paste', () => setTimeout(fix, 0));
+  inp.addEventListener('input', fix);
+  inp.addEventListener('blur', fix);
+  return inp;
+}
+
+// ---------- 링크 찾기 ----------
+function remembered(k){ const v = store('f_'+k) || ''; if (/테스트|0000-0000/.test(v)){ try{ localStorage.removeItem('f_'+k); }catch(e){} return ''; } return v; }
+function savedStore(){ const v = store('storeName') || ''; if (v.indexOf('테스트') >= 0){ try{ localStorage.removeItem('storeName'); }catch(e){} return ''; } return v; }
+function storeNameNow(){ const i = document.querySelector('[name="__store"]'); return i ? i.value.trim() : ''; }
+function updateSearchLinks(){
+  const q = storeNameNow();
+  document.querySelectorAll('.search-link').forEach(a => {
+    a.href = a.dataset.engine === 'google' ? 'https://www.google.com/maps/search/' + encodeURIComponent(q) : a.dataset.engine === 'kakao'
+      ? 'https://map.kakao.com/?q=' + encodeURIComponent(q)
+      : 'https://search.naver.com/search.naver?query=' + encodeURIComponent(q);
+  });
+}
+let lastFind = '';
+let lastAuto = '';
+async function autoFillKakao(){
+  if (!current || !current.fields.some(f => f.kakao)) return;
+  const q = storeNameNow(); const fid = current.id;
+  if (q.length < 2 || q + '|' + fid === lastAuto) return;
+  lastAuto = q + '|' + fid;
+  const form = $('theForm');
+  try {
+    const r = await run('autoFill', fid, q, acode());
+    if (r && r.vals && storeNameNow() === q && current && current.id === fid) Object.keys(r.vals).forEach(k => {
+      const i = form.querySelector('[name="'+k+'"]'); if (!i) return;
+      if (i.value.trim() && i.dataset.auto !== '1') return; // 직접 쓴 값은 그대로
+      i.value = r.vals[k]; i.dataset.auto = '1'; markAuto(k); clearErr(k);
+      if (!i.dataset.watch){ i.dataset.watch = '1'; i.addEventListener('input', () => { i.dataset.auto = ''; }); }
+    });
+  } catch (e){ codeExpired(e); }
+  // 중국 양식은 매장명만 넣으면 AI 칸(매장명 영문·중국어, 어필 포인트, 키워드 등)까지 자동으로 채움
+  if (CONFIG.ai && aiUI && document.contains(aiUI.btn) && current && current.id === fid && current.group === 'china' && storeNameNow() === q && !aiUI.btn.disabled) runAi(aiUI.btn, aiUI.st);
+}
+function markAuto(key){
+  const b = document.querySelector('.field[data-key="'+key+'"]');
+  if (b && !b.querySelector('.aitag')) b.querySelector('.lb').appendChild(el('span', {class:'aitag', text: b.closest('.pairbox') ? '✨ 자동' : '✨ 자동 입력 · 확인해주세요'}));
+}
+let lastKakao = '';
+async function autoFindKakao(){
+  const input = document.querySelector('input[data-kakao="1"]'); if (!input) return;
+  const st = input.parentNode.querySelector('.kakaoSt');
+  const q = storeNameNow();
+  if (q.length < 2 || q === lastKakao) return;
+  if (input.value && input.dataset.auto !== '1') return; // 직접 넣은 링크는 건드리지 않음
+  lastKakao = q;
+  if (st){ st.className = 'st kakaoSt'; st.textContent = '카카오맵에서 찾는 중…'; }
+  try {
+    const r = await run('findKakaoPlace', q, acode());
+    if (storeNameNow() !== q) return;
+    if (r && r.url){
+      input.value = r.url; input.dataset.auto = '1'; clearErr(input.name);
+      if (st){ st.className = 'ok kakaoSt'; st.textContent = '✅ ' + r.name + (r.address ? ' · ' + r.address : '') + ' — 맞는 매장인지 확인해주세요'; }
+    } else if (st){ st.className = 'st kakaoSt'; st.textContent = '자동으로 찾지 못했습니다. 카카오맵에서 찾기 → 매장 → 공유 → 복사 후 붙여넣어 주시기 바랍니다.'; }
+  } catch (e){
+    if (codeExpired(e)) return;
+    if (st){ st.className = 'st kakaoSt'; st.textContent = '자동으로 찾지 못했습니다. 카카오맵에서 찾기 → 매장 → 공유 → 복사 후 붙여넣어 주시기 바랍니다.'; }
+  }
+}
+// 자동으로 못 찾으면 매장명으로 네이버 지도 검색 링크를 넣어둠 (핸드폰에서 링크 복사가 어려워서)
+function naverFallback(input, st, q){
+  if (storeNameNow() !== q || (input.value && input.dataset.auto !== '1')) return;
+  input.value = 'https://map.naver.com/p/search/' + encodeURIComponent(q); input.dataset.auto = '1'; clearErr('placeUrl');
+  st.className = 'ok'; st.textContent = '✅ 매장명으로 네이버 지도 링크를 넣어뒀어요. 정확한 매장 링크가 있으면 바꿔 넣어주세요. (몰라도 괜찮아요)';
+}
+async function autoFindPlace(){
+  const input = document.querySelector('[name="placeUrl"]'); const st = $('placeStatus');
+  const q = storeNameNow();
+  if (!input || !st || q.length < 2 || q === lastFind) return;
+  if (input.value && input.dataset.auto !== '1') return; // 직접 넣은 링크는 건드리지 않음
+  lastFind = q;
+  st.className = 'st'; st.textContent = '네이버 플레이스 찾는 중…';
+  try {
+    const r = await run('findNaverPlace', q);
+    if (storeNameNow() !== q) return;
+    if (r && r.url){
+      input.value = r.url; input.dataset.auto = '1'; clearErr('placeUrl');
+      st.className = 'ok'; st.textContent = '✅ ' + r.name + (r.address ? ' · ' + r.address : '') + ' — 맞는지 확인해주세요';
+    } else naverFallback(input, st, q);
+  } catch (e){
+    naverFallback(input, st, q);
+  }
+}
+
+// ---------- 번역 ----------
+async function doTranslate(f, inp, btn, st){
+  const srcInput = document.querySelector('[name="' + f.from + '"]');
+  const text = srcInput ? srcInput.value.trim() : '';
+  if (!text){ st.textContent = (f.from === '__store' ? '매장명' : '한글 주소') + '을 먼저 입력해주시기 바랍니다.'; return; }
+  btn.disabled = true; st.textContent = '번역 중…';
+  try {
+    const r = await run('translateText', text, f.tr, acode());
+    if (r){ inp.value = r; clearErr(f.key); st.textContent = '✅ 번역했습니다. 맞는지 확인해주시기 바랍니다.'; }
+    else st.textContent = '번역하지 못했습니다. 직접 적어주시기 바랍니다.';
+  } catch (e){
+    if (codeExpired(e)) return;
+    st.textContent = '번역하지 못했습니다. 직접 적어주시기 바랍니다.' + (e && e.message ? ' (' + e.message + ')' : '');
+  } finally { btn.disabled = false; }
+}
+
+// ---------- AI 자동 채우기 ----------
+let aiUI = null;
+function aiBox(){
+  const btn = el('button', {type:'button', class:'aibtn', text:'✨ AI로 자동 채우기'});
+  const st = el('div', {class:'aist', text:'매장명만 넣고 누르면 빈칸을 자동으로 채워드립니다. 채운 내용은 꼭 확인하고 수정해 주시기 바랍니다.'});
+  btn.addEventListener('click', () => runAi(btn, st));
+  aiUI = {btn, st};
+  return el('div', {class:'aibox'}, [btn, st]);
+}
+async function runAi(btn, st){
+  const q = storeNameNow();
+  if (q.length < 2){ st.textContent = '매장명을 먼저 입력해주세요.'; return; }
+  const form = $('theForm'); const cur = {};
+  allFields().forEach(f => {
+    if (f.type === 'checkbox'){ const v = checkVals(form, f); if (v.length) cur[f.key] = v.join(', '); return; }
+    if (f.type === 'radio'){ const r = form.querySelector('[name="'+f.key+'"]:checked'); if (r) cur[f.key] = r.value; return; }
+    if (['photo','video','menus'].includes(f.type)) return;
+    const i = form.querySelector('[name="'+f.key+'"]'); if (i && i.value) cur[f.key] = i.value;
+  });
+  const mf = current.fields.find(f => f.type === 'menus');
+  if (mf) cur.__menus = menuRows(mf).map(r => ({name: r.name, price: r.price}));
+  btn.disabled = true; btn.textContent = '✨ AI가 찾아보는 중… (10~30초)';
+  try {
+    const r = await run('aiFill', current.id, q, (form.querySelector('[name="placeUrl"]') || {}).value || '', cur, acode());
+    let n = 0, kept = 0;
+    current.fields.forEach(f => {
+      if (!(f.ai || f.kakao) || f.type === 'menus') return;
+      const v = r && r[f.key]; if (!v) return;
+      const i = form.querySelector('[name="'+f.key+'"]'); if (!i) return;
+      if (i.value.trim()){ kept++; return; }
+      i.value = v; markAi(f.key); clearErr(f.key); n++;
+    });
+    if (mf && r && Array.isArray(r.__menus)) n += fillMenus(mf, r.__menus);
+    st.textContent = n ? '✅ ' + n + '개 칸을 채웠어요' + (kept ? ' (이미 쓴 ' + kept + '칸은 그대로 뒀어요)' : '') + '. ✨ 표시된 칸을 확인하고 고쳐주세요.'
+                       : 'AI가 채울 만한 정보를 찾지 못했어요. 직접 작성해주세요.';
+  } catch (e){
+    if (codeExpired(e)) return;
+    st.textContent = (e && e.message) || 'AI가 응답하지 않아요. 잠시 후 다시 눌러주세요.';
+  } finally {
+    btn.disabled = false; btn.textContent = '✨ AI로 자동 채우기';
+  }
+}
+function markAi(key){
+  const b = document.querySelector('.field[data-key="'+key+'"]');
+  if (b && !b.querySelector('.aitag')) b.querySelector('.lb').appendChild(el('span', {class:'aitag', text: b.closest('.pairbox') ? '✨ 자동' : '✨ 자동 입력 · 확인해주세요'}));
+}
+function fillMenus(f, list){
+  const wrap = $('mn_'+f.key); if (!wrap) return 0; let n = 0;
+  list.forEach((m, i) => {
+    if (!wrap.children[i] && wrap.children.length < (f.max || 12)) addMenu(f);
+    const c = wrap.children[i]; if (!c) return;
+    [['m-name','name'],['m-en','en'],['m-cn','cn'],['m-desc','desc']].forEach(([cls, k]) => {
+      const inp = c.querySelector('.' + cls);
+      if (inp && !inp.value.trim() && m[k]){ inp.value = m[k]; n++; }
+    });
+  });
+  if (n){ markAi(f.key); clearErr(f.key); }
+  return n ? 1 : 0;
+}
+
+// ---------- 추천 메뉴 ----------
+let menuSeq = 0;
+function addMenu(f){
+  const wrap = $('mn_'+f.key); if (!wrap) return;
+  if (wrap.children.length >= (f.max || 12)){ alert('메뉴는 최대 ' + (f.max || 12) + '개까지 넣을 수 있어요.'); return; }
+  const id = ++menuSeq; const pk = f.key + '#' + id;
+  photos[pk] = [];
+  const input = el('input', {type:'file', accept:'image/*'});
+  const fake = {key: pk, label: '메뉴 사진', max: 1};
+  input.addEventListener('change', e => addPhotos(fake, e.target.files).then(() => { input.value = ''; }));
+  const card = el('div', {class:'menu', 'data-id': id}, [
+    el('div', {class:'mh'}, [el('span', {class:'mt'}), el('button', {type:'button', text:'삭제', onclick:() => {
+      if (wrap.children.length <= (f.min || 1)){ alert('메뉴는 최소 ' + (f.min || 1) + '개 넣어주세요.'); return; }
+      delete photos[pk]; card.remove(); renumber(f);
+    }})]),
+    el('div', {class:'two'}, [el('input', {type:'text', class:'m-name', placeholder:'메뉴명 (한글)'}), el('input', {type:'text', class:'m-price', placeholder:'가격 예) 15,000원'})]),
+    el('div', {class:'two'}, [el('input', {type:'text', class:'m-en', placeholder:'영어 메뉴명'}), el('input', {type:'text', class:'m-cn', placeholder:'중국어 메뉴명'})]),
+    el('textarea', {class:'m-desc', placeholder:'메뉴 설명'}),
+    el('label', {class:'photo-btn'}, [document.createTextNode('📷 메뉴 사진'), input]),
+    el('div', {class:'thumbs', id:'th_'+pk}), el('div', {class:'count', id:'ct_'+pk})
+  ]);
+  wrap.appendChild(card); renumber(f);
+}
+function renumber(f){ Array.from($('mn_'+f.key).children).forEach((c, i) => { c.querySelector('.mt').textContent = '메뉴 ' + (i+1); }); }
+function menuRows(f){
+  const wrap = $('mn_'+f.key); if (!wrap) return [];
+  return Array.from(wrap.children).map(c => ({
+    id: c.dataset.id,
+    name: c.querySelector('.m-name').value.trim(), price: c.querySelector('.m-price').value.trim(),
+    en: c.querySelector('.m-en').value.trim(), cn: c.querySelector('.m-cn').value.trim(),
+    desc: c.querySelector('.m-desc').value.trim(), photos: photos[f.key + '#' + c.dataset.id] || []
+  }));
+}
+function menuText(rows){
+  return rows.filter(r => r.name).map((r, i) =>
+    (i+1) + '. ' + r.name + (r.price ? ' / ' + r.price : '') +
+    (r.en ? '\n   영어: ' + r.en : '') + (r.cn ? '\n   중국어: ' + r.cn : '') +
+    (r.desc ? '\n   설명: ' + r.desc : '') + (r.photos.length ? '\n   사진: 있음' : '')
+  ).join('\n');
+}
+
+// ---------- 사진 ----------
+async function addPhotos(f, files){
+  const list = photos[f.key]; const max = f.max || 30;
+  const arr = Array.from(files || []);
+  for (const file of arr){
+    if (list.length >= max){ alert(f.label + ' 은(는) 최대 ' + max + '장까지 올릴 수 있어요.'); break; }
+    try {
+      if (f.pdf && (file.type === 'application/pdf' || /\.pdf$/i.test(file.name))){
+        if (file.size > 10 * 1024 * 1024) throw new Error(file.name + ' 은(는) 10MB가 넘어 올릴 수 없어요. 카톡이나 이메일로 보내주세요.');
+        list.push({ dataUrl: await readPdf(file), pdf: file.name });
+      } else list.push({ dataUrl: await compress(file) });
+    }
+    catch(e){ alert(e.message); }
+    drawThumbs(f);
+  }
+  clearErr(f.key);
+}
+function readPdf(file){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res('data:application/pdf;base64,' + (String(r.result).split(',')[1] || ''));
+    r.onerror = () => rej(new Error('PDF를 읽을 수 없어요: ' + file.name));
+    r.readAsDataURL(file);
+  });
+}
+function thumbInner(p){ return p.pdf ? el('div', {class:'pdfthumb', text:'📄 ' + p.pdf}) : el('img', {src:p.dataUrl, alt:''}); }
+function compress(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => {
+      let w = img.naturalWidth, h = img.naturalHeight;
+      const s = Math.min(1, MAX_SIDE / Math.max(w, h));
+      w = Math.round(w*s); h = Math.round(h*s);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h); ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', JPEG_Q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('사진을 열 수 없어요: ' + file.name + '\n(JPG/PNG로 다시 시도해주세요)')); };
+    img.src = url;
+  });
+}
+// 사업자등록증 아래에 세금계산서 이메일을 적어 한 장으로 저장
+function stampImage(dataUrl, text){
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth, h = img.naturalHeight;
+      let fs = Math.max(18, Math.round(w / 28)); const band = Math.round(fs * 2.4);
+      const c = document.createElement('canvas'); c.width = w; c.height = h + band;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h + band); ctx.drawImage(img, 0, 0);
+      ctx.fillStyle = '#e8e8ec'; ctx.fillRect(0, h, w, 2);
+      ctx.fillStyle = '#111'; ctx.font = '600 ' + fs + 'px sans-serif'; ctx.textBaseline = 'middle';
+      let t = text; while (ctx.measureText(t).width > w - fs * 2 && fs > 10){ ctx.font = '600 ' + (--fs) + 'px sans-serif'; }
+      ctx.fillText(t, fs, h + band / 2);
+      res(c.toDataURL('image/jpeg', JPEG_Q));
+    };
+    img.onerror = () => res(dataUrl);
+    img.src = dataUrl;
+  });
+}
+function drawThumbs(f){
+  const box = $('th_'+f.key); box.innerHTML = '';
+  photos[f.key].forEach((p, i) => {
+    box.appendChild(el('div', {class:'thumb'}, [
+      thumbInner(p),
+      el('button', {type:'button', text:'×', 'aria-label':'삭제', onclick:() => { photos[f.key].splice(i,1); drawThumbs(f); }})
+    ]));
+  });
+  $('ct_'+f.key).textContent = photos[f.key].length ? photos[f.key].length + '장 선택됨' : '';
+}
+
+// ---------- 영상 ----------
+function mb(n){ return (n / 1024 / 1024).toFixed(1) + 'MB'; }
+function addVideos(f, files){
+  const list = photos[f.key]; const max = f.max || 3; const skipped = [];
+  Array.from(files || []).forEach(file => {
+    if (list.length >= max){ skipped.push(file.name + ' (최대 ' + max + '개)'); return; }
+    if (file.size > MAX_VIDEO){ skipped.push(file.name + ' (' + mb(file.size) + ' · 40MB 초과)'); return; }
+    list.push({ file });
+  });
+  drawVideos(f); clearErr(f.key);
+  if (skipped.length) alert('아래 영상은 올릴 수 없어요. 카톡이나 이메일로 보내주세요.\n\n' + skipped.join('\n'));
+}
+function drawVideos(f){
+  const box = $('th_'+f.key); box.innerHTML = '';
+  photos[f.key].forEach((v, i) => {
+    box.appendChild(el('div', {class:'vid'}, [
+      el('span', {text:'🎬 ' + v.file.name}), el('small', {text: mb(v.file.size)}),
+      el('button', {type:'button', text:'×', 'aria-label':'삭제', onclick:() => { photos[f.key].splice(i,1); drawVideos(f); }})
+    ]));
+  });
+  $('ct_'+f.key).textContent = photos[f.key].length ? photos[f.key].length + '개 선택됨' : '';
+}
+function readChunk(blob){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1] || '');
+    r.onerror = () => rej(new Error('영상을 읽을 수 없어요.'));
+    r.readAsDataURL(blob);
+  });
+}
+async function uploadVideo(token, name, file, onProgress){
+  const ext = (file.name.match(/\.[a-z0-9]+$/i) || ['.mp4'])[0];
+  const id = await run('startVideo', token, name + ext, file.type || 'video/mp4', file.size);
+  for (let start = 0; start < file.size; start += CHUNK){
+    const b64 = await readChunk(file.slice(start, Math.min(start + CHUNK, file.size)));
+    await retry(() => run('uploadVideoChunk', token, id, start, b64));
+    onProgress(Math.min(start + CHUNK, file.size) / file.size);
+  }
+}
+
+// ---------- 검사 ----------
+function collect(){
+  const form = $('theForm'); const answers = {}; const errors = [];
+  const storeName = form.querySelector('[name="__store"]').value.trim();
+  if (!storeName) errors.push(['__store', '매장명을 입력해주세요.']);
+  allFields().forEach(f => {
+    let v;
+    if (f.type === 'photo' || f.type === 'video'){
+      if (f.required && !photos[f.key].length) errors.push([f.key, f.type === 'video' ? '영상을 1개 이상 올려주세요.' : '사진을 1장 이상 올려주세요.']);
+      return;
+    }
+    if (f.type === 'menus'){
+      const rows = menuRows(f); const filled = rows.filter(r => r.name && r.price);
+      if (filled.length < (f.min || 1)) errors.push([f.key, '메뉴명과 가격을 ' + (f.min || 1) + '개 이상 채워주세요. (지금 ' + filled.length + '개)']);
+      answers[f.key] = menuText(rows);
+      return;
+    }
+    if (f.type === 'checkbox') v = checkVals(form, f);
+    else if (f.type === 'radio') v = (form.querySelector('[name="'+f.key+'"]:checked') || {}).value || '';
+    else v = (form.querySelector('[name="'+f.key+'"]').value || '').trim();
+    const empty = Array.isArray(v) ? !v.length : !v;
+    if (f.required && empty) errors.push([f.key, '필수 항목이에요.']);
+    else if (!empty && f.type === 'pin' && !/^[0-9]{4}$/.test(v)) errors.push([f.key, '숫자 4자리로 정해주세요.']);
+    else if (!empty && f.type === 'number' && !(Number(v) >= 0)) errors.push([f.key, '0 이상의 숫자로 적어주세요.']);
+    else if (!empty && f.type === 'tel' && !/^0\d{8,10}$/.test(v.replace(/[^0-9]/g, ''))) errors.push([f.key, '전화번호를 다시 확인해주세요. (예: 010-1234-5678)']);
+    else if (!empty && f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) errors.push([f.key, '이메일 주소를 확인해주세요.']);
+    answers[f.key] = v;
+  });
+  return { storeName, answers, errors };
+}
+function checkVals(form, f){
+  return Array.from(form.querySelectorAll('[name="'+f.key+'"]:checked')).map(x => {
+    if (x.value !== '__other') return x.value;
+    const t = (form.querySelector('[name="'+f.key+'__other"]') || {}).value || '';
+    return t.trim() ? (f.other + ': ' + t.trim()) : '';
+  }).filter(Boolean);
+}
+function clearErr(key){
+  const box = document.querySelector('.field[data-key="'+key+'"]'); if (!box) return;
+  box.classList.remove('bad'); const e = box.querySelector('.err'); if (e) e.remove();
+}
+function showErrors(errors){
+  document.querySelectorAll('.field').forEach(b => clearErr(b.dataset.key));
+  errors.forEach(([key, msg]) => {
+    const box = document.querySelector('.field[data-key="'+key+'"]');
+    box.classList.add('bad'); box.appendChild(el('div', {class:'err', text:msg}));
+  });
+  const first = document.querySelector('.field.bad');
+  if (first) first.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+// ---------- 제출 ----------
+function setStatus(t){ $('status').textContent = t; }
+function setProgress(p){
+  const b = $('prog'); if (p === null){ b.style.display = 'none'; return; }
+  b.style.display = 'block'; b.firstElementChild.style.width = Math.round(p*100) + '%';
+}
+
+function fmt(v){ return Array.isArray(v) ? v.join(', ') : String(v || ''); }
+function review(){
+  if (busy) return;
+  const data = collect();
+  if (data.errors.length){ showErrors(data.errors); return; }
+  showErrors([]);
+  const body = $('sheetBody'); body.innerHTML = '';
+  const dl = el('dl', {class:'rv'});
+  const add = (label, node) => { dl.appendChild(el('dt', {text:label})); dl.appendChild(node); };
+  add('양식', el('dd', {text: current.title}));
+  add('매장명', el('dd', {text: data.storeName}));
+  allFields().forEach(f => {
+    if (f.type === 'photo'){
+      const list = photos[f.key];
+      const dd = el('dd', {class: list.length ? '' : 'empty', text: list.length ? list.length + '장' : '없음'});
+      if (list.length){
+        const g = el('div', {class:'thumbs'});
+        list.forEach(p => g.appendChild(el('div', {class:'thumb'}, [thumbInner(p)])));
+        dd.appendChild(g);
+      }
+      add(f.label, dd);
+    } else if (f.type === 'menus'){
+      const rows = menuRows(f).filter(r => r.name);
+      const dd = el('dd', {text: data.answers[f.key] || '—'});
+      const ph = rows.flatMap(r => r.photos);
+      if (ph.length){ const g = el('div', {class:'thumbs'}); ph.forEach(p => g.appendChild(el('div', {class:'thumb'}, [el('img', {src:p.dataUrl, alt:''})]))); dd.appendChild(g); }
+      add(f.label, dd);
+    } else if (f.type === 'video'){
+      const list = photos[f.key];
+      add(f.label, el('dd', {class: list.length ? '' : 'empty', text: list.length ? list.map(v => '🎬 ' + v.file.name + ' (' + mb(v.file.size) + ')').join('\n') : '없음'}));
+    } else {
+      const v = f.type === 'pin' && data.answers[f.key] ? '••••' : fmt(data.answers[f.key]);
+      add(f.label, el('dd', {class: v ? '' : 'empty', text: v || '—'}));
+    }
+  });
+  body.appendChild(dl);
+  pending = data;
+  $('sheet').classList.remove('hidden');
+  body.scrollTop = 0;
+  $('sendBtn').focus();
+}
+function closeSheet(){ $('sheet').classList.add('hidden'); }
+let pending = null;
+
+async function send(){
+  if (busy || !pending) return;
+  const { storeName, answers } = pending;
+  closeSheet();
+  busy = true; $('submitBtn').disabled = true; $('submitBtn').textContent = '제출 중…';
+  if (storeName.indexOf('테스트') < 0) store('storeName', storeName);
+  allFields().forEach(f => { if (f.remember && typeof answers[f.key] === 'string' && !/테스트|0000-0000/.test(answers[f.key])) store('f_'+f.key, answers[f.key]); });
+
+  const pad = n => String(n).padStart(2,'0');
+  const jobs = [];
+  current.fields.forEach(f => {
+    if (f.type === 'photo') photos[f.key].forEach((p, i) => jobs.push({key:f.key, name: f.label.replace(/\s*\/\s*PDF/, '') + '_' + pad(i+1), dataUrl: p.dataUrl, stamp: f.key === 'bizLicense' && answers.taxEmail ? '세금계산서 발행 이메일 : ' + answers.taxEmail : ''}));
+    if (f.type === 'menus') menuRows(f).filter(r => r.name).forEach((r, i) => r.photos.forEach(p => jobs.push({key:f.key, name: '추천메뉴' + pad(i+1) + '_' + r.name, dataUrl: p.dataUrl})));
+  });
+  const total = jobs.length;
+  const videoFields = current.fields.filter(f => f.type === 'video');
+  const vTotal = videoFields.reduce((n, f) => n + photos[f.key].length, 0);
+  let done = 0;
+  try {
+    setStatus('폴더 준비 중…'); setProgress(0.02);
+    const sub = await run('startSubmission', current.id, storeName, acode());
+    const counts = {};
+    let vDone = 0;
+    for (const f of videoFields){
+      counts[f.key] = photos[f.key].length;
+      for (let i = 0; i < photos[f.key].length; i++){
+        const name = sub.baseName + '_' + f.label + '_' + String(i+1).padStart(2,'0');
+        await uploadVideo(sub.token, name, photos[f.key][i].file, p => {
+          setStatus('영상 올리는 중 ' + (vDone+1) + ' / ' + vTotal + ' (' + Math.round(p*100) + '%)');
+          setProgress(0.05 + 0.85 * (done + vDone + p) / Math.max(total + vTotal, 1));
+        });
+        vDone++;
+      }
+    }
+    for (const j of jobs){
+      counts[j.key] = (counts[j.key] || 0) + 1;
+      setStatus('사진 올리는 중 ' + (done+1) + ' / ' + total);
+      const data = j.stamp ? await stampImage(j.dataUrl, j.stamp) : j.dataUrl;
+      await retry(() => run('uploadPhoto', sub.token, sub.baseName + '_' + j.name + '.jpg', data));
+      done++; setProgress(0.05 + 0.85 * (done + vTotal) / Math.max(total + vTotal, 1));
+    }
+    setStatus('마무리 중…'); setProgress(0.95);
+    const r = await run('finishSubmission', sub.token, current.id, storeName, answers, counts);
+    setProgress(1);
+    $('doneMsg').textContent = storeName + ' · ' + current.title + (total ? ' · 사진 ' + total + '장' : '') + (vTotal ? ' · 영상 ' + vTotal + '개' : '');
+    saveMine(storeName, answers);
+    show('doneView');
+  } catch (e){
+    setStatus(''); setProgress(null);
+    if (codeExpired(e)) return;
+    alert('제출하지 못했어요.\n' + (e && e.message ? e.message : e) + '\n\n인터넷 연결을 확인하고 다시 눌러주세요.');
+  } finally {
+    busy = false; $('submitBtn').disabled = false; $('submitBtn').textContent = '제출하기';
+  }
+}
+async function retry(fn, n = 2){
+  for (let i = 0; ; i++){
+    try { return await fn(); }
+    catch (e){ if (i >= n) throw e; await new Promise(r => setTimeout(r, 1200)); }
+  }
+}
+
+// ---------- 이벤트 ----------
+$('submitBtn').addEventListener('click', review);
+$('editBtn').addEventListener('click', closeSheet);
+$('sendBtn').addEventListener('click', send);
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+function goBack(){
+  if (busy) return;
+  const typed = Array.from($('theForm').querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea')).some(i => i.name !== '__store' && i.value.trim() && i.dataset.auto !== '1' && !(i.defaultValue && i.value === i.defaultValue))
+    || Object.keys(photos).some(k => photos[k] && photos[k].length);
+  if (typed && !confirm('작성 중인 내용이 사라집니다. 양식 목록으로 돌아갈까요?')) return;
+  renderHome();
+}
+$('backBtn').addEventListener('click', goBack);
+$('barBack').addEventListener('click', goBack);
+$('homeBtn').addEventListener('click', renderHome);
+$('againBtn').addEventListener('click', () => openForm(current.id));
+$('theForm').addEventListener('input', e => { const b = e.target.closest('.field'); if (b) clearErr(b.dataset.key); });
+
+// ---------- 단빈님 전용: 제출된 서류 보기 ----------
+let subs = [];
+async function renderAdmin(){
+  $('siteTitle').textContent = '제출된 서류 보기'; document.title = '제출된 서류 보기';
+  $('notice').classList.add('hidden'); document.querySelector('#home .pick').classList.add('hidden');
+  const list = $('formList'); list.innerHTML = '';
+  show('home');
+  if (!CONFIG.isAdmin){ list.appendChild(el('div', {class:'gate'}, [el('b', {text:'🔒 단빈님 전용 링크로 열어주세요.'})])); return; }
+  const q = el('input', {type:'text', placeholder:'매장명·양식으로 찾기', class:'adminq'});
+  const box = el('div', {class:'forms', style:'grid-column:1/-1'});
+  list.appendChild(el('div', {class:'wide', style:'grid-column:1/-1'}, [q]));
+  list.appendChild(el('div', {class:'grp', id:'adminCount'}, [el('b', {text:'불러오는 중…'})]));
+  list.appendChild(box);
+  try { subs = await run('listSubmissions', CONFIG.adminKey); }
+  catch (e){ $('adminCount').innerHTML = ''; $('adminCount').appendChild(el('b', {text: (e && e.message) || '불러오지 못했어요.'})); return; }
+  const draw = () => {
+    const k = q.value.trim().toLowerCase();
+    const items = subs.filter(s => !k || (s.store + ' ' + s.form).toLowerCase().indexOf(k) >= 0);
+    $('adminCount').innerHTML = '';
+    $('adminCount').appendChild(el('b', {text:'제출 ' + items.length + '건'}));
+    $('adminCount').appendChild(el('span', {text:'최신순 · 눌러서 자세히 보기'}));
+    box.innerHTML = '';
+    items.forEach(s => box.appendChild(el('button', {class:'form-card', type:'button', onclick:() => openSub(s)}, [
+      el('div', {class:'ic', text: s.icon || '📝'}),
+      el('div', null, [el('b', {text: s.store || '(매장명 없음)'}), el('span', {text: s.form + ' · ' + (s.time || '')})]),
+      el('div', {class:'arr', text:'›'})
+    ])));
+  };
+  q.addEventListener('input', draw); draw();
+}
+function linkOrText(v){
+  const s = String(v || '');
+  const m = s.match(/^(https?:\/\/\S+)(.*)$/);
+  if (!m) return el('dd', {class: s ? '' : 'empty', text: s || '—'});
+  return el('dd', null, [el('a', {href:m[1], target:'_blank', rel:'noopener', text:m[1]}), document.createTextNode(m[2] || '')]);
+}
+async function openSub(s){
+  const wrap = el('div', {class:'sheet', role:'dialog', 'aria-modal':'true'});
+  const close = () => wrap.remove();
+  const dl = el('dl', {class:'rv'});
+  const add = (label, node) => { dl.appendChild(el('dt', {text:label})); dl.appendChild(node); };
+  add('양식', el('dd', {text: s.form}));
+  add('매장명', el('dd', {text: s.store}));
+  add('제출일시', el('dd', {text: s.time || ''}));
+  s.fields.forEach(([k, v]) => add(k, linkOrText(v)));
+  const ph = el('div', {class:'thumbs'});
+  const phInfo = el('dd', {text: s.folderId ? '사진 불러오는 중…' : '사진 없음'});
+  add('사진', phInfo); dl.appendChild(ph);
+  wrap.appendChild(el('div', {class:'panel'}, [
+    el('div', {class:'head'}, [el('h2', {text: s.store + ' · ' + s.form}), el('p', {text: s.time || ''})]),
+    el('div', {class:'body'}, [dl]),
+    el('div', {class:'foot'}, [
+      el('button', {type:'button', class:'edit', text:'닫기', onclick: close}),
+      s.folderUrl ? el('button', {type:'button', class:'go', text:'📁 사진 폴더 열기', onclick:() => window.open(s.folderUrl, '_blank')}) : null
+    ])
+  ]));
+  wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
+  document.body.appendChild(wrap);
+  if (!s.folderId) return;
+  try {
+    const list = await run('submissionPhotos', s.folderId, CONFIG.adminKey);
+    phInfo.textContent = list.length ? list.length + '개 (누르면 원본 열림)' : '사진 없음';
+    list.forEach(p => ph.appendChild(el('a', {class:'thumb', href:p.url, target:'_blank', rel:'noopener', title:p.name}, [
+      p.data ? el('img', {src:p.data, alt:''}) : el('div', {class:'pdfthumb', text:(p.video ? '🎬 ' : '📄 ') + p.name})
+    ])));
+  } catch (e){ phInfo.textContent = (e && e.message) || '사진을 불러오지 못했어요.'; }
+}
+
+// ---------- 매장용: 내가 보낸 서류 ----------
+function myLocal(){ try { return JSON.parse(localStorage.getItem('mySubs') || '[]'); } catch (e){ return []; } }
+function saveMine(storeName, answers){
+  try {
+    const fields = allFields().filter(f => !['photo','video','pin'].includes(f.type)).map(f => [f.label, fmt(answers[f.key])]).filter(kv => kv[1]);
+    const d = new Date(); const pad = n => String(n).padStart(2, '0');
+    const time = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    const list = myLocal(); list.unshift({form: current.title, icon: current.icon || '📝', store: storeName, time, fields});
+    localStorage.setItem('mySubs', JSON.stringify(list.slice(0, 60)));
+  } catch (e){}
+}
+function subCards(box, items){
+  box.innerHTML = '';
+  items.forEach(s => box.appendChild(el('button', {class:'form-card', type:'button', onclick:() => openSub(s)}, [
+    el('div', {class:'ic', text: s.icon || '📝'}),
+    el('div', null, [el('b', {text: s.store || '(매장명 없음)'}), el('span', {text: s.form + ' · ' + (s.time || '')})]),
+    el('div', {class:'arr', text:'›'})
+  ])));
+}
+function renderMine(){
+  show('home');
+  $('notice').classList.add('hidden'); document.querySelector('#home .pick').classList.add('hidden');
+  const list = $('formList'); list.innerHTML = '';
+  list.appendChild(el('button', {class:'back', type:'button', style:'grid-column:1/-1;text-align:left', text:'‹ 양식 목록', onclick:() => { $('notice').classList.remove('hidden'); document.querySelector('#home .pick').classList.remove('hidden'); renderHome(); }}));
+  const mine = myLocal();
+  list.appendChild(el('div', {class:'grp'}, [el('b', {text:'이 폰에서 보낸 서류 ' + mine.length + '건'}), el('span', {text:'최신순'})]));
+  const box1 = el('div', {class:'forms', style:'grid-column:1/-1'}); list.appendChild(box1);
+  if (mine.length) subCards(box1, mine); else box1.appendChild(el('div', {class:'help', style:'grid-column:1/-1', text:'이 폰에서 보낸 서류가 아직 없어요.'}));
+  const inp = el('input', {type:'tel', inputmode:'tel', placeholder:'담당자 연락처 010-0000-0000'});
+  const pin = el('input', {type:'password', inputmode:'numeric', maxlength:'4', autocomplete:'off', placeholder:'비밀번호 4자리', style:'max-width:150px'});
+  pin.addEventListener('input', () => { pin.value = pin.value.replace(/[^0-9]/g, '').slice(0, 4); });
+  const btn = el('button', {type:'button', class:'trbtn', style:'flex:none;white-space:nowrap;padding:12px 16px', text:'🔍 찾기'});
+  const st = el('div', {class:'help', style:'margin-top:8px'});
+  const box2 = el('div', {class:'forms', style:'grid-column:1/-1'});
+  list.appendChild(el('div', {class:'grp'}, [el('b', {text:'연락처로 찾기'}), el('span', {text:'다른 폰에서 보냈거나 여러 매장을 맡고 계시면'})]));
+  list.appendChild(el('div', {class:'field', style:'grid-column:1/-1'}, [
+    el('div', {class:'help', text:'기본 정보에 적으신 담당자 연락처와 비밀번호를 넣으면, 그 번호로 등록된 모든 매장의 서류가 나와요.'}),
+    el('div', {style:'display:flex;gap:8px;align-items:center;margin-bottom:8px'}, [inp]),
+    el('div', {style:'display:flex;gap:8px;align-items:center'}, [pin, btn]), st]));
+  list.appendChild(box2);
+  const go = async () => {
+    btn.disabled = true; st.textContent = '찾는 중…'; box2.innerHTML = '';
+    try {
+      const r = await run('mySubmissions', inp.value, pin.value);
+      st.textContent = r.length ? r.length + '건을 찾았어요.' : '맞는 내역을 찾지 못했어요. 기본 정보에 적으신 연락처·비밀번호인지 확인해주세요.';
+      subCards(box2, r);
+    } catch (e){ if (!codeExpired(e)) st.textContent = (e && e.message) || '찾지 못했어요. 잠시 후 다시 해주세요.'; }
+    finally { btn.disabled = false; }
+  };
+  btn.addEventListener('click', go);
+  pin.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  window.scrollTo(0, 0);
+}
+function setConfig(c){ CONFIG = c; FORMS = c.forms || []; COMMON = c.common || []; }
+async function boot(){
+  // 지난번 설정을 먼저 보여주고(빠르게), 서버에서 최신 설정을 받아 바뀌었으면 다시 그림
+  let cached = null;
+  if (!ADMIN_PARAM){ try { cached = JSON.parse(localStorage.getItem('cfg') || 'null'); } catch (e){} }
+  if (cached){ setConfig(cached); renderHome(); }
+  else { $('formList').innerHTML = ''; $('formList').appendChild(el('div', {class:'gate'}, [el('b', {text:'불러오는 중…'})])); }
+  try {
+    const res = await fetch(API + '?api=config' + (ADMIN_PARAM ? '&admin=' + encodeURIComponent(ADMIN_PARAM) : ''));
+    const fresh = await res.json();
+    const txt = JSON.stringify(fresh);
+    if (!ADMIN_PARAM) try { localStorage.setItem('cfg', txt); } catch (e){}
+    if (cached && JSON.stringify(cached) === txt) return;
+    setConfig(fresh);
+    if (CONFIG.adminMode) renderAdmin();
+    else if (!cached || !$('home').classList.contains('hidden')) renderHome();
+  } catch (e){
+    if (!cached){ $('formList').innerHTML = ''; $('formList').appendChild(el('div', {class:'gate'}, [el('b', {text:'불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해주세요.'})])); }
+  }
+}
+boot();
+</script>
+</body>
+</html>
