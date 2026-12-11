@@ -935,6 +935,7 @@ async function send(){
     setStatus('마무리 중…'); setProgress(0.95);
     const r = await run('finishSubmission', sub.token, current.id, storeName, answers, counts);
     var subId = r && r.id;
+    if (current.id === 'basic' && subId) run('processBiz', subId).catch(() => {}); // 사업자등록증 읽기는 기다리지 않음
     setProgress(1);
     $('doneMsg').textContent = storeName + ' · ' + current.title + (total ? ' · 사진 ' + total + '장' : '') + (vTotal ? ' · 영상 ' + vTotal + '개' : '');
     saveMine(storeName, answers, subId);
