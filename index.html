@@ -992,6 +992,10 @@ async function renderAdmin(){
   const list = $('formList'); list.innerHTML = '';
   show('home');
   if (!CONFIG.isAdmin){ list.appendChild(el('div', {class:'gate'}, [el('b', {text:'🔒 단빈님 전용 링크로 열어주세요.'})])); return; }
+  list.appendChild(el('div', {class:'stbtns', style:'grid-column:1/-1;margin:0 0 6px'}, [
+    el('button', {type:'button', class:'on', text:'📄 제출 서류'}),
+    el('button', {type:'button', text:'🔑 매장 연락처·비밀번호', onclick: renderLogins})
+  ]));
   const q = el('input', {type:'text', placeholder:'매장명·양식으로 찾기', class:'adminq'});
   const box = el('div', {class:'forms', style:'grid-column:1/-1'});
   list.appendChild(el('div', {class:'wide', style:'grid-column:1/-1'}, [q]));
@@ -1059,6 +1063,52 @@ async function openSub(s){
   } catch (e){ phInfo.textContent = (e && e.message) || '사진을 불러오지 못했어요.'; }
 }
 
+
+// ---------- 단빈님 전용: 매장별 등록 연락처·비밀번호 ----------
+async function renderLogins(){
+  const list = $('formList'); list.innerHTML = '';
+  list.appendChild(el('div', {class:'stbtns', style:'grid-column:1/-1;margin:0 0 6px'}, [
+    el('button', {type:'button', text:'📄 제출 서류', onclick: renderAdmin}),
+    el('button', {type:'button', class:'on', text:'🔑 매장 연락처·비밀번호'})
+  ]));
+  const q = el('input', {type:'text', placeholder:'매장명·연락처로 찾기', class:'adminq'});
+  const box = el('div', {class:'forms', style:'grid-column:1/-1'});
+  list.appendChild(el('div', {style:'grid-column:1/-1'}, [q]));
+  list.appendChild(el('div', {class:'grp', id:'loginCount'}, [el('b', {text:'불러오는 중…'})]));
+  list.appendChild(box);
+  let rows = [];
+  try { rows = await run('storeLogins', CONFIG.adminKey); }
+  catch (e){ $('loginCount').innerHTML = ''; $('loginCount').appendChild(el('b', {text:(e && e.message) || '불러오지 못했어요.'})); return; }
+  const card = r => {
+    const ph = el('input', {type:'tel', value:r.phone || '', placeholder:'010-0000-0000'});
+    const pn = el('input', {type:'text', inputmode:'numeric', maxlength:'4', value:r.pin || '', placeholder:'4자리', style:'max-width:110px'});
+    pn.addEventListener('input', () => { pn.value = pn.value.replace(/[^0-9]/g, '').slice(0, 4); });
+    const msg = el('div', {class:'help', style:'margin:6px 0 0'});
+    const save = el('button', {type:'button', class:'trbtn', style:'flex:none;white-space:nowrap;padding:12px 16px', text:'저장'});
+    save.addEventListener('click', async () => {
+      save.disabled = true; msg.textContent = '저장 중…';
+      try { const res = await run('updateStoreLogin', CONFIG.adminKey, r.row, ph.value, pn.value, r.id || ''); r.phone = res.phone; r.pin = res.pin; msg.textContent = '✅ 저장했어요. 이제 이 연락처·비밀번호로 보낸 서류를 찾을 수 있어요.'; }
+      catch (e){ msg.textContent = (e && e.message) || '저장하지 못했어요.'; }
+      finally { save.disabled = false; }
+    });
+    return el('div', {class:'field', style:'margin:0'}, [
+      el('div', {class:'lb'}, [document.createTextNode(r.store || '(매장명 없음)'), el('span', {class:'help', style:'font-weight:400;margin-left:6px', text:(r.name ? r.name + ' · ' : '') + (r.time || '')})]),
+      el('div', {style:'display:flex;gap:8px;margin-bottom:8px'}, [ph]),
+      el('div', {style:'display:flex;gap:8px;align-items:center'}, [pn, save]),
+      r.pin ? null : el('div', {class:'help', style:'margin:6px 0 0;color:#c62828', text:'비밀번호가 아직 없어요. 사장님께 정할 번호를 여쭤보고 넣어주세요.'}),
+      msg
+    ]);
+  };
+  const draw = () => {
+    const k = q.value.trim().toLowerCase().replace(/-/g, '');
+    const items = rows.filter(r => !k || ((r.store || '') + ' ' + (r.phone || '')).toLowerCase().replace(/-/g, '').indexOf(k) >= 0);
+    $('loginCount').innerHTML = '';
+    $('loginCount').appendChild(el('b', {text:'기본 정보 낸 매장 ' + items.length + '곳'}));
+    $('loginCount').appendChild(el('span', {text:'고치고 저장 누르면 바로 반영'}));
+    box.innerHTML = ''; items.forEach(r => box.appendChild(card(r)));
+  };
+  q.addEventListener('input', draw); draw();
+}
 // ---------- 매장용: 내가 보낸 서류 ----------
 function myLocal(){ try { return JSON.parse(localStorage.getItem('mySubs') || '[]'); } catch (e){ return []; } }
 function saveMine(storeName, answers, id){
