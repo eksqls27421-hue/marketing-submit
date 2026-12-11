@@ -139,6 +139,7 @@
   .stbtns{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
   .stbtns button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
   .stbtns button.on{border-color:var(--pt);background:var(--pt);color:#fff}
+  .help .hl{color:#1f6f5c;background:#e6f2ee;border-radius:4px;padding:0 3px;font-weight:700}
   .hidden{display:none!important}
 </style>
 </head>
@@ -349,12 +350,18 @@ function allFields(){
   return COMMON.filter(f => hide.indexOf(f.key) < 0 && (!f.onlyIn || f.onlyIn.indexOf(current.id) >= 0))
     .concat(current.fields);
 }
+// 안내 문구에서 **이렇게** 감싼 부분은 눈에 띄게(굵게·강조색)
+function helpEl(t){
+  const d = el('div', {class:'help'});
+  String(t).split(/(\*\*[^*]+\*\*)/).forEach(p => { if (/^\*\*[^*]+\*\*$/.test(p)) d.appendChild(el('b', {class:'hl', text: p.slice(2, -2)})); else if (p) d.appendChild(document.createTextNode(p)); });
+  return d;
+}
 function fieldBox(f, ...inputs){
   const box = el('div', {class:'field', 'data-key': f.key});
   const lb = el('label', {class:'lb', text: f.label});
   if (f.required) lb.appendChild(el('span', {class:'req', text:'*'}));
   box.appendChild(lb);
-  if (f.help) box.appendChild(el('div', {class:'help', text: f.help}));
+  if (f.help) box.appendChild(helpEl(f.help));
   inputs.forEach(i => box.appendChild(i));
   return box;
 }
@@ -364,7 +371,7 @@ function pairBox(f, g, h3){
   const helps = [f.help, g.help, h3 && h3.help].filter(Boolean);
   return el('div', {class:'field pairbox', 'data-key': 'pair_' + f.key}, [
     el('div', {class:'lb', text: f.pairNext}),
-    helps.length ? el('div', {class:'help', text: helps.join(' ')}) : null,
+    helps.length ? helpEl(helps.join(' ')) : null,
     el('div', {class:'pairgrid' + (h3 ? ' three' : '') + (f.key === 'address' && g.key === 'addressEn' ? ' stack' : '')}, [sub(f), sub(g), h3 ? sub(h3) : null])
   ]);
 }
@@ -498,15 +505,23 @@ async function autoFillKakao(){
   if (q.length < 2 || q + '|' + fid === lastAuto) return;
   lastAuto = q + '|' + fid;
   const form = $('theForm');
-  try {
-    const r = await run('autoFill', fid, q, acode());
+  const apply = r => {
     if (r && r.vals && storeNameNow() === q && current && current.id === fid) Object.keys(r.vals).forEach(k => {
       const i = form.querySelector('[name="'+k+'"]'); if (!i) return;
       if (i.value.trim() && i.dataset.auto !== '1') return; // 직접 쓴 값은 그대로
       i.value = r.vals[k]; i.dataset.auto = '1'; markAuto(k); clearErr(k);
       if (!i.dataset.watch){ i.dataset.watch = '1'; i.addEventListener('input', () => { i.dataset.auto = ''; }); }
     });
-  } catch (e){ codeExpired(e); }
+  };
+  const st = aiUI && document.contains(aiUI.st) ? aiUI.st : null;
+  const say = t => { if (st && current && current.id === fid) st.textContent = t; };
+  say('🔎 매장 정보 찾는 중… (주소·영업시간)');
+  try { apply(await run('autoFill', fid, q, acode())); } catch (e){ codeExpired(e); }
+  if (current && current.fields.some(f => (f.tr && f.from === '__store') || f.kakao === 'addressEn' || f.kakao === 'addressCn')){
+    say('🔤 영문·중국어로 바꾸는 중…');
+    try { apply(await run('autoFill', fid, q, acode(), 'tr')); } catch (e){}
+  }
+  say('매장명만 넣고 누르면 빈칸을 자동으로 채워드립니다. 채운 내용은 꼭 확인하고 수정해 주시기 바랍니다.');
   // 중국 양식은 매장명만 넣으면 AI 칸(매장명 영문·중국어, 어필 포인트, 키워드 등)까지 자동으로 채움
   if (CONFIG.ai && aiUI && document.contains(aiUI.btn) && current && current.id === fid && current.group === 'china' && storeNameNow() === q && !aiUI.btn.disabled) runAi(aiUI.btn, aiUI.st);
 }
