@@ -134,6 +134,11 @@
   .trbtn:disabled{opacity:.6}
   .adminq{margin-bottom:4px}
   .rv dd a{color:var(--pt);word-break:break-all}
+  .stb,.form-card span.stb{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+  .form-card span.st-미확인,.st-미확인{background:#eee;color:#666}.form-card span.st-확인,.st-확인{background:#e6f0ff;color:#2457c5}.form-card span.st-진행중,.st-진행중{background:#fff3dc;color:#a86500}.form-card span.st-완료,.st-완료{background:#e6f2ee;color:#1f6f5c}
+  .stbtns{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+  .stbtns button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  .stbtns button.on{border-color:var(--pt);background:var(--pt);color:#fff}
   .hidden{display:none!important}
 </style>
 </head>
@@ -929,9 +934,10 @@ async function send(){
     }
     setStatus('마무리 중…'); setProgress(0.95);
     const r = await run('finishSubmission', sub.token, current.id, storeName, answers, counts);
+    var subId = r && r.id;
     setProgress(1);
     $('doneMsg').textContent = storeName + ' · ' + current.title + (total ? ' · 사진 ' + total + '장' : '') + (vTotal ? ' · 영상 ' + vTotal + '개' : '');
-    saveMine(storeName, answers);
+    saveMine(storeName, answers, subId);
     show('doneView');
   } catch (e){
     setStatus(''); setProgress(null);
@@ -967,6 +973,17 @@ $('homeBtn').addEventListener('click', renderHome);
 $('againBtn').addEventListener('click', () => openForm(current.id));
 $('theForm').addEventListener('input', e => { const b = e.target.closest('.field'); if (b) clearErr(b.dataset.key); });
 
+
+// ---------- 진행 상태 ----------
+const STATUSES = ['미확인', '확인', '진행 중', '완료'];
+function stBadge(st){ st = st || '미확인'; return el('span', {class:'stb st-' + st.replace(/\s/g, ''), text: st}); }
+function subCard(s){
+  return el('button', {class:'form-card', type:'button', onclick:() => openSub(s)}, [
+    el('div', {class:'ic', text: s.icon || '📝'}),
+    el('div', null, [el('b', null, [document.createTextNode(s.store || '(매장명 없음)'), s.status !== undefined || s.id ? stBadge(s.status) : null]), el('span', {text: s.form + ' · ' + (s.time || '')})]),
+    el('div', {class:'arr', text:'›'})
+  ]);
+}
 // ---------- 단빈님 전용: 제출된 서류 보기 ----------
 let subs = [];
 async function renderAdmin(){
@@ -989,12 +1006,9 @@ async function renderAdmin(){
     $('adminCount').appendChild(el('b', {text:'제출 ' + items.length + '건'}));
     $('adminCount').appendChild(el('span', {text:'최신순 · 눌러서 자세히 보기'}));
     box.innerHTML = '';
-    items.forEach(s => box.appendChild(el('button', {class:'form-card', type:'button', onclick:() => openSub(s)}, [
-      el('div', {class:'ic', text: s.icon || '📝'}),
-      el('div', null, [el('b', {text: s.store || '(매장명 없음)'}), el('span', {text: s.form + ' · ' + (s.time || '')})]),
-      el('div', {class:'arr', text:'›'})
-    ])));
+    items.forEach(s => box.appendChild(subCard(s)));
   };
+  window.redrawAdmin = draw;
   q.addEventListener('input', draw); draw();
 }
 function linkOrText(v){
@@ -1011,6 +1025,16 @@ async function openSub(s){
   add('양식', el('dd', {text: s.form}));
   add('매장명', el('dd', {text: s.store}));
   add('제출일시', el('dd', {text: s.time || ''}));
+  if (CONFIG.adminMode && CONFIG.isAdmin && s.sheet){
+    const bx = el('div', {class:'stbtns'});
+    const draw = () => { bx.innerHTML = ''; STATUSES.forEach(st => bx.appendChild(el('button', {type:'button', class: (s.status || '미확인') === st ? 'on' : '', text: st, onclick: async () => {
+      const prev = s.status; s.status = st; draw();
+      try { await run('setSubmissionStatus', CONFIG.adminKey, s.sheet, s.row, st, s.id || ''); if (window.redrawAdmin) window.redrawAdmin(); }
+      catch (e){ s.status = prev; draw(); alert((e && e.message) || '바꾸지 못했어요.'); }
+    }}))); };
+    draw();
+    dl.appendChild(el('dt', {text:'진행 상태 (누르면 매장 화면에도 바로 보여요)'})); dl.appendChild(bx);
+  } else if (s.status || s.id){ add('진행 상태', el('dd', null, [stBadge(s.status)])); }
   s.fields.forEach(([k, v]) => add(k, linkOrText(v)));
   const ph = el('div', {class:'thumbs'});
   const phInfo = el('dd', {text: s.folderId ? '사진 불러오는 중…' : '사진 없음'});
@@ -1037,22 +1061,18 @@ async function openSub(s){
 
 // ---------- 매장용: 내가 보낸 서류 ----------
 function myLocal(){ try { return JSON.parse(localStorage.getItem('mySubs') || '[]'); } catch (e){ return []; } }
-function saveMine(storeName, answers){
+function saveMine(storeName, answers, id){
   try {
     const fields = allFields().filter(f => !['photo','video','pin'].includes(f.type)).map(f => [f.label, fmt(answers[f.key])]).filter(kv => kv[1]);
     const d = new Date(); const pad = n => String(n).padStart(2, '0');
     const time = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-    const list = myLocal(); list.unshift({form: current.title, icon: current.icon || '📝', store: storeName, time, fields});
+    const list = myLocal(); list.unshift({form: current.title, icon: current.icon || '📝', store: storeName, time, fields, id: id || '', status: '미확인'});
     localStorage.setItem('mySubs', JSON.stringify(list.slice(0, 60)));
   } catch (e){}
 }
 function subCards(box, items){
   box.innerHTML = '';
-  items.forEach(s => box.appendChild(el('button', {class:'form-card', type:'button', onclick:() => openSub(s)}, [
-    el('div', {class:'ic', text: s.icon || '📝'}),
-    el('div', null, [el('b', {text: s.store || '(매장명 없음)'}), el('span', {text: s.form + ' · ' + (s.time || '')})]),
-    el('div', {class:'arr', text:'›'})
-  ])));
+  items.forEach(s => box.appendChild(subCard(s)));
 }
 function renderMine(){
   show('home');
@@ -1062,7 +1082,11 @@ function renderMine(){
   const mine = myLocal();
   list.appendChild(el('div', {class:'grp'}, [el('b', {text:'이 폰에서 보낸 서류 ' + mine.length + '건'}), el('span', {text:'최신순'})]));
   const box1 = el('div', {class:'forms', style:'grid-column:1/-1'}); list.appendChild(box1);
-  if (mine.length) subCards(box1, mine); else box1.appendChild(el('div', {class:'help', style:'grid-column:1/-1', text:'이 폰에서 보낸 서류가 아직 없어요.'}));
+  if (mine.length){
+    subCards(box1, mine);
+    const ids = mine.map(m => m.id).filter(Boolean);
+    if (ids.length) run('submissionStatuses', ids).then(map => { mine.forEach(m => { if (map[m.id]) m.status = map[m.id]; }); try { localStorage.setItem('mySubs', JSON.stringify(mine)); } catch (e){} subCards(box1, mine); }).catch(() => {});
+  } else box1.appendChild(el('div', {class:'help', style:'grid-column:1/-1', text:'이 폰에서 보낸 서류가 아직 없어요.'}));
   const inp = el('input', {type:'tel', inputmode:'tel', placeholder:'담당자 연락처 010-0000-0000'});
   const pin = el('input', {type:'password', inputmode:'numeric', maxlength:'4', autocomplete:'off', placeholder:'비밀번호 4자리', style:'max-width:150px'});
   pin.addEventListener('input', () => { pin.value = pin.value.replace(/[^0-9]/g, '').slice(0, 4); });
