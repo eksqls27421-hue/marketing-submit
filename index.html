@@ -140,6 +140,9 @@
   .stbtns button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
   .stbtns button.on{border-color:var(--pt);background:var(--pt);color:#fff}
   .help .hl{color:#1f6f5c;background:#e6f2ee;border-radius:4px;padding:0 3px;font-weight:700}
+  .spin{width:42px;height:42px;margin:0 auto;border:4px solid var(--pt-soft);border-top-color:var(--pt);border-radius:50%;animation:spin 0.9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #sendPop p{white-space:pre-line}
   .hidden{display:none!important}
 </style>
 </head>
@@ -856,10 +859,26 @@ function showErrors(errors){
 }
 
 // ---------- 제출 ----------
-function setStatus(t){ $('status').textContent = t; }
+function setStatus(t){ $('status').textContent = t; const o = $('sendSt'); if (o) o.textContent = t; }
 function setProgress(p){
-  const b = $('prog'); if (p === null){ b.style.display = 'none'; return; }
+  const b = $('prog'); const o = $('sendBar');
+  if (p === null){ b.style.display = 'none'; return; }
   b.style.display = 'block'; b.firstElementChild.style.width = Math.round(p*100) + '%';
+  if (o) o.style.width = Math.round(p*100) + '%';
+}
+// 제출하는 동안 가운데 뜨는 안내창
+function sendPopup(on){
+  const old = $('sendPop'); if (old) old.remove();
+  if (!on) return;
+  document.body.appendChild(el('div', {class:'sheet', id:'sendPop', style:'align-items:center'}, [
+    el('div', {class:'panel', style:'max-width:360px;margin:0 20px;border-radius:18px;padding:28px 22px;text-align:center'}, [
+      el('div', {class:'spin'}),
+      el('h2', {style:'margin:14px 0 6px;font-size:19px', text:'제출 중입니다! 📮'}),
+      el('p', {style:'margin:0 0 16px;color:var(--sub);font-size:14.5px;line-height:1.55', text:'사진을 정리해서 올리고 있어요.\n잠시만 기다려주세요 :)\n창을 닫거나 뒤로 가지 말아주세요.'}),
+      el('div', {class:'progress', style:'display:block'}, [el('i', {id:'sendBar'})]),
+      el('div', {class:'status', id:'sendSt', style:'margin:8px 0 0'})
+    ])
+  ]));
 }
 
 function fmt(v){ return Array.isArray(v) ? v.join(', ') : String(v || ''); }
@@ -910,6 +929,7 @@ async function send(){
   if (busy || !pending) return;
   const { storeName, answers } = pending;
   closeSheet();
+  sendPopup(true);
   busy = true; $('submitBtn').disabled = true; $('submitBtn').textContent = '제출 중…';
   if (storeName.indexOf('테스트') < 0) store('storeName', storeName);
   allFields().forEach(f => { if (f.remember && typeof answers[f.key] === 'string' && !/테스트|0000-0000/.test(answers[f.key])) store('f_'+f.key, answers[f.key]); });
@@ -960,6 +980,7 @@ async function send(){
     if (codeExpired(e)) return;
     alert('제출하지 못했어요.\n' + (e && e.message ? e.message : e) + '\n\n인터넷 연결을 확인하고 다시 눌러주세요.');
   } finally {
+    sendPopup(false);
     busy = false; $('submitBtn').disabled = false; $('submitBtn').textContent = '제출하기';
   }
 }
