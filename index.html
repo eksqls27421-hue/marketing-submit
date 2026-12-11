@@ -976,7 +976,9 @@ $('theForm').addEventListener('input', e => { const b = e.target.closest('.field
 
 // ---------- 진행 상태 ----------
 const STATUSES = ['미확인', '확인', '진행 중', '완료'];
-function stBadge(st){ st = st || '미확인'; return el('span', {class:'stb st-' + st.replace(/\s/g, ''), text: st}); }
+// 매장에게는 다르게 보이는 이름 (단빈님 화면은 그대로)
+const STORE_LABEL = {'미확인': '접수중', '확인': '접수완료'};
+function stBadge(st){ st = st || '미확인'; return el('span', {class:'stb st-' + st.replace(/\s/g, ''), text: CONFIG && CONFIG.adminMode ? st : (STORE_LABEL[st] || st)}); }
 function subCard(s){
   return el('button', {class:'form-card', type:'button', onclick:() => openSub(s)}, [
     el('div', {class:'ic', text: s.icon || '📝'}),
