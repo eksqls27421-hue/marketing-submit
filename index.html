@@ -409,7 +409,7 @@ function renderField(f){
     }
     case 'tel':      return fieldBox(f, el('input', {type:'tel', name:f.key, inputmode:'tel', placeholder:ph, value: f.remember ? (remembered(f.key)) : ''}));
     case 'number': {
-      const inp = el('input', {type:'number', name:f.key, inputmode:'numeric', min:'0', step:'1', placeholder:ph});
+      const inp = el('input', {type:'number', name:f.key, inputmode:'numeric', min:String(numMin(f)), step:'1', placeholder:ph});
       inp.addEventListener('keydown', e => { if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault(); });
       inp.addEventListener('input', () => { if (inp.value.indexOf('-') >= 0 || Number(inp.value) < 0) inp.value = String(Math.abs(Number(inp.value) || 0)); });
       return fieldBox(f, inp);
@@ -808,6 +808,8 @@ async function uploadVideo(token, name, file, onProgress){
 }
 
 // ---------- 검사 ----------
+// 숫자 칸 최솟값: f.min, 없으면 이름의 '(50건 이상)'에서 읽음
+function numMin(f) { if (f.min != null) return Number(f.min) || 0; const m = /(\d+)\s*건\s*이상/.exec(f.label || ''); return m ? Number(m[1]) : 0; }
 function collect(){
   const form = $('theForm'); const answers = {}; const errors = [];
   const storeName = form.querySelector('[name="__store"]').value.trim();
@@ -830,7 +832,7 @@ function collect(){
     const empty = Array.isArray(v) ? !v.length : !v;
     if (f.required && empty) errors.push([f.key, '필수 항목이에요.']);
     else if (!empty && f.type === 'pin' && !/^[0-9]{4}$/.test(v)) errors.push([f.key, '숫자 4자리로 정해주세요.']);
-    else if (!empty && f.type === 'number' && !(Number(v) >= 0)) errors.push([f.key, '0 이상의 숫자로 적어주세요.']);
+    else if (!empty && f.type === 'number' && !(Number(v) >= numMin(f))) errors.push([f.key, numMin(f) > 0 ? '최소 ' + numMin(f) + '건 이상 적어주세요.' : '0 이상의 숫자로 적어주세요.']);
     else if (!empty && f.type === 'tel' && !/^0\d{8,10}$/.test(v.replace(/[^0-9]/g, ''))) errors.push([f.key, '전화번호를 다시 확인해주세요. (예: 010-1234-5678)']);
     else if (!empty && f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) errors.push([f.key, '이메일 주소를 확인해주세요.']);
     answers[f.key] = v;
