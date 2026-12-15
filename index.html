@@ -141,6 +141,8 @@
   .stbtns button.on{border-color:var(--pt);background:var(--pt);color:#fff}
   .stbtns button.ghost{border-style:dashed;color:var(--sub,#666);font-weight:500;width:auto;margin:0;padding:7px 14px;border-radius:999px}
   .stbtns .muted{color:#888;font-size:13px}
+  .ftag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--pt-soft);color:var(--pt);font-size:12px;font-weight:700;vertical-align:1px}
+  .delbtn{color:var(--err)!important}
   .fnew .frow{display:flex;gap:6px;margin:0 0 8px}
   .fnew .frow input{flex:1}
   .fnew .frow .mini{border:0;background:var(--pt);color:#fff;border-radius:10px;padding:0 16px;font:inherit;font-weight:700;cursor:pointer}
@@ -1182,7 +1184,10 @@ async function renderLogins(){
   list.appendChild(el('div', {class:'grp', id:'loginCount'}, [el('b', {text:'불러오는 중…'})]));
   list.appendChild(box);
   let rows = [];
-  try { rows = await run('storeLogins', CONFIG.adminKey); }
+  try {
+    const [a, b] = await Promise.all([run('storeLogins', CONFIG.adminKey), run('adminFolders', CONFIG.adminKey).catch(() => null)]);
+    rows = a; if (b) fold = b;
+  }
   catch (e){ $('loginCount').innerHTML = ''; $('loginCount').appendChild(el('b', {text:(e && e.message) || '불러오지 못했어요.'})); return; }
   const card = r => {
     const ph = el('input', {type:'tel', value:r.phone || '', placeholder:'010-0000-0000'});
@@ -1190,6 +1195,13 @@ async function renderLogins(){
     pn.addEventListener('input', () => { pn.value = pn.value.replace(/[^0-9]/g, '').slice(0, 4); });
     const msg = el('div', {class:'help', style:'margin:6px 0 0'});
     const save = el('button', {type:'button', class:'trbtn', style:'flex:none;white-space:nowrap;padding:12px 16px', text:'저장'});
+    const del = el('button', {type:'button', class:'trbtn delbtn', style:'flex:none;white-space:nowrap;padding:12px 14px;margin-left:auto', text:'🗑 삭제'});
+    del.addEventListener('click', async () => {
+      if (!confirm('"' + (r.store || '이 매장') + '" (' + (r.time || '') + ') 등록을 지울까요?\n기본 정보 시트에서 이 줄이 지워지고 되돌릴 수 없어요.\n다른 양식으로 보낸 서류는 그대로 남아요.')) return;
+      del.disabled = true; msg.textContent = '지우는 중…';
+      try { await run('deleteStoreLogin', CONFIG.adminKey, r.row, r.id || ''); rows = rows.filter(x => x !== r); rows.forEach(x => { if (x.row > r.row) x.row--; }); draw(); }
+      catch (e){ msg.textContent = (e && e.message) || '지우지 못했어요.'; del.disabled = false; }
+    });
     save.addEventListener('click', async () => {
       save.disabled = true; msg.textContent = '저장 중…';
       try { const res = await run('updateStoreLogin', CONFIG.adminKey, r.row, ph.value, pn.value, r.id || ''); r.phone = res.phone; r.pin = res.pin; msg.textContent = '✅ 저장했어요. 이제 이 연락처·비밀번호로 보낸 서류를 찾을 수 있어요.'; }
@@ -1197,18 +1209,25 @@ async function renderLogins(){
       finally { save.disabled = false; }
     });
     return el('div', {class:'field', style:'margin:0'}, [
-      el('div', {class:'lb'}, [document.createTextNode(r.store || '(매장명 없음)'), el('span', {class:'help', style:'font-weight:400;margin-left:6px', text:(r.name ? r.name + ' · ' : '') + (r.time || '')})]),
+      el('div', {class:'lb'}, [document.createTextNode(r.store || '(매장명 없음)'), fold.map[r.store] ? el('span', {class:'ftag', text:'📁 ' + fold.map[r.store]}) : null, el('span', {class:'help', style:'font-weight:400;margin-left:6px', text:(r.name ? r.name + ' · ' : '') + (r.time || '')})]),
       el('div', {style:'display:flex;gap:8px;margin-bottom:8px'}, [ph]),
-      el('div', {style:'display:flex;gap:8px;align-items:center'}, [pn, save]),
+      el('div', {style:'display:flex;gap:8px;align-items:center'}, [pn, save, del]),
       r.pin ? null : el('div', {class:'help', style:'margin:6px 0 0;color:#c62828', text:'비밀번호가 아직 없어요. 사장님께 정할 번호를 여쭤보고 넣어주세요.'}),
       msg
     ]);
   };
+  const fbar = el('div', {class:'stbtns', style:'grid-column:1/-1;margin:0 0 4px'});
+  list.insertBefore(fbar, $('loginCount'));
+  const inF = (r, f) => f === '전체' ? true : f === '미분류' ? !fold.map[r.store] : fold.map[r.store] === f;
+  let lf = fold.folders.indexOf(curFold) >= 0 || curFold === '미분류' ? curFold : '전체';
   const draw = () => {
+    fbar.innerHTML = '';
+    if (fold.folders.length) ['전체'].concat(fold.folders, ['미분류']).forEach(f => fbar.appendChild(el('button', {type:'button', class: lf === f ? 'on' : '',
+      text: (f === '전체' || f === '미분류' ? '' : '📁 ') + f + ' ' + rows.filter(r => inF(r, f)).length, onclick: () => { lf = f; draw(); }})));
     const k = q.value.trim().toLowerCase().replace(/-/g, '');
-    const items = rows.filter(r => !k || ((r.store || '') + ' ' + (r.phone || '')).toLowerCase().replace(/-/g, '').indexOf(k) >= 0);
+    const items = rows.filter(r => inF(r, lf) && (!k || ((r.store || '') + ' ' + (r.phone || '')).toLowerCase().replace(/-/g, '').indexOf(k) >= 0));
     $('loginCount').innerHTML = '';
-    $('loginCount').appendChild(el('b', {text:'기본 정보 낸 매장 ' + items.length + '곳'}));
+    $('loginCount').appendChild(el('b', {text:(lf === '전체' ? '' : lf + ' · ') + '기본 정보 낸 매장 ' + items.length + '곳'}));
     $('loginCount').appendChild(el('span', {text:'고치고 저장 누르면 바로 반영'}));
     box.innerHTML = ''; items.forEach(r => box.appendChild(card(r)));
   };
