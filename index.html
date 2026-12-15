@@ -139,6 +139,11 @@
   .stbtns{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
   .stbtns button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
   .stbtns button.on{border-color:var(--pt);background:var(--pt);color:#fff}
+  .stbtns button.ghost{border-style:dashed;color:var(--sub,#666);font-weight:500;width:auto;margin:0;padding:7px 14px;border-radius:999px}
+  .stbtns .muted{color:#888;font-size:13px}
+  .fnew .frow{display:flex;gap:6px;margin:0 0 8px}
+  .fnew .frow input{flex:1}
+  .fnew .frow .mini{border:0;background:var(--pt);color:#fff;border-radius:10px;padding:0 16px;font:inherit;font-weight:700;cursor:pointer}
   .help .hl{color:#1f6f5c;background:#e6f2ee;border-radius:4px;padding:0 3px;font-weight:700}
   .spin{width:42px;height:42px;margin:0 auto;border:4px solid var(--pt-soft);border-top-color:var(--pt);border-radius:50%;animation:spin 0.9s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -1021,12 +1026,19 @@ function stBadge(st){ st = st || '미확인'; return el('span', {class:'stb st-'
 function subCard(s){
   return el('button', {class:'form-card', type:'button', onclick:() => openSub(s)}, [
     el('div', {class:'ic', text: s.icon || '📝'}),
-    el('div', null, [el('b', null, [document.createTextNode(s.store || '(매장명 없음)'), s.status !== undefined || s.id ? stBadge(s.status) : null]), el('span', {text: s.form + ' · ' + (s.time || '')})]),
+    el('div', null, [el('b', null, [document.createTextNode(s.store || '(매장명 없음)'), s.status !== undefined || s.id ? stBadge(s.status) : null]), el('span', {text: (CONFIG.isAdmin && CONFIG.adminMode && fold.map[s.store] ? '📁 ' + fold.map[s.store] + ' · ' : '') + s.form + ' · ' + (s.time || '')})]),
     el('div', {class:'arr', text:'›'})
   ]);
 }
 // ---------- 단빈님 전용: 제출된 서류 보기 ----------
 let subs = [];
+let fold = {folders: [], map: {}}, curFold = '전체';
+async function saveFold(next){
+  const prev = fold; fold = next;
+  try { fold = await run('saveAdminFolders', CONFIG.adminKey, next); }
+  catch (e){ fold = prev; alert((e && e.message) || '폴더를 저장하지 못했어요.'); }
+  if (window.redrawAdmin) window.redrawAdmin();
+}
 async function renderAdmin(){
   $('siteTitle').textContent = '제출된 서류 보기'; document.title = '제출된 서류 보기';
   $('notice').classList.add('hidden'); document.querySelector('#home .pick').classList.add('hidden');
@@ -1040,15 +1052,56 @@ async function renderAdmin(){
   const q = el('input', {type:'text', placeholder:'매장명·양식으로 찾기', class:'adminq'});
   const box = el('div', {class:'forms', style:'grid-column:1/-1'});
   list.appendChild(el('div', {class:'wide', style:'grid-column:1/-1'}, [q]));
+  const fbar = el('div', {class:'stbtns fbar', style:'grid-column:1/-1;margin:0 0 4px'});
+  const fnew = el('div', {class:'wide fnew hidden', style:'grid-column:1/-1'});
+  list.appendChild(fbar); list.appendChild(fnew);
   list.appendChild(el('div', {class:'grp', id:'adminCount'}, [el('b', {text:'불러오는 중…'})]));
   list.appendChild(box);
-  try { subs = await run('listSubmissions', CONFIG.adminKey); }
+  try {
+    const [a, b] = await Promise.all([run('listSubmissions', CONFIG.adminKey), run('adminFolders', CONFIG.adminKey).catch(() => null)]);
+    subs = a; if (b) fold = b;
+  }
   catch (e){ $('adminCount').innerHTML = ''; $('adminCount').appendChild(el('b', {text: (e && e.message) || '불러오지 못했어요.'})); return; }
+  const inFold = (s, f) => f === '전체' ? true : f === '미분류' ? !fold.map[s.store] : fold.map[s.store] === f;
+  const drawBar = () => {
+    if (curFold !== '전체' && curFold !== '미분류' && fold.folders.indexOf(curFold) < 0) curFold = '전체';
+    fbar.innerHTML = '';
+    ['전체'].concat(fold.folders, fold.folders.length ? ['미분류'] : []).forEach(f => {
+      const n = subs.filter(s => inFold(s, f)).length;
+      fbar.appendChild(el('button', {type:'button', class: curFold === f ? 'on' : '', text: (f === '전체' || f === '미분류' ? '' : '📁 ') + f + ' ' + n, onclick: () => { curFold = f; draw(); }}));
+    });
+    fbar.appendChild(el('button', {type:'button', class:'ghost', text:'＋ 폴더', onclick: () => {
+      fnew.classList.toggle('hidden'); fnew.innerHTML = '';
+      const inp = el('input', {type:'text', maxlength:'30', placeholder:'폴더 이름 (예: 애즈팜)'});
+      const mk = async () => {
+        const nm = inp.value.trim(); if (!nm) return;
+        if (fold.folders.indexOf(nm) >= 0){ alert('이미 있는 폴더예요.'); return; }
+        await saveFold({folders: fold.folders.concat([nm]), map: fold.map}); curFold = nm; fnew.classList.add('hidden'); draw();
+      };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') mk(); });
+      fnew.appendChild(el('div', {class:'frow'}, [inp, el('button', {type:'button', class:'mini', text:'만들기', onclick: mk})]));
+      setTimeout(() => inp.focus(), 0);
+    }}));
+    if (curFold !== '전체' && curFold !== '미분류'){
+      fbar.appendChild(el('button', {type:'button', class:'ghost', text:'✎ 이름', onclick: async () => {
+        const nm = (prompt('새 폴더 이름', curFold) || '').trim(); if (!nm || nm === curFold) return;
+        if (fold.folders.indexOf(nm) >= 0){ alert('이미 있는 폴더예요.'); return; }
+        const map = {}; Object.keys(fold.map).forEach(k => map[k] = fold.map[k] === curFold ? nm : fold.map[k]);
+        await saveFold({folders: fold.folders.map(f => f === curFold ? nm : f), map}); curFold = nm; draw();
+      }}));
+      fbar.appendChild(el('button', {type:'button', class:'ghost', text:'🗑 삭제', onclick: async () => {
+        if (!confirm('"' + curFold + '" 폴더를 지울까요? 서류는 지워지지 않고 미분류로 가요.')) return;
+        const map = {}; Object.keys(fold.map).forEach(k => { if (fold.map[k] !== curFold) map[k] = fold.map[k]; });
+        await saveFold({folders: fold.folders.filter(f => f !== curFold), map}); curFold = '전체'; draw();
+      }}));
+    }
+  };
   const draw = () => {
+    drawBar();
     const k = q.value.trim().toLowerCase();
-    const items = subs.filter(s => !k || (s.store + ' ' + s.form).toLowerCase().indexOf(k) >= 0);
+    const items = subs.filter(s => inFold(s, curFold) && (!k || (s.store + ' ' + s.form).toLowerCase().indexOf(k) >= 0));
     $('adminCount').innerHTML = '';
-    $('adminCount').appendChild(el('b', {text:'제출 ' + items.length + '건'}));
+    $('adminCount').appendChild(el('b', {text:(curFold === '전체' ? '' : curFold + ' · ') + '제출 ' + items.length + '건'}));
     $('adminCount').appendChild(el('span', {text:'최신순 · 눌러서 자세히 보기'}));
     box.innerHTML = '';
     items.forEach(s => box.appendChild(subCard(s)));
@@ -1079,6 +1132,17 @@ async function openSub(s){
     }}))); };
     draw();
     dl.appendChild(el('dt', {text:'진행 상태 (누르면 매장 화면에도 바로 보여요)'})); dl.appendChild(bx);
+    const fx = el('div', {class:'stbtns'});
+    const drawF = () => { fx.innerHTML = '';
+      if (!fold.folders.length){ fx.appendChild(el('span', {class:'muted', text:'목록 위 ＋ 폴더로 먼저 폴더를 만들어주세요.'})); return; }
+      ['없음'].concat(fold.folders).forEach(f => { const cur = fold.map[s.store] || '없음';
+        fx.appendChild(el('button', {type:'button', class: cur === f ? 'on' : '', text: f === '없음' ? '폴더 없음' : '📁 ' + f, onclick: async () => {
+          const map = Object.assign({}, fold.map); if (f === '없음') delete map[s.store]; else map[s.store] = f;
+          await saveFold({folders: fold.folders, map}); drawF();
+        }}));
+      }); };
+    drawF();
+    dl.appendChild(el('dt', {text:'매장 폴더 (단빈님만 보여요 · 이 매장 서류 전부 같이 옮겨져요)'})); dl.appendChild(fx);
   } else if (s.status || s.id){ add('진행 상태', el('dd', null, [stBadge(s.status)])); }
   s.fields.forEach(([k, v]) => add(k, linkOrText(v)));
   const ph = el('div', {class:'thumbs'});
