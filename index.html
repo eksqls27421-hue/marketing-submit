@@ -260,8 +260,11 @@
 const API = 'https://script.google.com/macros/s/AKfycby8jgHNCf3hNAsDcwf8reYu1-W4d6A1yh49d3bUocVsdjwqT_CeI8tzt07dRkBFVAVHnA/exec';
 const ADMIN_PARAM = new URLSearchParams(location.search).get('admin') || '';
 // 대행사(대대행) 전용 링크: ?ag=대행사명 — 대행사 정보를 한 번 적어두면 매장명만 바꿔가며 여러 매장 신청
-const AG_PARAM = (new URLSearchParams(location.search).get('ag') || '').trim().slice(0, 40);
-function agencyInfo(){ let a = {}; try { a = JSON.parse(localStorage.getItem('agency') || '{}') || {}; } catch (e){} if (AG_PARAM && !a.name) a.name = AG_PARAM; if (!a.billTo) a.billTo = '대행사'; return a; }
+// 대행사 공용 링크: ?agency (모든 대행사가 같은 링크) — 대행사명은 '대행사 정보'에 직접 적음. 예전 ?ag=이름 링크도 그대로 동작
+const AG_Q = new URLSearchParams(location.search);
+const AG_PARAM = (AG_Q.has('agency') || AG_Q.has('ag')) ? '1' : '';
+const AG_NAME = ((AG_Q.get('ag') || '').trim() === '1' ? '' : (AG_Q.get('ag') || '').trim()).slice(0, 40);
+function agencyInfo(){ let a = {}; try { a = JSON.parse(localStorage.getItem('agency') || '{}') || {}; } catch (e){} if (AG_NAME && !a.name) a.name = AG_NAME; if (!a.billTo) a.billTo = '대행사'; return a; }
 function saveAgency(a){ try { localStorage.setItem('agency', JSON.stringify(a)); } catch (e){} }
 function agencyBox(){
   const a = agencyInfo();
@@ -273,7 +276,7 @@ function agencyBox(){
     ]));
     return box;
   }
-  box.appendChild(el('div', {class:'agt', text:'🤝 대행사 신청 페이지' + (a.name ? ' · ' + a.name : '')}));
+  box.appendChild(el('div', {class:'agt', text:'🤝 대행사 신청 페이지'}));
   box.appendChild(el('p', {text:'처음 한 번만 대행사 정보(담당자 · 사업자등록증 · 세금계산서 이메일)를 등록해주세요. 그다음부터는 매장명만 바꿔서 매장별로 신청하시면 됩니다.'}));
   box.appendChild(el('button', {type:'button', class:'agok', text:'대행사 정보 등록하기 →', onclick: () => openForm('agency_basic')}));
   return box;
@@ -444,7 +447,7 @@ function openForm(id){
   // 매장명 (항상 맨 위, 기기에 기억)
   if (AG_PARAM && !CONFIG.adminMode && !current.agencyOnly) form.prepend(agencyBox());
   const storeInput = el('input', {type:'text', name:'__store', value: AG_PARAM ? '' : savedStore(), placeholder: AG_PARAM ? '신청할 매장명 입력 (예: 스케줄 성수점)' : '매장명 입력', autocomplete:'organization'});
-  if (current.agencyOnly){ storeInput.value = agencyInfo().name || AG_PARAM; storeInput.placeholder = '대행사명'; }
+  if (current.agencyOnly){ storeInput.value = agencyInfo().name || ''; storeInput.placeholder = '대행사명 (사업자등록증 상호)'; }
   form.appendChild(fieldBox({key:'__store', label: current.storeLabel || '매장명 (한글)', required:true, help: current.agencyOnly ? '대행사 사업자등록증에 적힌 상호로 적어주세요.' : (current.storeHelp || '예) 스케줄 성수점 · 한 번 입력하면 다음부터 자동으로 채워집니다.')}, storeInput));
   let findTimer = null;
   const findAll = () => { autoFindPlace(); autoFindKakao(); autoFillKakao(); };
