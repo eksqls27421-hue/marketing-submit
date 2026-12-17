@@ -93,6 +93,8 @@ input[type=text]:focus,input[type=url]:focus,select:focus{border-color:var(--pu)
 .admin-only{display:none}body.admin .admin-only{display:block}body.admin .owner-only{display:none!important}
 </style>
 <main>
+
+
   <div class="mtab" role="group" aria-label="견적 만드는 방법"><button data-m="diag" aria-pressed="true">진단으로 만들기<small>질문에 답하면 맞는 상품을 골라드려요</small></button><button data-m="pick" aria-pressed="false">상품 직접 고르기<small>원하는 상품을 직접 골라요</small></button></div>
   <section class="hidden" id="pickSec">
     <p class="no">상품 직접 고르기</p>
@@ -432,6 +434,7 @@ const BASE=[
 ];
 const KEY='wefunQuotePrices_v2';
 let P=JSON.parse(JSON.stringify(BASE));
+const BRAND='wefun';let PSRC=null;
 
 
 const S={};
@@ -964,7 +967,24 @@ if($('priceFab'))$('priceFab').addEventListener('click',async()=>{
 ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')ov.classList.remove('on')});
 
+
+// ===== 단가표: 구글 시트에서 불러오기 (시트를 고치면 1분 안에 반영) =====
+function applyPrices(items){const m={};items.forEach(x=>m[x.id]=x);
+  [BASE,P].forEach(arr=>{for(let i=arr.length-1;i>=0;i--){const p=arr[i],x=m[p.id];if(!x)continue;
+    if(x.use===false){arr.splice(i,1);continue}
+    ['name','unit','pt'].forEach(k=>{if(x[k])p[k]=x[k]});
+    if(!p.neg&&'price' in x)p.price=x.price;if(p.neg&&x.nb)p.nb=x.nb;
+    ['own','cost','ownCost','costNote','vendor','margin'].forEach(k=>{if(k in x)p[k]=x[k]===''?null:x[k]})}})}
+async function loadPrices(pw){const st=$('sbSt');if(st)st.textContent='불러오는 중…';
+  try{const r=await run('quotePrices',BRAND,pw||'');if(!r||!r.items||!r.items.length)throw 0;PSRC=r;applyPrices(r.items);
+    if(st)st.textContent=r.updated+' 수정본 반영 · 시트를 고치면 1분 안에 바뀌어요';
+    if($('sbOpen')&&r.url){$('sbOpen').href=r.url;$('sbOpen').classList.remove('hidden')}
+    try{ptable()}catch(e){}
+    if(typeof pmode!='undefined'&&pmode=='pick'){if(typeof renderPick=='function'){renderPick();drawPick()}}else if(cur==STEPS.length-1&&!SHARED_ON)render();
+  }catch(e){if(st)st.textContent='시트를 못 불러와서 저장된 가격으로 보여드려요'}}
+if($('sbReload'))$('sbReload').addEventListener('click',()=>{let pw='';try{pw=localStorage.getItem(BRAND+'StaffPw')||''}catch(e){}loadPrices(pw)});
 if(SHARED){SHARED_ON=true;showShared(SHARED)}else{history.replaceState({v:'d',s:0},'');go(0,false)}
+if(!SHARED&&!$('lock'))loadPrices('');
 }
 </script>
 <div id="ld" class="hidden"><div class="bx"><div class="sp"></div><b>잠시만 기다려주세요</b><p>매장을 분석 중입니다!</p><small id="ldStep">매장 정보를 찾고 있어요</small></div></div>

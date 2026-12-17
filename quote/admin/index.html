@@ -93,6 +93,9 @@ input[type=text]:focus,input[type=url]:focus,select:focus{border-color:var(--pu)
 .admin-only{display:none}body.admin .admin-only{display:block}body.admin .owner-only{display:none!important}
 </style>
 <main>
+<!--ADM--><div class="sbar admin-only" id="sheetBar"><span><b>단가표 시트</b> <small id="sbSt">불러오는 중…</small></span><span class="sbb"><a class="hidden" id="sbOpen" target="_blank" rel="noopener">시트 열기</a><button type="button" id="sbReload">다시 불러오기</button></span></div>
+<style>.sbar{display:none;max-width:760px;margin:12px auto 0;padding:10px 14px;border:1px dashed var(--line);border-radius:14px;background:var(--card);font-size:14px;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}body.admin .sbar{display:flex}.sbar small{color:var(--mute);font-size:13px}.sbb{display:flex;gap:6px}.sbb a,.sbb button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink);text-decoration:none;cursor:pointer;min-height:34px;display:inline-flex;align-items:center}</style><!--/ADM-->
+
   <div class="mtab" role="group" aria-label="견적 만드는 방법"><button data-m="diag" aria-pressed="true">진단으로 만들기<small>질문에 답하면 맞는 상품을 골라드려요</small></button><button data-m="pick" aria-pressed="false">상품 직접 고르기<small>원하는 상품을 직접 골라요</small></button></div>
   <section class="hidden" id="pickSec">
     <p class="no">상품 직접 고르기</p>
@@ -455,6 +458,7 @@ const BASE=[
 ];
 const KEY='wefunQuotePrices_v2';
 let P=JSON.parse(JSON.stringify(BASE));
+const BRAND='wefun';let PSRC=null;
 
 
 const S={};
@@ -987,17 +991,34 @@ if($('priceFab'))$('priceFab').addEventListener('click',async()=>{
 ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')ov.classList.remove('on')});
 
+
+// ===== 단가표: 구글 시트에서 불러오기 (시트를 고치면 1분 안에 반영) =====
+function applyPrices(items){const m={};items.forEach(x=>m[x.id]=x);
+  [BASE,P].forEach(arr=>{for(let i=arr.length-1;i>=0;i--){const p=arr[i],x=m[p.id];if(!x)continue;
+    if(x.use===false){arr.splice(i,1);continue}
+    ['name','unit','pt'].forEach(k=>{if(x[k])p[k]=x[k]});
+    if(!p.neg&&'price' in x)p.price=x.price;if(p.neg&&x.nb)p.nb=x.nb;
+    ['own','cost','ownCost','costNote','vendor','margin'].forEach(k=>{if(k in x)p[k]=x[k]===''?null:x[k]})}})}
+async function loadPrices(pw){const st=$('sbSt');if(st)st.textContent='불러오는 중…';
+  try{const r=await run('quotePrices',BRAND,pw||'');if(!r||!r.items||!r.items.length)throw 0;PSRC=r;applyPrices(r.items);
+    if(st)st.textContent=r.updated+' 수정본 반영 · 시트를 고치면 1분 안에 바뀌어요';
+    if($('sbOpen')&&r.url){$('sbOpen').href=r.url;$('sbOpen').classList.remove('hidden')}
+    try{ptable()}catch(e){}
+    if(typeof pmode!='undefined'&&pmode=='pick'){if(typeof renderPick=='function'){renderPick();drawPick()}}else if(cur==STEPS.length-1&&!SHARED_ON)render();
+  }catch(e){if(st)st.textContent='시트를 못 불러와서 저장된 가격으로 보여드려요'}}
+if($('sbReload'))$('sbReload').addEventListener('click',()=>{let pw='';try{pw=localStorage.getItem(BRAND+'StaffPw')||''}catch(e){}loadPrices(pw)});
 history.replaceState({v:'d',s:0},'');const SEC={"s":"8nM1wLjs9k9onORcUD1D9g==","i":"242CmVGxOGYFb0yl","c":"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"};
 const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 async function unlock(pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SEC.s),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
   const out=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(SEC.i)},key,b64(SEC.c));const d=JSON.parse(new TextDecoder().decode(out));
   [P,BASE].forEach(arr=>arr.forEach(p=>{if(d[p.id])Object.assign(p,d[p.id])}));}
-async function tryOpen(pw,quiet){try{await unlock(pw);try{localStorage.setItem('wefunStaffPw',pw)}catch(e){}$('lock').remove();ptable();if(typeof pmode!='undefined'&&pmode=='pick'){renderPick();drawPick()}else render();return true}
+async function tryOpen(pw,quiet){try{await unlock(pw);try{localStorage.setItem('wefunStaffPw',pw)}catch(e){}$('lock').remove();loadPrices(pw);ptable();if(typeof pmode!='undefined'&&pmode=='pick'){renderPick();drawPick()}else render();return true}
   catch(e){if(!quiet)$('lockMsg').textContent='비밀번호가 맞지 않아요.';return false}}
 $('lockF').addEventListener('submit',e=>{e.preventDefault();tryOpen($('lockPw').value.trim())});
 go(0,false);let saved='';try{saved=localStorage.getItem('wefunStaffPw')||''}catch(e){}if(saved)tryOpen(saved,true);else $('lockPw').focus();
 
+if(!SHARED&&!$('lock'))loadPrices('');
 }
 </script>
 <div id="ld" class="hidden"><div class="bx"><div class="sp"></div><b>잠시만 기다려주세요</b><p>매장을 분석 중입니다!</p><small id="ldStep">매장 정보를 찾고 있어요</small></div></div>
