@@ -19,14 +19,19 @@
   li.nred{color:#d32f2f;font-weight:700;margin-top:8px;list-style:none;margin-left:-14px}
   li.nb{font-weight:700}
   .notice .red{color:#d32f2f;font-weight:700;margin-top:8px}
-  .agbox{background:#f3f0ff;border:1.5px solid #b9aef0;border-radius:14px;padding:14px 16px;margin:8px 0 16px}
-  .agbox b{display:block;font-size:16px;color:#3f2f9a}
-  .agbox p{margin:4px 0 10px;font-size:14px;line-height:1.55;color:#4a4466}
+  .agbox{background:#fff;border:1px solid var(--line);border-left:4px solid var(--pt);border-radius:12px;padding:12px 14px;margin:8px 0 14px}
+  .agt{font-weight:800;font-size:15px}
+  .agbox p{margin:2px 0 10px;font-size:13.5px;color:var(--sub);line-height:1.5}
   .agbox input{width:100%;margin-bottom:8px}
   .agrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .aglb{font-size:13px;font-weight:700;color:#4a4466;margin:2px 0 6px}
-  .agbill{display:flex;gap:8px}.agbill button{flex:1;padding:10px;border-radius:10px;border:1px solid #b9aef0;background:#fff;font:inherit;font-weight:700;color:#3f2f9a;cursor:pointer}
-  .agbill button.on{background:#5b4bd1;border-color:#5b4bd1;color:#fff}
+  .agbill{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px;font-size:13.5px;color:var(--sub)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:7px 14px;font:inherit;font-size:13.5px;color:var(--sub);cursor:pointer}
+  .seg button.on{background:var(--pt);color:#fff;font-weight:700}
+  .agok{width:100%;border:0;border-radius:10px;background:var(--pt);color:#fff;font:inherit;font-weight:700;padding:11px;cursor:pointer}
+  .agsum{display:flex;align-items:center;gap:10px}.agsum>div{flex:1;min-width:0}
+  .agsum b{display:block;font-size:15px}.agsum span{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+  .agedit{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;color:var(--sub);cursor:pointer}
   .pick{font-weight:700;margin:0 0 10px}
   .grp{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin:14px 2px 0;padding-top:12px;border-top:1px solid var(--line)}
   .grp b{font-size:16px}
@@ -255,19 +260,29 @@ const ADMIN_PARAM = new URLSearchParams(location.search).get('admin') || '';
 const AG_PARAM = (new URLSearchParams(location.search).get('ag') || '').trim().slice(0, 40);
 function agencyInfo(){ let a = {}; try { a = JSON.parse(localStorage.getItem('agency') || '{}') || {}; } catch (e){} if (AG_PARAM && !a.name) a.name = AG_PARAM; if (!a.billTo) a.billTo = '대행사'; return a; }
 function saveAgency(a){ try { localStorage.setItem('agency', JSON.stringify(a)); } catch (e){} }
-function agencyBox(compact){
+function agencyBox(compact, editing){
   const a = agencyInfo();
+  const done = a.name && String(a.phone || '').replace(/[^0-9]/g, '').length >= 9;
+  const box = el('div', {class:'agbox'});
+  const redraw = ed => box.replaceWith(agencyBox(compact, ed));
+  if (done && !editing){
+    box.appendChild(el('div', {class:'agsum'}, [
+      el('div', null, [el('b', {text: a.name + ' 대행 신청'}), el('span', {text: [a.manager, a.phone, '견적·계산서 → ' + a.billTo].filter(Boolean).join(' · ')})]),
+      el('button', {type:'button', class:'agedit', text:'수정', onclick: () => redraw(true)})
+    ]));
+    return box;
+  }
   const inp = (k, ph, type) => { const i = el('input', {type: type || 'text', placeholder: ph, value: a[k] || ''}); i.addEventListener('input', () => { a[k] = i.value.trim(); saveAgency(a); }); return i; };
-  const bills = ['대행사', '매장'].map(v => { const b = el('button', {type:'button', class: a.billTo === v ? 'on' : '', text: v === '대행사' ? '대행사로 받기' : '매장으로 받기'});
+  const bills = ['대행사', '매장'].map(v => { const b = el('button', {type:'button', class: a.billTo === v ? 'on' : '', text: v});
     b.onclick = () => { a.billTo = v; saveAgency(a); bills.forEach(x => x.classList.toggle('on', x === b)); }; return b; });
-  return el('div', {class:'agbox'}, [
-    el('b', {text:'🤝 대행사 신청 페이지' + (a.name ? ' · ' + a.name : '')}),
-    el('p', {text: compact ? '대행사 정보는 한 번만 적어두면 다음부터 자동으로 들어가요. 아래 매장명만 바꿔서 매장별로 신청해주세요.' : '맡기신 매장별로 신청서를 내주세요. 대행사 정보는 한 번만 적어두면 되고, 신청서마다 매장명만 바꿔서 여러 매장을 계속 신청할 수 있어요.'}),
-    el('div', {class:'agrow'}, [inp('name', '대행사명'), inp('manager', '담당자 이름')]),
-    inp('phone', '담당자 연락처 010-0000-0000', 'tel'),
-    el('div', {class:'aglb', text:'견적서 · 세금계산서 받을 곳'}),
-    el('div', {class:'agbill'}, bills)
-  ]);
+  box.appendChild(el('div', {class:'agt', text:'대행사 정보'}));
+  box.appendChild(el('p', {text:'처음 한 번만 적어주세요. 다음부터는 매장명만 바꿔서 매장별로 신청하시면 됩니다.'}));
+  box.appendChild(el('div', {class:'agrow'}, [inp('name', '대행사명'), inp('manager', '담당자 이름')]));
+  box.appendChild(inp('phone', '담당자 연락처', 'tel'));
+  box.appendChild(el('div', {class:'agbill'}, [el('span', {text:'견적서 · 세금계산서'}), el('div', {class:'seg'}, bills)]));
+  box.appendChild(el('button', {type:'button', class:'agok', text:'저장', onclick: () => {
+    const x = agencyInfo(); if (!x.name || String(x.phone || '').replace(/[^0-9]/g, '').length < 9){ alert('대행사명과 담당자 연락처를 적어주세요.'); return; } redraw(false); }}));
+  return box;
 }
 let CONFIG = null, FORMS = [], COMMON = [];
 const MAX_SIDE = 1600, JPEG_Q = 0.85;
