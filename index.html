@@ -339,7 +339,7 @@ function renderHome(){
   const known = groups.map(g => g.id);
   if (FORMS.some(f => known.indexOf(f.group) < 0)) groups.push({id:'__etc', title:'📁 기타'});
   groups.forEach(g => {
-    const items = FORMS.filter(f => (!f.agencyOnly || AG_PARAM || CONFIG.adminMode) && (g.id === '__etc' ? known.indexOf(f.group) < 0 : f.group === g.id));
+    const items = FORMS.filter(f => (!f.agencyOnly || CONFIG.adminMode) && (g.id === '__etc' ? known.indexOf(f.group) < 0 : f.group === g.id)); // 대행사 정보는 위 보라색 칸에서만 열림
     if (!items.length) return;
     if (g.title) list.appendChild(el('div', {class:'grp'}, [el('b', {text:g.title}), g.desc ? el('span', {text:g.desc}) : null]));
     items.forEach(f => list.appendChild(card(f)));
