@@ -725,12 +725,12 @@ async function runAi(btn, st){
     if (prevAi && prevAi.store === q) aiKeys = aiKeys.concat(prevAi.keys || []);
     store('ai_' + current.id, JSON.stringify({store: q, keys: [...new Set(aiKeys)]}));
     st.className = 'aist ' + (n ? 'ok' : '');
-    st.textContent = n ? '✅ AI 자동 채우기가 완료되었습니다! ' + (r.__matched ? '(📍 「' + r.__matched + '」 기준) ' : '') + n + '개 칸을 채웠어요' + (kept ? ' (이미 쓴 ' + kept + '칸은 그대로 뒀어요)' : '') + '. ✨ 표시된 칸을 확인하고 고쳐주세요. 다른 매장이면 매장명을 지점명까지 적어주세요.'
+    st.textContent = n ? '✅ AI 자동 채우기가 완료되었습니다! ' + (r.__matched ? '(📍 「' + String(r.__matched).replace(/^(카카오맵|네이버)\s*/, '') + '」 기준) ' : '') + n + '개 칸을 채웠어요' + (kept ? ' (이미 쓴 ' + kept + '칸은 그대로 뒀어요)' : '') + '. ✨ 표시된 칸을 확인하고 고쳐주세요. 다른 매장이면 매장명을 지점명까지 적어주세요.'
                        : 'AI가 채울 만한 정보를 찾지 못했어요. 직접 작성해주세요.';
   } catch (e){
     if (codeExpired(e)) return;
     st.className = 'aist';
-    st.textContent = (e && e.message) || 'AI가 응답하지 않아요. 잠시 후 다시 눌러주세요.';
+    st.textContent = String((e && e.message) || 'AI가 응답하지 않아요. 잠시 후 다시 눌러주세요.').replace('카카오맵에서 이 매장을', '이 매장 정보를');
   } finally {
     btn.disabled = false; btn.textContent = '✨ AI로 자동 채우기';
   }
