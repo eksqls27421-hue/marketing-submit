@@ -110,6 +110,9 @@
   .sheet .foot button{flex:1;border-radius:12px;padding:14px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
   .sheet .foot .edit{background:#fff;border:1px solid var(--line);color:var(--ink)}
   .sheet .foot .go{background:var(--pt);border:0;color:#fff;flex:1.6}
+  .aist.run{color:#1f4f86;font-weight:700}
+  .aist.ok{color:#1b7a43;font-weight:700}
+  .nobasic.hidden{display:none}
   .nobasic{background:#eef6ff;border:1.5px solid #8fb8e8;border-radius:14px;padding:14px 16px;margin:0 0 12px}
   .nobasic b{display:block;font-size:15.5px;color:#1f4f86}
   .nobasic p{margin:4px 0 10px;font-size:14px;line-height:1.55;color:#33475b}
@@ -332,6 +335,19 @@ function codeExpired(e){
 }
 
 // ---------- 양식 ----------
+// 기본 정보 낸 매장 (매장명별로 기억 — 다른 매장 이름을 쓰면 안내가 다시 보여요)
+const normStore = n => String(n || '').replace(/\s+/g, '').toLowerCase();
+function basicDoneList(){ try { return JSON.parse(store('basicStores') || '[]'); } catch (e){ return []; } }
+function addBasicDone(n){ n = normStore(n); if (!n) return; const l = basicDoneList(); if (l.indexOf(n) < 0){ l.push(n); store('basicStores', JSON.stringify(l.slice(-50))); } }
+function hasBasicFor(n){
+  n = normStore(n); if (!n) return false;
+  const bf = FORMS.find(f => f.id === 'basic');
+  return basicDoneList().indexOf(n) >= 0 || myLocal().some(s => bf && s.form === bf.title && normStore(s.store) === n);
+}
+function updateBasicBanner(){
+  const nb = document.querySelector('.nobasic'); if (!nb) return;
+  nb.classList.toggle('hidden', hasBasicFor(storeNameNow()));
+}
 function openForm(id){
   current = FORMS.find(f => f.id === id);
   lastAuto = ''; lastKakao = '';
@@ -342,14 +358,13 @@ function openForm(id){
 
   // 기본 정보를 아직 안 낸 매장이면 먼저 내도록 안내 (제출은 막지 않음)
   const basicForm = FORMS.find(f => f.id === 'basic');
-  const hasBasic = store('basicDone') === '1' || myLocal().some(s => basicForm && s.form === basicForm.title);
-  if (basicForm && current.id !== 'basic' && !CONFIG.adminMode && !hasBasic){
+  if (basicForm && current.id !== 'basic' && !CONFIG.adminMode){
     const nb = el('div', {class:'nobasic'}, [
       el('b', {text:'📋 기본 정보를 먼저 등록해주세요'}),
       el('p', {text:'처음 한 번만 등록하시면 보낸 서류 확인, 결제 안내, 세금계산서 발행이 훨씬 빨라져요. 이 신청서는 그대로 제출하셔도 됩니다.'}),
       el('div', {class:'nbbtns'}, [
         el('button', {type:'button', class:'nbgo', text:'기본 정보 먼저 작성하기 →', onclick: () => openForm('basic')}),
-        el('button', {type:'button', class:'nbskip', text:'이미 등록했어요', onclick: () => { store('basicDone', '1'); nb.remove(); }})
+        el('button', {type:'button', class:'nbskip', text:'이미 등록했어요', onclick: () => { addBasicDone(storeNameNow()); nb.classList.add('hidden'); }})
       ])
     ]);
     form.appendChild(nb);
@@ -381,7 +396,7 @@ function openForm(id){
   form.appendChild(fieldBox({key:'__store', label:'매장명 (한글)', required:true, help: current.storeHelp || '예) 스케줄 성수점 · 한 번 입력하면 다음부터 자동으로 채워집니다.'}, storeInput));
   let findTimer = null;
   const findAll = () => { autoFindPlace(); autoFindKakao(); autoFillKakao(); };
-  storeInput.addEventListener('input', () => { clearTimeout(findTimer); findTimer = setTimeout(findAll, 900); updateSearchLinks(); });
+  storeInput.addEventListener('input', () => { clearTimeout(findTimer); findTimer = setTimeout(findAll, 900); updateSearchLinks(); updateBasicBanner(); });
   storeInput.addEventListener('blur', () => { clearTimeout(findTimer); findAll(); });
 
   const fl = allFields();
@@ -402,6 +417,7 @@ function openForm(id){
   if (storeInput.value){ autoFindKakao(); autoFillKakao(); }
   setStatus(''); setProgress(null);
   $('submitBtn').disabled = false;
+  updateBasicBanner();
   show('formView');
 }
 
@@ -681,7 +697,7 @@ async function runAi(btn, st){
   });
   const mf = current.fields.find(f => f.type === 'menus');
   if (mf) cur.__menus = menuRows(mf).map(r => ({name: r.name, price: r.price}));
-  btn.disabled = true; btn.textContent = '✨ AI가 찾아보는 중… (10~30초)';
+  btn.disabled = true; btn.textContent = '✨ AI가 찾아보는 중… (10~30초)'; st.className = 'aist run'; st.textContent = '⏳ AI 자동 채우기 중입니다… 잠시만 기다려주세요 (10~30초)';
   try {
     const r = await run('aiFill', current.id, q, (form.querySelector('[name="placeUrl"]') || {}).value || '', cur, acode());
     let n = 0, kept = 0, aiKeys = [];
@@ -695,10 +711,12 @@ async function runAi(btn, st){
     if (mf && r && Array.isArray(r.__menus) && fillMenus(mf, r.__menus)){ n++; aiKeys.push('__menus'); }
     if (prevAi && prevAi.store === q) aiKeys = aiKeys.concat(prevAi.keys || []);
     store('ai_' + current.id, JSON.stringify({store: q, keys: [...new Set(aiKeys)]}));
-    st.textContent = n ? (r.__matched ? '📍 카카오맵 「' + r.__matched + '」 기준 · ' : '') + '✅ ' + n + '개 칸을 채웠어요' + (kept ? ' (이미 쓴 ' + kept + '칸은 그대로 뒀어요)' : '') + '. ✨ 표시된 칸을 확인하고 고쳐주세요. 다른 매장이면 매장명을 지점명까지 적어주세요.'
+    st.className = 'aist ' + (n ? 'ok' : '');
+    st.textContent = n ? '✅ AI 자동 채우기가 완료되었습니다! ' + (r.__matched ? '(📍 「' + r.__matched + '」 기준) ' : '') + n + '개 칸을 채웠어요' + (kept ? ' (이미 쓴 ' + kept + '칸은 그대로 뒀어요)' : '') + '. ✨ 표시된 칸을 확인하고 고쳐주세요. 다른 매장이면 매장명을 지점명까지 적어주세요.'
                        : 'AI가 채울 만한 정보를 찾지 못했어요. 직접 작성해주세요.';
   } catch (e){
     if (codeExpired(e)) return;
+    st.className = 'aist';
     st.textContent = (e && e.message) || 'AI가 응답하지 않아요. 잠시 후 다시 눌러주세요.';
   } finally {
     btn.disabled = false; btn.textContent = '✨ AI로 자동 채우기';
@@ -1043,7 +1061,7 @@ async function send(){
     if (current.id === 'basic' && subId) run('processBiz', subId).catch(() => {}); // 사업자등록증 읽기는 기다리지 않음
     setProgress(1);
     $('doneMsg').textContent = storeName + ' · ' + current.title + (total ? ' · 사진 ' + total + '장' : '') + (vTotal ? ' · 영상 ' + vTotal + '개' : '');
-    if (current.id === 'basic') store('basicDone', '1');
+    if (current.id === 'basic') addBasicDone(storeName);
     saveMine(storeName, answers, subId);
     show('doneView');
   } catch (e){
