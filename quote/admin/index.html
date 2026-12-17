@@ -17,6 +17,8 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 :focus-visible{outline:3px solid var(--pu);outline-offset:2px}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.pkwarn{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#2b2545;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;font-weight:700;z-index:9998;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}.pkwarn.on{opacity:1}
 </style>
 <style id="ldcss">
 #ld{position:fixed;inset:0;z-index:9999;background:rgba(30,16,60,.55);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -921,12 +923,13 @@ function pickL(){edits={};return P.filter(p=>picks[p.id]&&picks[p.id].on).map(p=
 function renderPick(){
   $('pickList').innerHTML=CAT.map(([n,ids])=>`<p class="pk-cat">${n}</p>`+ids.map(id=>P.find(p=>p.id==id)).filter(Boolean).map(p=>{const k=picks[p.id]||{};const pr=priceOf(p);
     return`<label class="pk"><input type="checkbox" data-pk="${p.id}" ${k.on?'checked':''}><span><b>${esc(p.name)}</b><small>${admin?(pr==null?'예산 협의 · 금액을 넣어주세요':won(pr)+(p.from?'~':'')+' / '+p.unit):(p.neg?'원하는 예산을 넣어주세요':esc(p.pt.replace(/\s*\([^)]*원[^)]*\)/g,'')))}${p.min?' · 최소 '+p.min+p.unit:''}</small></span>
-    <input type="number" min="0" data-pq="${p.id}" value="${p.neg?(k.amt??''):(k.q??p.q[1])}" placeholder="${p.neg?(admin?'금액':'희망 예산'):'수량'}" aria-label="${esc(p.name)} ${p.neg?'금액':'수량'}"></label>`}).join('')).join('');
+    <input type="number" min="${p.neg?0:(p.min||1)}" data-pq="${p.id}" value="${p.neg?(k.amt??''):(k.q??Math.max(p.q[1],p.min||1))}" placeholder="${p.neg?(admin?'금액':'희망 예산'):'수량'}" aria-label="${esc(p.name)} ${p.neg?'금액':'수량'}"></label>`}).join('')).join('');
 }
+function pkWarn(t,msg){let w=$('pkWarn');if(!w){w=document.createElement('div');w.id='pkWarn';w.className='pkwarn';document.body.appendChild(w)}w.textContent=msg;w.classList.add('on');clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove('on'),2600)}
 function drawPick(){quote(pickL(),$('pName').value.trim()||'매장')}
 if($('pickList')){
-  $('pickList').addEventListener('change',e=>{const t=e.target;const id=t.dataset.pk||t.dataset.pq;if(!id)return;const p=P.find(x=>x.id==id);const k=picks[id]||(picks[id]={on:false,q:p.q[1]});
-    if(t.dataset.pk)k.on=t.checked;else{const v=Math.max(0,+t.value||0);if(p.neg){k.amt=v;k.q=1}else k.q=v;if(t.value!=='')k.on=true;t.closest('.pk').querySelector('[data-pk]').checked=k.on}
+  $('pickList').addEventListener('change',e=>{const t=e.target;const id=t.dataset.pk||t.dataset.pq;if(!id)return;const p=P.find(x=>x.id==id);const k=picks[id]||(picks[id]={on:false,q:Math.max(p.q[1],p.min||1)});
+    if(t.dataset.pk)k.on=t.checked;else{let v=Math.max(0,+t.value||0);if(p.neg){k.amt=v;k.q=1}else{const mn=p.min||1;if(v<mn){v=mn;t.value=mn;pkWarn(t,`${p.name}은(는) 최소 ${mn}${p.unit}부터 가능해요`)}k.q=v}if(t.value!=='')k.on=true;t.closest('.pk').querySelector('[data-pk]').checked=k.on}
     drawPick()});
   $('pName').addEventListener('input',drawPick);
   window.setPmode=(m,push=true)=>{if(m==pmode)return;pmode=m;if(push)history.pushState({v:m=='pick'?'p':'d',s:cur},'');
