@@ -322,6 +322,7 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
 .qshare .qbtns{display:flex;gap:8px;margin-top:12px}.qshare .qbtns button{flex:1;padding:13px;border-radius:12px;font-weight:800;cursor:pointer;border:1px solid #7d6aab;background:#fff;color:#5e4d91;min-height:48px}.qshare .qbtns button.go{background:#7d6aab;color:#fff}
 @media print{body *{visibility:hidden}.qdoc,.qdoc *{visibility:visible}.qdoc{position:absolute;left:0;top:0;width:100%;border:0}.qcp{display:none}}
 </style>
+
 <nav class="nav" aria-label="단계 이동">
   <div class="in">
     <button class="btn ghost" id="prev">이전</button>
@@ -829,7 +830,17 @@ const dec=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const r=atob(t);return JSO
 if($('shareBtn'))$('shareBtn').addEventListener('click',async()=>{const x=S.share;if(!x||!x.it.length){$('msg').textContent='견적서에 상품을 먼저 넣어주세요.';return}
   const un=x.it.filter(i=>i.a==null||i.e).map(i=>i.n);if(un.length){$('msg').textContent=`결제용 링크라 금액이 확정돼야 해요. ${un.join(', ')}의 금액을 '견적가 수정 → 할인'에 넣어 확정한 뒤 다시 눌러주세요.`;return}
   const d=new Date();const url=OWNER_URL+'#q='+enc({...x,h:(typeof pmode=='undefined'||pmode!='pick')?(S.hook||''):'',d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`});
-  try{await navigator.clipboard.writeText(url);$('msg').textContent='결제용 견적서 링크를 복사했어요. 카톡에 붙여넣어 보내세요.'}catch(e){$('msg').innerHTML='복사가 막혔어요. 아래 링크를 길게 눌러 복사해주세요.<br><small style="word-break:break-all">'+esc(url)+'</small>'}});
+  openLink(url,x.n);});
+// 결제용 링크 팝업: is.gd 로 짧게 만들고 큰 복사 버튼
+function shorten(url){return new Promise(res=>{const cb='isgd'+Date.now();const sc=document.createElement('script');let done=false;
+  const end=v=>{if(done)return;done=true;try{delete window[cb]}catch(e){}sc.remove();res(v)};
+  window[cb]=d=>end(d&&d.shorturl?d.shorturl:url);sc.onerror=()=>end(url);setTimeout(()=>end(url),7000);
+  sc.src='https://is.gd/create.php?format=json&callback='+cb+'&url='+encodeURIComponent(url);document.body.appendChild(sc)})}
+async function openLink(url,name){const m=$('lk');m.classList.add('on');$('lkUrl').textContent='짧은 링크 만드는 중…';$('lkCopy').disabled=true;$('lkMsg').textContent='';
+  const s2=await shorten(url);$('lkUrl').textContent=s2;$('lkCopy').disabled=false;m.dataset.url=s2;
+  try{await navigator.clipboard.writeText(s2);$('lkMsg').textContent='✓ 복사됐어요! 카톡에 붙여넣어 보내세요.'}catch(e){$('lkMsg').textContent='아래 [링크 복사]를 눌러주세요.'}}
+if($('lkCopy')){$('lkCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('lk').dataset.url);$('lkMsg').textContent='✓ 복사됐어요! 카톡에 붙여넣어 보내세요.'}catch(e){$('lkMsg').textContent='복사가 막혔어요. 링크를 길게 눌러 복사해주세요.'}});
+  $('lkClose').addEventListener('click',()=>$('lk').classList.remove('on'));$('lkOpen').addEventListener('click',()=>window.open($('lk').dataset.url,'_blank'))}
 function showShared(x){
   document.querySelectorAll('.step,.mtab,#pickSec,.nav,#quoteWrap').forEach(e=>e.classList.add('hidden'));$('prog').style.width='100%';
   document.title=x.n+' 확정 견적서 · 위펀';S.name=x.n;

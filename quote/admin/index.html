@@ -336,6 +336,11 @@ body.admin .fab{display:block}.fab small{display:block;font-weight:400;font-size
 .qshare .qbtns{display:flex;gap:8px;margin-top:12px}.qshare .qbtns button{flex:1;padding:13px;border-radius:12px;font-weight:800;cursor:pointer;border:1px solid #7d6aab;background:#fff;color:#5e4d91;min-height:48px}.qshare .qbtns button.go{background:#7d6aab;color:#fff}
 @media print{body *{visibility:hidden}.qdoc,.qdoc *{visibility:visible}.qdoc{position:absolute;left:0;top:0;width:100%;border:0}.qcp{display:none}}
 </style>
+<!--ADM--><div class="ov lk" id="lk" role="dialog" aria-modal="true" aria-label="결제용 견적서 링크"><div class="box">
+  <p style="margin:0;font-weight:900;font-size:20px">결제용 견적서 링크</p><p class="note" style="margin:4px 0 12px">사장님께 이 링크를 보내주세요. 실가격·마진은 안 보여요.</p>
+  <div class="lkurl" id="lkUrl"></div><p class="lkmsg" id="lkMsg"></p>
+  <div class="acts" style="margin-top:8px"><button class="btn" id="lkCopy" type="button">링크 복사</button><button class="btn ghost" id="lkOpen" type="button">미리 열어보기</button><button class="btn ghost" id="lkClose" type="button">닫기</button></div></div></div>
+<style>.lkurl{background:var(--soft);border:2px solid var(--pu);border-radius:14px;padding:16px;font-size:20px;font-weight:900;color:var(--pu2);word-break:break-all;text-align:center}.lkmsg{margin:10px 0 0;text-align:center;font-weight:700;color:#1a8a5a;min-height:1.4em}</style><!--/ADM-->
 <div id="lock" style="position:fixed;inset:0;background:var(--bg);z-index:20;display:grid;place-items:center;padding:20px">
 <form id="lockF" style="background:var(--card);border-radius:20px;padding:24px;max-width:360px;width:100%;box-shadow:0 6px 24px rgba(80,60,150,.12)">
 <p style="margin:0 0 4px;font-weight:900;font-size:20px">위펀 견적 · 담당자용</p><p class="note" style="margin:0 0 14px">비밀번호를 넣어주세요. 이 기기에서는 다음부터 자동으로 열려요.</p>
@@ -848,7 +853,17 @@ const dec=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const r=atob(t);return JSO
 if($('shareBtn'))$('shareBtn').addEventListener('click',async()=>{const x=S.share;if(!x||!x.it.length){$('msg').textContent='견적서에 상품을 먼저 넣어주세요.';return}
   const un=x.it.filter(i=>i.a==null||i.e).map(i=>i.n);if(un.length){$('msg').textContent=`결제용 링크라 금액이 확정돼야 해요. ${un.join(', ')}의 금액을 '견적가 수정 → 할인'에 넣어 확정한 뒤 다시 눌러주세요.`;return}
   const d=new Date();const url=OWNER_URL+'#q='+enc({...x,h:(typeof pmode=='undefined'||pmode!='pick')?(S.hook||''):'',d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`});
-  try{await navigator.clipboard.writeText(url);$('msg').textContent='결제용 견적서 링크를 복사했어요. 카톡에 붙여넣어 보내세요.'}catch(e){$('msg').innerHTML='복사가 막혔어요. 아래 링크를 길게 눌러 복사해주세요.<br><small style="word-break:break-all">'+esc(url)+'</small>'}});
+  openLink(url,x.n);});
+// 결제용 링크 팝업: is.gd 로 짧게 만들고 큰 복사 버튼
+function shorten(url){return new Promise(res=>{const cb='isgd'+Date.now();const sc=document.createElement('script');let done=false;
+  const end=v=>{if(done)return;done=true;try{delete window[cb]}catch(e){}sc.remove();res(v)};
+  window[cb]=d=>end(d&&d.shorturl?d.shorturl:url);sc.onerror=()=>end(url);setTimeout(()=>end(url),7000);
+  sc.src='https://is.gd/create.php?format=json&callback='+cb+'&url='+encodeURIComponent(url);document.body.appendChild(sc)})}
+async function openLink(url,name){const m=$('lk');m.classList.add('on');$('lkUrl').textContent='짧은 링크 만드는 중…';$('lkCopy').disabled=true;$('lkMsg').textContent='';
+  const s2=await shorten(url);$('lkUrl').textContent=s2;$('lkCopy').disabled=false;m.dataset.url=s2;
+  try{await navigator.clipboard.writeText(s2);$('lkMsg').textContent='✓ 복사됐어요! 카톡에 붙여넣어 보내세요.'}catch(e){$('lkMsg').textContent='아래 [링크 복사]를 눌러주세요.'}}
+if($('lkCopy')){$('lkCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('lk').dataset.url);$('lkMsg').textContent='✓ 복사됐어요! 카톡에 붙여넣어 보내세요.'}catch(e){$('lkMsg').textContent='복사가 막혔어요. 링크를 길게 눌러 복사해주세요.'}});
+  $('lkClose').addEventListener('click',()=>$('lk').classList.remove('on'));$('lkOpen').addEventListener('click',()=>window.open($('lk').dataset.url,'_blank'))}
 function showShared(x){
   document.querySelectorAll('.step,.mtab,#pickSec,.nav,#quoteWrap').forEach(e=>e.classList.add('hidden'));$('prog').style.width='100%';
   document.title=x.n+' 확정 견적서 · 위펀';S.name=x.n;
