@@ -110,6 +110,13 @@
   .sheet .foot button{flex:1;border-radius:12px;padding:14px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
   .sheet .foot .edit{background:#fff;border:1px solid var(--line);color:var(--ink)}
   .sheet .foot .go{background:var(--pt);border:0;color:#fff;flex:1.6}
+  .nobasic{background:#eef6ff;border:1.5px solid #8fb8e8;border-radius:14px;padding:14px 16px;margin:0 0 12px}
+  .nobasic b{display:block;font-size:15.5px;color:#1f4f86}
+  .nobasic p{margin:4px 0 10px;font-size:14px;line-height:1.55;color:#33475b}
+  .nbbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .nbbtns button{font:inherit;font-weight:700;font-size:14px;padding:10px 12px;border-radius:10px;cursor:pointer}
+  .nbgo{flex:1;min-width:170px;border:0;background:#1f4f86;color:#fff}
+  .nbskip{border:1px solid #c5d6ea;background:#fff;color:#4a6078}
   .guide{background:#fff8e6;border:1px solid #f0d9a6;border-radius:14px;padding:14px 16px;margin:0 0 12px}
   .guide b{display:block;font-size:14.5px;margin-bottom:6px}
   .guide ul{margin:0;padding-left:18px;font-size:14px;line-height:1.55}
@@ -333,6 +340,20 @@ function openForm(id){
   $('fDesc').textContent = current.desc || '';
   const form = $('theForm'); form.innerHTML = '';
 
+  // 기본 정보를 아직 안 낸 매장이면 먼저 내도록 안내 (제출은 막지 않음)
+  const basicForm = FORMS.find(f => f.id === 'basic');
+  const hasBasic = store('basicDone') === '1' || myLocal().some(s => basicForm && s.form === basicForm.title);
+  if (basicForm && current.id !== 'basic' && !CONFIG.adminMode && !hasBasic){
+    const nb = el('div', {class:'nobasic'}, [
+      el('b', {text:'📋 기본 정보를 먼저 등록해주세요'}),
+      el('p', {text:'처음 한 번만 등록하시면 보낸 서류 확인, 결제 안내, 세금계산서 발행이 훨씬 빨라져요. 이 신청서는 그대로 제출하셔도 됩니다.'}),
+      el('div', {class:'nbbtns'}, [
+        el('button', {type:'button', class:'nbgo', text:'기본 정보 먼저 작성하기 →', onclick: () => openForm('basic')}),
+        el('button', {type:'button', class:'nbskip', text:'이미 등록했어요', onclick: () => { store('basicDone', '1'); nb.remove(); }})
+      ])
+    ]);
+    form.appendChild(nb);
+  }
   // 작성 전 안내 박스
   if (current.notice && current.notice.length){
     form.appendChild(el('div', {class:'guide'}, [
@@ -1011,6 +1032,7 @@ async function send(){
     if (current.id === 'basic' && subId) run('processBiz', subId).catch(() => {}); // 사업자등록증 읽기는 기다리지 않음
     setProgress(1);
     $('doneMsg').textContent = storeName + ' · ' + current.title + (total ? ' · 사진 ' + total + '장' : '') + (vTotal ? ' · 영상 ' + vTotal + '개' : '');
+    if (current.id === 'basic') store('basicDone', '1');
     saveMine(storeName, answers, subId);
     show('doneView');
   } catch (e){
