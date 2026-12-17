@@ -237,6 +237,8 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
 .qs .dc{color:#d0365a}
 .qtot{margin:12px 0 18px;background:#f1eefb;border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .qtot span{font-weight:700;font-size:14px;color:#5e4d91}.qtot b{font-size:24px;font-weight:900;color:#5e4d91}
+.qpay{margin:0 22px 16px;border:2px solid #e9e4f6;border-radius:16px;padding:14px 16px}.qpay p{margin:0 0 8px;font-weight:900;color:#5e4d91;font-size:15px}
+.qpay div{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}.qpay div span{color:#8c84b8}.qpay small{display:block;margin-top:8px;color:#8c84b8;font-size:12px}
 .qfoot{padding:0 22px 20px;font-size:11.5px;color:#9a93bf;line-height:1.6}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .acts .btn{flex:1 1 200px}
@@ -255,10 +257,12 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
         <div class="qtot"><span id="qTotLbl">월 광고비 (부가세 포함)</span><b id="qTotal"></b></div>
         <!--ADM--><div class="q40 cst" id="q40"></div><!--/ADM-->
       </div>
+      <div class="qpay"><p>결제 정보</p><div><span>입금 계좌</span><b>신한은행 140-016-250426</b></div><div><span>예금주</span><b>(주)위펀기획</b></div><small>입금자명에 매장명을 적어주세요.</small></div>
       <div class="qfoot">주식회사 위펀기획 · wefunplan.com · TEL 010-8801-2290<br>서울특별시 마포구 양화로6길 51 3층<br>인플루언서는 예산에 맞춰 섭외되며, 최종 금액은 상담 후 확정됩니다.</div>
     </div>
     <div class="acts">
       <button class="btn" id="img">견적서 이미지 저장</button>
+      <!--ADM--><button class="btn ghost admin-only" id="shareBtn" style="flex:1 1 200px">견적서 링크 복사<small style="display:block;font-weight:400;font-size:12px">사장님께 보내는 링크 · 실가격·마진 없음</small></button><!--/ADM-->
       <a class="btn ghost owner-only" href="http://pf.kakao.com/" id="talk">상담 신청하기</a>
       
       <span id="msg"></span>
@@ -645,11 +649,12 @@ function admSummary(L){const s=sums(L),sale=s.fix+s.est;
 function quote(L,nm){
   $('qStore').textContent=nm;
   const d=new Date();$('qDate').textContent=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} 발행`;
-  let cost=0,saleK=0,miss=0,dsum=0;
+  let cost=0,saleK=0,miss=0,dsum=0;const SH=[];
   $('qBody').innerHTML=L.map(o=>{const l=line(o);
     let amt=l.est?`약 ${won(l.sup)}`:l.sup==null?'예산 협의':won(l.sup)+(o.p.from&&!l.dm?'~':'');
     if(l.dm)amt=`${l.orig!=null?`<s class="og">${won(l.orig)}</s>`:''}${l.dm=='free'?'<span class="fr">서비스</span>':won(l.sup)}`;
     if(l.dm&&l.orig)dsum+=l.orig-l.sup;
+    SH.push({n:o.p.name,p:o.p.pt,q:l.q,u:o.p.unit,a:l.sup,o:l.orig,m:l.dm,e:l.est?1:0,f:o.p.from&&!l.dm?1:0});
     if(l.sup!=null&&l.cost!=null){cost+=l.cost;saleK+=l.sup}else miss++;
     const ci=admin?`<small class="cst">${l.cost!=null&&l.sup!=null?`실가격 ${won(l.cost)} · 마진 ${won(l.sup-l.cost)}`:'실가격 미입력'}</small>`:'';
     const dc=DISC[o.p.id]||{};
@@ -665,7 +670,7 @@ function quote(L,nm){
   $('qTotal').textContent=won(base+vat);
   const q40=$('q40');if(q40)q40.innerHTML=`<span>마진 × 40% (부가세 ${vt?'포함':'별도'})</span><b>${won(m40)}</b>`;
   $('qTotLbl').textContent=`월 광고비 (부가세 ${vt?'포함':'별도'})`;
-  S.last={L,s,vat,nm};
+  S.last={L,s,vat,nm};S.share={n:nm,v:vt?1:0,it:SH,pend:s.pend};
 }
 
 // ===== 화면 그리기 =====
@@ -785,6 +790,30 @@ $('items').addEventListener('change',e=>{const i=e.target;if(!i.dataset.id)retur
   const v=i.value===''?null:Math.max(0,+i.value);(edits[i.dataset.id]??={})[i.dataset.k]=i.dataset.k=='q'?(v??0):v;render()});
 $('pm').addEventListener('change',e=>{mode=e.target.value;if(pmode=='pick'){renderPick();drawPick()}else{edits={};render()}});
 if(ADMIN){admin=true;document.body.classList.add('admin')}
+// ===== 사장님께 보내는 견적서 링크 =====
+const OWNER_URL='https://eksqls27421-hue.github.io/marketing-submit/quote/';
+const enc=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let t='';b.forEach(c=>t+=String.fromCharCode(c));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const dec=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const r=atob(t);return JSON.parse(new TextDecoder().decode(Uint8Array.from(r,c=>c.charCodeAt(0))))};
+if($('shareBtn'))$('shareBtn').addEventListener('click',async()=>{const x=S.share;if(!x||!x.it.length){$('msg').textContent='견적서에 상품을 먼저 넣어주세요.';return}
+  const d=new Date();const url=OWNER_URL+'#q='+enc({...x,d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`});
+  try{await navigator.clipboard.writeText(url);$('msg').textContent='견적서 링크를 복사했어요. 카톡에 붙여넣어 보내세요.'}catch(e){$('msg').innerHTML='복사가 막혔어요. 아래 링크를 길게 눌러 복사해주세요.<br><small style="word-break:break-all">'+esc(url)+'</small>'}});
+function showShared(x){
+  document.querySelectorAll('.step,.mtab,#pickSec,.nav').forEach(e=>e.classList.add('hidden'));$('prog').style.width='100%';
+  const sec=document.createElement('section');sec.className='res';sec.innerHTML=`<p class="no">위펀 견적서</p><h2 style="font-size:clamp(24px,5vw,30px);font-weight:900;margin:4px 0 6px">${esc(x.n)} 견적서</h2><p class="lead" style="color:var(--mute)">아래 견적서를 확인하시고, 궁금한 점은 상담 신청으로 편하게 물어봐 주세요.</p>`;
+  document.querySelector('main').prepend(sec);sec.appendChild($('quoteWrap'));
+  const qb=document.querySelector('#quoteWrap .qbar');if(qb)qb.style.display='none';
+  $('qStore').textContent=x.n;$('qDate').textContent=(x.d||'')+' 발행';
+  let fix=0,est=0,ds=0,pend=0;
+  $('qBody').innerHTML=x.it.map(i=>{let amt=i.e?`약 ${won(i.a)}`:i.a==null?'예산 협의':won(i.a)+(i.f?'~':'');
+    if(i.m)amt=`${i.o!=null?`<s class="og">${won(i.o)}</s>`:''}${i.m=='free'?'<span class="fr">서비스</span>':won(i.a)}`;
+    if(i.a==null)pend++;else if(i.e)est+=i.a;else fix+=i.a;if(i.m&&i.o)ds+=i.o-i.a;
+    return`<li><div><b>${esc(i.n)}${i.m=='disc'?'<span class="dtag">할인</span>':''}${i.m=='free'?'<span class="dtag">서비스</span>':''}</b><small>${esc(i.p)}</small></div><div class="r"><b>${amt}</b><small>${Number(i.q).toLocaleString('ko-KR')}${esc(i.u)}</small></div></li>`}).join('');
+  const base=fix+est,vat=x.v?Math.round(base*.1):0,r=(t,v,c='')=>`<div class="${c}"><span>${t}</span><span>${v}</span></div>`;
+  $('qFoot').innerHTML=(ds?r('정가 합계',won(fix+ds))+r('할인',`- ${won(ds)}`,'dc'):'')+r('금액 합계',won(fix))+(est?r('인플루언서 예상 예산','약 '+won(est)):'')+(pend?r(`예산 협의 ${pend}건`,'상담 후 확정'):'')+(x.v?r('부가세 10%',won(vat)):r('부가세','별도'));
+  $('qTotal').textContent=won(base+vat);$('qTotLbl').textContent=`월 광고비 (부가세 ${x.v?'포함':'별도'})`;
+  S.name=x.n;
+}
+let SHARED=null;try{const m=location.hash.match(/^#q=(.+)$/);if(m&&!ADMIN)SHARED=dec(m[1])}catch(e){}
 let pmode='diag';const picks={};
 function pickL(){edits={};return P.filter(p=>picks[p.id]&&picks[p.id].on).map(p=>{const k=picks[p.id];edits[p.id]={q:k.q};if(p.neg&&k.amt)edits[p.id].price=k.amt;return{p,q:k.q,why:'',score:0}})}
 function renderPick(){
