@@ -324,7 +324,7 @@ function show(id){
 function renderHome(){
   if (CONFIG.title){ $('siteTitle').textContent = CONFIG.title; document.title = CONFIG.title; }
   const oldAg = document.querySelector('#home > .agbox'); if (oldAg) oldAg.remove();
-  if (AG_PARAM && !CONFIG.adminMode) $('notice').before(agencyBox());
+  if (AG_PARAM && !CONFIG.adminMode) $('formList').before(agencyBox()); // 안내문 아래, 양식 목록 바로 위
   const nt = $('notice'); nt.innerHTML = '';
   (CONFIG.notice || []).forEach(t => nt.appendChild(typeof t === 'string' ? el('p', {text:t}) : el('p', {text:t.text, class: t.red ? 'red' : (t.bold ? 'b' : '')})));
   nt.classList.toggle('hidden', !(CONFIG.notice || []).length);
