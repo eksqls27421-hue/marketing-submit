@@ -18,6 +18,16 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style id="ldcss">
+#ld{position:fixed;inset:0;z-index:9999;background:rgba(30,16,60,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+#ld.hidden{display:none}
+#ld .bx{background:#fff;border-radius:22px;padding:30px 26px;max-width:320px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#ld .sp{width:52px;height:52px;margin:0 auto 16px;border-radius:50%;border:5px solid #ece6fb;border-top-color:#6b3fe0;animation:ldsp 0.9s linear infinite}
+#ld b{display:block;font-size:19px;color:#2b1a55;margin-bottom:6px}
+#ld p{margin:0;font-size:15px;color:#6b3fe0;font-weight:700}
+#ld small{display:block;margin-top:12px;font-size:13px;color:#888;min-height:18px}
+@keyframes ldsp{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body>
 
@@ -774,7 +784,7 @@ function guessType(t){const r=TYPE_RULE.find(([re])=>re.test(t));if(r&&typeAuto)
 $('link').addEventListener('input',()=>{linkAuto=!$('link').value});
 $('fYes').addEventListener('click',()=>{$('fBtns').classList.add('hidden');$('fOk').classList.remove('hidden')});
 $('fNo').addEventListener('click',()=>{$('found').classList.add('hidden');$('findStats').classList.add('hidden');D={};lastQ='';$('findSt').className='st';$('findSt').textContent='지점명까지 넣어서 다시 찾아보세요. (예: 더기와 합정점)';$('name').select();$('name').focus()});
-$('name').addEventListener('input',()=>{guessType($('name').value);clearTimeout(findT);findT=setTimeout(autoFind,700)});
+$('name').addEventListener('input',()=>{guessType($('name').value);clearTimeout(findT);ldHide();findT=setTimeout(autoFind,1200)});
 // 블로그·카페·리뷰·구글 현황 판단
 function SW(){const t=D.st||{};const f={};
   if(t.blog!=null){f.blogWeak=t.blog<50||(t.blog30!=null&&t.blog30<3);f.blogGood=t.blog30>=10}
@@ -795,12 +805,15 @@ function showStats(loading){const t=D.st||{};const f=SW(),c=(ok,bad)=>bad?'bad':
 function autoAnswer(){const t=D.st;if(!t)return;
   if(t.naverVisitor!=null){const v=t.naverVisitor<50?'0':t.naverVisitor<300?'1':'2';const r=document.querySelector(`[name=reviews][value="${v}"]`);if(r)r.checked=true}
   if(t.kakao&&t.kakao.rating<4)$('lowRating').checked=true}
+let ldT=null;
+function ldShow(t){$('ldStep').textContent=t;$('ld').classList.remove('hidden');clearTimeout(ldT);ldT=setTimeout(ldHide,15000)}
+function ldHide(){clearTimeout(ldT);$('ld').classList.add('hidden')}
 async function autoFind(){
   const q=$('name').value.trim(),st=$('findSt');
   if(q.length<2||q==lastQ)return;lastQ=q;
-  st.className='st';st.textContent='매장 찾는 중…';
+  st.className='st';st.textContent='매장 찾는 중…';ldShow('매장 정보를 찾고 있어요');
   const [np,kp]=await Promise.all([run('findNaverPlace',q).catch(()=>undefined),run('findKakaoPlace',q,'').catch(()=>undefined)]);
-  if($('name').value.trim()!==q)return;
+  if($('name').value.trim()!==q){ldHide();return}
   D={np:np||null,kp:kp||null};
   const link=(np&&np.url)||(kp&&kp.url)||'https://map.naver.com/p/search/'+encodeURIComponent(q);
   if(linkAuto){$('link').value=link}
@@ -808,7 +821,7 @@ async function autoFind(){
   if(kp&&kp.category)guessType(kp.category+' '+q);
   const rt=kp&&parseFloat(String(kp.rating||''));if(rt&&rt<4)$('lowRating').checked=true;
   D.st=null;$('findStats').classList.add('hidden');$('found').classList.add('hidden');
-  if(found){run('storeStats',(found&&found.name)||q,(kp&&kp.address)||(np&&np.address)||'').then(x=>{if($('name').value.trim()!==q||!x)return;D.st=x;showStats();autoAnswer()}).catch(()=>{if($('name').value.trim()===q)showStats()})}
+  if(found){ldShow('리뷰·블로그·별점을 분석하고 있어요');run('storeStats',(found&&found.name)||q,(kp&&kp.address)||(np&&np.address)||'').then(x=>{ldHide();if($('name').value.trim()!==q||!x)return;D.st=x;showStats();autoAnswer()}).catch(()=>{ldHide();if($('name').value.trim()===q)showStats()})}else ldHide();
   if(found){st.className='st';st.textContent='';$('fName').textContent=(kp&&kp.name)||found.name;$('fAddr').textContent=(kp&&kp.address)||found.address||'-';$('fCat').textContent=(kp&&kp.category)||$('type').value;
     $('found').classList.remove('hidden');$('fBtns').classList.remove('hidden');$('fOk').classList.add('hidden');showStats(true)}
   else if(np===undefined&&kp===undefined){st.className='st';st.textContent='매장명으로 네이버 지도 링크를 넣어뒀어요. 정확한 링크가 있으면 바꿔 넣어주세요.'}
@@ -987,5 +1000,6 @@ go(0,false);let saved='';try{saved=localStorage.getItem('wefunStaffPw')||''}catc
 
 }
 </script>
+<div id="ld" class="hidden"><div class="bx"><div class="sp"></div><b>잠시만 기다려주세요</b><p>매장을 분석 중입니다!</p><small id="ldStep">매장 정보를 찾고 있어요</small></div></div>
 </body>
 </html>
