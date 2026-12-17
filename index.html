@@ -477,7 +477,7 @@ function openForm(id){
   // 매장명 (항상 맨 위, 기기에 기억)
   const storeInput = el('input', {type:'text', name:'__store', value: AG_PARAM ? '' : savedStore(), placeholder: AG_PARAM ? '신청할 매장명 입력 (예: 스케줄 성수점)' : '매장명 입력', autocomplete:'organization'});
   if (current.agencyOnly){ storeInput.value = agencyInfo().name || ''; storeInput.placeholder = '대행사명 (사업자등록증 상호)'; }
-  form.appendChild(fieldBox({key:'__store', label: current.storeLabel || '매장명 (한글)', required:true, help: current.agencyOnly ? '대행사 사업자등록증에 적힌 상호로 적어주세요.' : (current.storeHelp || '예) 스케줄 성수점 · 한 번 입력하면 다음부터 자동으로 채워집니다.')}, storeInput));
+  form.appendChild(fieldBox({key:'__store', label: current.storeLabel || '매장명 (한글)', required:true, help: current.agencyOnly ? '대행사 사업자등록증에 적힌 상호로 적어주세요.' : AG_PARAM ? '맡기신 매장의 이름을 적어주세요. 매장마다 신청서를 따로 내주시면 됩니다.' : (current.storeHelp || '예) 스케줄 성수점 · 한 번 입력하면 다음부터 자동으로 채워집니다.')}, storeInput));
   let findTimer = null;
   const findAll = () => { autoFindPlace(); autoFindKakao(); autoFillKakao(); };
   storeInput.addEventListener('input', () => { clearTimeout(findTimer); findTimer = setTimeout(findAll, 900); updateSearchLinks(); updateBasicBanner(); });
@@ -1455,7 +1455,7 @@ function renderMine(){
   const box2 = el('div', {class:'forms', style:'grid-column:1/-1'});
   list.appendChild(el('div', {class:'grp'}, [el('b', {text:'연락처로 찾기'}), el('span', {text:'다른 폰에서 보냈거나 여러 매장을 맡고 계시면'})]));
   list.appendChild(el('div', {class:'field', style:'grid-column:1/-1'}, [
-    el('div', {class:'help', text:'기본 정보에 적으신 담당자 연락처와 비밀번호를 넣으면, 그 번호로 등록된 모든 매장의 서류가 나와요.'}),
+    el('div', {class:'help', text: AG_PARAM ? '대행사 정보에 적으신 담당자 연락처와 비밀번호를 넣으면, 대행사로 들어온 모든 매장 서류(대신 신청 + 매장용 링크 신청)가 나와요.' : '기본 정보에 적으신 담당자 연락처와 비밀번호를 넣으면, 그 번호로 등록된 모든 매장의 서류가 나와요.'}),
     el('div', {style:'display:flex;gap:8px;align-items:center;margin-bottom:8px'}, [inp]),
     el('div', {style:'display:flex;gap:8px;align-items:center'}, [pin, btn]), st]));
   list.appendChild(box2);
