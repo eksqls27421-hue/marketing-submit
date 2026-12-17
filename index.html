@@ -25,7 +25,7 @@
   .vialine{font-size:13.5px;color:#4a4466;background:#f3f0ff;border-radius:999px;padding:7px 14px;margin:4px 0 10px;display:inline-block}
   .agvia{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed #b9aef0}
   .agvia b{display:block;font-size:14.5px;color:#3f2f9a}.agvia span{display:block;font-size:13px;color:#4a4466;margin-top:2px}
-  .aglink{display:block;text-align:center;margin:22px 0 8px;font-size:16px;font-weight:600;color:var(--pt);text-decoration:underline;text-underline-offset:4px}
+  .aglink{display:block;grid-column:1/-1;text-align:center;margin:2px 0 6px;font-size:16px;font-weight:600;color:var(--pt);text-decoration:underline;text-underline-offset:4px}
   .agbox{background:#f3f0ff;border:1.5px solid #b9aef0;border-radius:14px;padding:14px 16px;margin:8px 0 14px}
   .agt{font-weight:800;font-size:16px;color:#3f2f9a}
   .agbox .ln{display:block}
@@ -346,7 +346,7 @@ function renderHome(){
   if (!AG_PARAM && VIA_CODE && !CONFIG.adminMode) run('agencyName', VIA_CODE).then(n => { if (n && !document.querySelector('#home .vialine')) $('notice').before(el('div', {class:'vialine', text:'🤝 ' + n + '을(를) 통해 신청하시는 페이지예요'})); }).catch(() => {});
   if (!AG_PARAM && !VIA_CODE && !CONFIG.adminMode){ // 사장님 링크: 대행사는 여기서 대행사 화면으로 넘어감
     const u = location.pathname + '?agency';
-    $('formList').after(el('a', {class:'aglink', href: u, text:'대행사이시면 여기를 클릭해주세요'}));
+
   }
   const nt = $('notice'); nt.innerHTML = '';
   (CONFIG.notice || []).forEach(t => nt.appendChild(typeof t === 'string' ? el('p', {text:t}) : el('p', {text:t.text, class: t.red ? 'red' : (t.bold ? 'b' : '')})));
@@ -366,6 +366,8 @@ function renderHome(){
     if (!items.length) return;
     if (g.title) list.appendChild(el('div', {class:'grp'}, [el('b', {text:g.title}), g.desc ? el('span', {text:g.desc}) : null]));
     items.forEach(f => list.appendChild(card(f)));
+    if (g.id === 'basic' && !AG_PARAM && !VIA_CODE && !CONFIG.adminMode) // 사장님 링크: 기본 정보 바로 아래에 대행사 입구
+      list.appendChild(el('a', {class:'aglink', href: location.pathname + '?agency', text:'대행사이시면 여기를 클릭해주세요'}));
   });
   list.appendChild(el('div', {class:'grp'}, [el('b', {text:'📋 내가 보낸 서류'}), el('span', {text:'보낸 내용 다시 보기'})]));
   list.appendChild(el('button', {class:'form-card wide', type:'button', onclick: renderMine}, [
