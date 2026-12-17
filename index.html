@@ -22,6 +22,9 @@
   li.nred{color:#d32f2f;font-weight:700;margin-top:8px;list-style:none;margin-left:-14px}
   li.nb{font-weight:700}
   .notice .red{color:#d32f2f;font-weight:700;margin-top:8px}
+  .vialine{font-size:13.5px;color:#4a4466;background:#f3f0ff;border-radius:999px;padding:7px 14px;margin:4px 0 10px;display:inline-block}
+  .agvia{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed #b9aef0}
+  .agvia b{display:block;font-size:14.5px;color:#3f2f9a}.agvia span{display:block;font-size:13px;color:#4a4466;margin-top:2px}
   .aglink{display:block;text-align:center;margin:22px 0 8px;font-size:16px;font-weight:600;color:var(--pt);text-decoration:underline;text-underline-offset:4px}
   .agbox{background:#f3f0ff;border:1.5px solid #b9aef0;border-radius:14px;padding:14px 16px;margin:8px 0 14px}
   .agt{font-weight:800;font-size:16px;color:#3f2f9a}
@@ -268,6 +271,10 @@ const ADMIN_PARAM = new URLSearchParams(location.search).get('admin') || '';
 // 대행사 공용 링크: ?agency (모든 대행사가 같은 링크) — 대행사명은 '대행사 정보'에 직접 적음. 예전 ?ag=이름 링크도 그대로 동작
 const AG_Q = new URLSearchParams(location.search);
 const AG_PARAM = (AG_Q.has('agency') || AG_Q.has('ag')) ? '1' : '';
+// 대행사가 매장에 보내는 링크: ?via=코드 → 일반 매장 화면 그대로, 어느 대행사 소개인지만 기록
+const VIA_CODE = (() => { const v = (AG_Q.get('via') || '').trim().slice(0, 12); try { if (v) localStorage.setItem('via', v); return v || localStorage.getItem('via') || ''; } catch (e){ return v; } })();
+function copyLink(t, btn){ const done = () => { const o = btn.textContent; btn.textContent = '복사됨 ✓'; setTimeout(() => btn.textContent = o, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => prompt('링크를 복사하세요', t)); else prompt('링크를 복사하세요', t); }
 const AG_NAME = ((AG_Q.get('ag') || '').trim() === '1' ? '' : (AG_Q.get('ag') || '').trim()).slice(0, 40);
 function agencyInfo(){ let a = {}; try { a = JSON.parse(localStorage.getItem('agency') || '{}') || {}; } catch (e){} if (AG_NAME && !a.name) a.name = AG_NAME; if (!a.billTo) a.billTo = '대행사'; return a; }
 function saveAgency(a){ try { localStorage.setItem('agency', JSON.stringify(a)); } catch (e){} }
@@ -279,6 +286,10 @@ function agencyBox(){
       el('div', null, [el('b', {text: a.name + ' 대행 신청'}), el('span', {text: [a.manager, a.phone, '견적·계산서 → ' + a.billTo].filter(Boolean).join(' · ')})]),
       el('button', {type:'button', class:'agedit', text:'수정', onclick: () => openForm('agency_basic')})
     ]));
+    if (a.code){ const url = location.origin + location.pathname + '?via=' + a.code;
+      box.appendChild(el('div', {class:'agvia'}, [
+        el('div', null, [el('b', {text:'매장에 직접 보낼 링크'}), el('span', {text:'사장님이 직접 작성하실 때는 이 링크를 보내주세요. ' + a.name + ' 소개로 들어온 신청으로 기록돼요.'})]),
+        el('button', {type:'button', class:'agok', text:'🔗 매장용 링크 복사', onclick: e => copyLink(url, e.target)})])); }
     return box;
   }
   box.appendChild(el('div', {class:'agt', text:'🤝 대행사 신청 페이지'}));
@@ -331,7 +342,9 @@ function renderHome(){
   const oldAg = document.querySelector('#home > .agbox'); if (oldAg) oldAg.remove();
   if (AG_PARAM && !CONFIG.adminMode) $('formList').before(agencyBox()); // 안내문 아래, 양식 목록 바로 위
   const oldAgl = document.querySelector('#home .aglink'); if (oldAgl) oldAgl.remove();
-  if (!AG_PARAM && !CONFIG.adminMode){ // 사장님 링크: 대행사는 여기서 대행사 화면으로 넘어감
+  const oldVia = document.querySelector('#home .vialine'); if (oldVia) oldVia.remove();
+  if (!AG_PARAM && VIA_CODE && !CONFIG.adminMode) run('agencyName', VIA_CODE).then(n => { if (n && !document.querySelector('#home .vialine')) $('notice').before(el('div', {class:'vialine', text:'🤝 ' + n + '을(를) 통해 신청하시는 페이지예요'})); }).catch(() => {});
+  if (!AG_PARAM && !VIA_CODE && !CONFIG.adminMode){ // 사장님 링크: 대행사는 여기서 대행사 화면으로 넘어감
     const u = location.pathname + '?agency';
     $('formList').after(el('a', {class:'aglink', href: u, text:'대행사이시면 여기를 클릭해주세요'}));
   }
@@ -1088,6 +1101,7 @@ async function send(){
   if (busy || !pending) return;
   const { storeName, answers } = pending;
   if (current.agencyOnly) answers.__agency = {name: storeName, manager: answers.manager, phone: answers.phone, billTo: answers.billTo};
+  else if (!AG_PARAM && VIA_CODE) answers.__via = VIA_CODE;
   else if (AG_PARAM){
     const a = agencyInfo();
     if (!a.done){ closeSheet(); if (confirm('대행사 정보를 먼저 한 번 등록해주세요. 지금 등록하러 갈까요? (작성한 내용은 사라질 수 있어요)')) openForm('agency_basic'); return; }
@@ -1139,7 +1153,7 @@ async function send(){
     setProgress(1);
     $('doneMsg').textContent = storeName + ' · ' + current.title + (total ? ' · 사진 ' + total + '장' : '') + (vTotal ? ' · 영상 ' + vTotal + '개' : '');
     if (current.id === 'basic') addBasicDone(storeName);
-    if (current.agencyOnly) saveAgency({name: storeName, manager: answers.manager, phone: answers.phone, billTo: answers.billTo, taxEmail: answers.taxEmail, done: true});
+    if (current.agencyOnly) saveAgency({name: storeName, manager: answers.manager, phone: answers.phone, billTo: answers.billTo, taxEmail: answers.taxEmail, done: true, code: (r && r.agencyCode) || agencyInfo().code || ''});
     saveMine(storeName, answers, subId);
     show('doneView');
   } catch (e){
