@@ -422,7 +422,7 @@ function openForm(id){
 
   // 기본 정보를 아직 안 낸 매장이면 먼저 내도록 안내 (제출은 막지 않음)
   const basicForm = FORMS.find(f => f.id === 'basic');
-  if (basicForm && current.id !== 'basic' && !current.agencyOnly && !CONFIG.adminMode && !(AG_PARAM && agencyInfo().billTo !== '매장')){
+  if (basicForm && current.id !== 'basic' && !current.agencyOnly && !CONFIG.adminMode){
     const nb = el('div', {class:'nobasic'}, [
       el('b', {text:'📋 기본 정보를 먼저 등록해주세요'}),
       el('p', {text:'처음 한 번만 등록하시면 보낸 서류 확인, 결제 안내, 세금계산서 발행이 훨씬 빨라져요. 이 신청서는 그대로 제출하셔도 됩니다.'}),
@@ -455,7 +455,6 @@ function openForm(id){
   }
 
   // 매장명 (항상 맨 위, 기기에 기억)
-  if (AG_PARAM && !CONFIG.adminMode && !current.agencyOnly) form.prepend(agencyBox());
   const storeInput = el('input', {type:'text', name:'__store', value: AG_PARAM ? '' : savedStore(), placeholder: AG_PARAM ? '신청할 매장명 입력 (예: 스케줄 성수점)' : '매장명 입력', autocomplete:'organization'});
   if (current.agencyOnly){ storeInput.value = agencyInfo().name || ''; storeInput.placeholder = '대행사명 (사업자등록증 상호)'; }
   form.appendChild(fieldBox({key:'__store', label: current.storeLabel || '매장명 (한글)', required:true, help: current.agencyOnly ? '대행사 사업자등록증에 적힌 상호로 적어주세요.' : (current.storeHelp || '예) 스케줄 성수점 · 한 번 입력하면 다음부터 자동으로 채워집니다.')}, storeInput));
