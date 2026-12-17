@@ -19,6 +19,14 @@
   li.nred{color:#d32f2f;font-weight:700;margin-top:8px;list-style:none;margin-left:-14px}
   li.nb{font-weight:700}
   .notice .red{color:#d32f2f;font-weight:700;margin-top:8px}
+  .agbox{background:#f3f0ff;border:1.5px solid #b9aef0;border-radius:14px;padding:14px 16px;margin:8px 0 16px}
+  .agbox b{display:block;font-size:16px;color:#3f2f9a}
+  .agbox p{margin:4px 0 10px;font-size:14px;line-height:1.55;color:#4a4466}
+  .agbox input{width:100%;margin-bottom:8px}
+  .agrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .aglb{font-size:13px;font-weight:700;color:#4a4466;margin:2px 0 6px}
+  .agbill{display:flex;gap:8px}.agbill button{flex:1;padding:10px;border-radius:10px;border:1px solid #b9aef0;background:#fff;font:inherit;font-weight:700;color:#3f2f9a;cursor:pointer}
+  .agbill button.on{background:#5b4bd1;border-color:#5b4bd1;color:#fff}
   .pick{font-weight:700;margin:0 0 10px}
   .grp{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin:14px 2px 0;padding-top:12px;border-top:1px solid var(--line)}
   .grp b{font-size:16px}
@@ -243,6 +251,24 @@
 // ===== 서버(구글 Apps Script) 주소 — 화면은 여기(GitHub Pages)에, 저장·사진·시트·메일은 구글에서 처리 =====
 const API = 'https://script.google.com/macros/s/AKfycby8jgHNCf3hNAsDcwf8reYu1-W4d6A1yh49d3bUocVsdjwqT_CeI8tzt07dRkBFVAVHnA/exec';
 const ADMIN_PARAM = new URLSearchParams(location.search).get('admin') || '';
+// 대행사(대대행) 전용 링크: ?ag=대행사명 — 대행사 정보를 한 번 적어두면 매장명만 바꿔가며 여러 매장 신청
+const AG_PARAM = (new URLSearchParams(location.search).get('ag') || '').trim().slice(0, 40);
+function agencyInfo(){ let a = {}; try { a = JSON.parse(localStorage.getItem('agency') || '{}') || {}; } catch (e){} if (AG_PARAM && !a.name) a.name = AG_PARAM; if (!a.billTo) a.billTo = '대행사'; return a; }
+function saveAgency(a){ try { localStorage.setItem('agency', JSON.stringify(a)); } catch (e){} }
+function agencyBox(compact){
+  const a = agencyInfo();
+  const inp = (k, ph, type) => { const i = el('input', {type: type || 'text', placeholder: ph, value: a[k] || ''}); i.addEventListener('input', () => { a[k] = i.value.trim(); saveAgency(a); }); return i; };
+  const bills = ['대행사', '매장'].map(v => { const b = el('button', {type:'button', class: a.billTo === v ? 'on' : '', text: v === '대행사' ? '대행사로 받기' : '매장으로 받기'});
+    b.onclick = () => { a.billTo = v; saveAgency(a); bills.forEach(x => x.classList.toggle('on', x === b)); }; return b; });
+  return el('div', {class:'agbox'}, [
+    el('b', {text:'🤝 대행사 신청 페이지' + (a.name ? ' · ' + a.name : '')}),
+    el('p', {text: compact ? '대행사 정보는 한 번만 적어두면 다음부터 자동으로 들어가요. 아래 매장명만 바꿔서 매장별로 신청해주세요.' : '맡기신 매장별로 신청서를 내주세요. 대행사 정보는 한 번만 적어두면 되고, 신청서마다 매장명만 바꿔서 여러 매장을 계속 신청할 수 있어요.'}),
+    el('div', {class:'agrow'}, [inp('name', '대행사명'), inp('manager', '담당자 이름')]),
+    inp('phone', '담당자 연락처 010-0000-0000', 'tel'),
+    el('div', {class:'aglb', text:'견적서 · 세금계산서 받을 곳'}),
+    el('div', {class:'agbill'}, bills)
+  ]);
+}
 let CONFIG = null, FORMS = [], COMMON = [];
 const MAX_SIDE = 1600, JPEG_Q = 0.85;
 const MAX_VIDEO = 40 * 1024 * 1024, CHUNK = 4 * 1024 * 1024; // 영상 1개 40MB, 4MB씩 나눠 올림
@@ -285,6 +311,8 @@ function show(id){
 // ---------- 홈 ----------
 function renderHome(){
   if (CONFIG.title){ $('siteTitle').textContent = CONFIG.title; document.title = CONFIG.title; }
+  const oldAg = document.querySelector('#home > .agbox'); if (oldAg) oldAg.remove();
+  if (AG_PARAM && !CONFIG.adminMode) $('notice').before(agencyBox(false));
   const nt = $('notice'); nt.innerHTML = '';
   (CONFIG.notice || []).forEach(t => nt.appendChild(typeof t === 'string' ? el('p', {text:t}) : el('p', {text:t.text, class: t.red ? 'red' : (t.bold ? 'b' : '')})));
   nt.classList.toggle('hidden', !(CONFIG.notice || []).length);
@@ -405,7 +433,8 @@ function openForm(id){
   }
 
   // 매장명 (항상 맨 위, 기기에 기억)
-  const storeInput = el('input', {type:'text', name:'__store', value: savedStore(), placeholder:'매장명 입력', autocomplete:'organization'});
+  if (AG_PARAM && !CONFIG.adminMode) form.appendChild(agencyBox(true));
+  const storeInput = el('input', {type:'text', name:'__store', value: AG_PARAM ? '' : savedStore(), placeholder: AG_PARAM ? '신청할 매장명 입력 (예: 스케줄 성수점)' : '매장명 입력', autocomplete:'organization'});
   form.appendChild(fieldBox({key:'__store', label:'매장명 (한글)', required:true, help: current.storeHelp || '예) 스케줄 성수점 · 한 번 입력하면 다음부터 자동으로 채워집니다.'}, storeInput));
   let findTimer = null;
   const findAll = () => { autoFindPlace(); autoFindKakao(); autoFillKakao(); };
@@ -1029,6 +1058,11 @@ let pending = null;
 async function send(){
   if (busy || !pending) return;
   const { storeName, answers } = pending;
+  if (AG_PARAM){
+    const a = agencyInfo();
+    if (!a.name || String(a.phone || '').replace(/[^0-9]/g, '').length < 9){ closeSheet(); alert('맨 위 대행사 정보(대행사명 · 담당자 연락처)를 먼저 적어주세요.'); const b = document.querySelector('#formView .agbox'); if (b) b.scrollIntoView({block:'center'}); return; }
+    answers.__agency = a;
+  }
   closeSheet();
   sendPopup(true);
   busy = true; $('submitBtn').disabled = true; $('submitBtn').textContent = '제출 중…';
@@ -1118,10 +1152,11 @@ const STATUSES = ['미확인', '확인'];
 // 매장에게는 다르게 보이는 이름 (단빈님 화면은 그대로)
 const STORE_LABEL = {'미확인': '접수중', '확인': '접수완료'};
 function stBadge(st){ st = st || '미확인'; return el('span', {class:'stb st-' + st.replace(/\s/g, ''), text: CONFIG && CONFIG.adminMode ? st : (STORE_LABEL[st] || st)}); }
+const agOf = s => ((s.fields || []).find(kv => kv[0] === '대행사') || [])[1] || '';
 function subCard(s){
   return el('button', {class:'form-card', type:'button', onclick:() => openSub(s)}, [
     el('div', {class:'ic', text: s.icon || '📝'}),
-    el('div', null, [el('b', null, [document.createTextNode(s.store || '(매장명 없음)'), s.status !== undefined || s.id ? stBadge(s.status) : null]), el('span', {text: (CONFIG.isAdmin && CONFIG.adminMode && fold.map[s.store] ? '📁 ' + fold.map[s.store] + ' · ' : '') + s.form + ' · ' + (s.time || '')})]),
+    el('div', null, [el('b', null, [document.createTextNode(s.store || '(매장명 없음)'), s.status !== undefined || s.id ? stBadge(s.status) : null]), el('span', {text: (agOf(s) ? '🤝 ' + agOf(s) + ' 대행 · ' : '') + (CONFIG.isAdmin && CONFIG.adminMode && fold.map[s.store] ? '📁 ' + fold.map[s.store] + ' · ' : '') + s.form + ' · ' + (s.time || '')})]),
     el('div', {class:'arr', text:'›'})
   ]);
 }
