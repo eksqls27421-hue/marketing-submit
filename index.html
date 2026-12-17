@@ -110,8 +110,6 @@
   .sheet .foot button{flex:1;border-radius:12px;padding:14px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
   .sheet .foot .edit{background:#fff;border:1px solid var(--line);color:var(--ink)}
   .sheet .foot .go{background:var(--pt);border:0;color:#fff;flex:1.6}
-  .aist.run{color:#1f4f86;font-weight:700}
-  .aist.ok{color:#1b7a43;font-weight:700}
   .nobasic.hidden{display:none}
   .nobasic{background:#eef6ff;border:1.5px solid #8fb8e8;border-radius:14px;padding:14px 16px;margin:0 0 12px}
   .nobasic b{display:block;font-size:15.5px;color:#1f4f86}
@@ -140,7 +138,11 @@
   .aibox{background:linear-gradient(135deg,#eef4ff,#f4effe);border:1px solid #d9e0f5;border-radius:14px;padding:14px;margin-bottom:10px}
   .aibtn{width:100%;border:0;border-radius:12px;background:#4b5bdc;color:#fff;font:inherit;font-size:16px;font-weight:700;padding:13px;cursor:pointer}
   .aibtn:disabled{opacity:.6}
-  .aist{font-size:13px;color:var(--sub);margin-top:8px}
+  .aist{font-size:14px;line-height:1.55;color:#3a2a00;font-weight:700;background:#fff3c4;border:1px solid #f1d675;border-radius:10px;padding:10px 12px;margin:0 0 10px}
+  .aist::before{content:'⚠️ ';}
+  .aist.run{background:#e8f0ff;border-color:#b9cdf5;color:#1f4f86}
+  .aist.run::before,.aist.ok::before{content:''}
+  .aist.ok{background:#e6f6ec;border-color:#a8dcbc;color:#1b7a43}
   .aitag{display:inline-block;font-size:11.5px;font-weight:600;color:#4b5bdc;background:#eef0ff;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
   .trbtn{border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:#fff;color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
   .trbtn:disabled{opacity:.6}
@@ -344,9 +346,21 @@ function hasBasicFor(n){
   const bf = FORMS.find(f => f.id === 'basic');
   return basicDoneList().indexOf(n) >= 0 || myLocal().some(s => bf && s.form === bf.title && normStore(s.store) === n);
 }
+// 등록 여부는 서버(기본 정보 시트)에서 매장명으로 확인 — 등록된 매장이면 안내가 자동으로 사라짐
+const basicChecked = {}; let basicTimer = null;
 function updateBasicBanner(){
   const nb = document.querySelector('.nobasic'); if (!nb) return;
-  nb.classList.toggle('hidden', hasBasicFor(storeNameNow()));
+  const name = storeNameNow(), n = normStore(name);
+  if (hasBasicFor(name) || basicChecked[n] === true){ nb.classList.add('hidden'); return; }
+  if (n.length < 2 || basicChecked[n] === false){ nb.classList.remove('hidden'); return; }
+  nb.classList.add('hidden');
+  clearTimeout(basicTimer);
+  basicTimer = setTimeout(() => {
+    run('hasBasic', name, acode()).then(ok => {
+      basicChecked[n] = !!ok; if (ok) addBasicDone(name);
+      if (normStore(storeNameNow()) === n) nb.classList.toggle('hidden', !!ok);
+    }).catch(() => { if (normStore(storeNameNow()) === n) nb.classList.remove('hidden'); });
+  }, 700);
 }
 function openForm(id){
   current = FORMS.find(f => f.id === id);
@@ -364,7 +378,6 @@ function openForm(id){
       el('p', {text:'처음 한 번만 등록하시면 보낸 서류 확인, 결제 안내, 세금계산서 발행이 훨씬 빨라져요. 이 신청서는 그대로 제출하셔도 됩니다.'}),
       el('div', {class:'nbbtns'}, [
         el('button', {type:'button', class:'nbgo', text:'기본 정보 먼저 작성하기 →', onclick: () => openForm('basic')}),
-        el('button', {type:'button', class:'nbskip', text:'이미 등록했어요', onclick: () => { addBasicDone(storeNameNow()); nb.classList.add('hidden'); }})
       ])
     ]);
     form.appendChild(nb);
@@ -674,7 +687,7 @@ function aiBox(){
   const st = el('div', {class:'aist', text:'매장명만 넣고 누르면 빈칸을 자동으로 채워드립니다. 채운 내용은 꼭 확인하고 수정해 주시기 바랍니다.'});
   btn.addEventListener('click', () => runAi(btn, st));
   aiUI = {btn, st};
-  return el('div', {class:'aibox'}, [btn, st]);
+  return el('div', {class:'aibox'}, [st, btn]);
 }
 async function runAi(btn, st){
   const q = storeNameNow();
