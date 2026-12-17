@@ -123,7 +123,7 @@ input[type=text]:focus,input[type=url]:focus,select:focus{border-color:var(--pu)
     <div class="stats hidden" id="findStats"></div>
     <label class="field admin-only"><span>매장 링크</span><input type="url" id="link" placeholder="자동으로 들어가요"></label>
     <label class="field"><span>업종</span>
-      <select id="type"><option>한식</option><option>고기구이</option><option>바베큐·캠핑</option><option>치킨·호프</option><option>양식·카페</option><option>일식·중식</option><option>주점</option><option>가족·단체 모임 위주</option></select>
+      <select id="type"><optgroup label="음식점"><option>한식</option><option>고기구이</option><option>바베큐·캠핑</option><option>치킨·호프</option><option>양식·카페</option><option>일식·중식</option><option>주점</option><option>가족·단체 모임 위주</option></optgroup><optgroup label="음식점이 아니에요"><option>뷰티 (헤어·네일·피부)</option><option>병원·의원</option><option>숙박 (호텔·펜션)</option><option>학원·교육</option><option>쇼핑·소매</option><option>기타 서비스</option></optgroup></select>
     </label>
     <div class="admbox"><b>매장명 없이 예시로 둘러보기</b><p class="st" style="margin:2px 0 10px">우리 매장과 비슷한 상황을 누르면 어떤 상품이 왜 필요한지 바로 볼 수 있어요.</p><div class="pre" id="presets"></div></div>
   </section>
@@ -358,11 +358,13 @@ body.admin .fab{display:block}.fab small{display:block;font-weight:400;font-size
 <div class="ov" id="sq" role="dialog" aria-modal="true" aria-label="담당자에게 견적 보내기"><div class="box sqbox">
   <p style="margin:0;font-weight:900;font-size:20px">담당자에게 견적 보내기</p><p class="note" style="margin:4px 0 14px">지금 보고 계신 견적서가 담당자에게 바로 전달돼요. 확인하고 연락드릴게요.</p>
   <label class="sqf">매장명<input id="sqStore" autocomplete="organization" placeholder="예) 스케줄 성수"></label>
+  <button class="btn sqkakao" id="sqKakao" type="button">카카오톡으로 보내기</button><p class="note sqkhelp" id="sqKHelp">견적서 링크가 복사되고 카카오톡이 열려요. 채팅창에 붙여넣기만 하면 돼요.</p>
+  <p class="sqor">또는 번호를 남겨주시면 담당자가 연락드려요</p>
   <label class="sqf">연락받을 번호<input id="sqPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
   <label class="sqf">하고 싶은 말 (선택)<textarea id="sqMemo" rows="3" placeholder="예) 다음 달부터 시작하고 싶어요"></textarea></label>
   <p class="sqmsg" id="sqMsg"></p>
-  <div class="acts" style="margin-top:6px"><button class="btn" id="sqSend" type="button">보내기</button><button class="btn ghost" id="sqClose" type="button">닫기</button></div></div></div>
-<style>.sqf{display:block;font-weight:700;font-size:15px;margin:0 0 12px}.sqf input,.sqf textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;font-weight:400;background:var(--bg);color:var(--ink)}.sqmsg{min-height:1.4em;margin:4px 0 0;font-weight:700;text-align:center}.sqmsg.ok{color:#1a8a5a}.sqmsg.err{color:#c62828}.sqdone{text-align:center;padding:10px 0}.sqdone b{display:block;font-size:20px;margin-bottom:6px}</style>
+  <div class="acts" style="margin-top:6px"><button class="btn" id="sqSend" type="button">번호 남기고 보내기</button><button class="btn ghost" id="sqClose" type="button">닫기</button></div></div></div>
+<style>.sqf{display:block;font-weight:700;font-size:15px;margin:0 0 12px}.sqf input,.sqf textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;font-weight:400;background:var(--bg);color:var(--ink)}.sqmsg{min-height:1.4em;margin:4px 0 0;font-weight:700;text-align:center}.sqmsg.ok{color:#1a8a5a}.sqmsg.err{color:#c62828}.sqkakao{width:100%;background:#fee500;color:#191600;font-weight:800}.sqkhelp{margin:6px 0 0;text-align:center}.sqor{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:13.5px;color:var(--mute)}.sqor:before,.sqor:after{content:"";flex:1;height:1px;background:var(--line)}.sqdone{text-align:center;padding:10px 0}.sqdone b{display:block;font-size:20px;margin-bottom:6px}</style>
 <!--ADM--><div class="ov lk" id="lk" role="dialog" aria-modal="true" aria-label="결제용 견적서 링크"><div class="box">
   <p style="margin:0;font-weight:900;font-size:20px">결제용 견적서 링크</p><p class="note" style="margin:4px 0 12px">사장님께 이 링크를 보내주세요. 실가격·마진은 안 보여요.</p>
   <div class="lkurl" id="lkUrl"></div><p class="lkmsg" id="lkMsg"></p>
@@ -477,6 +479,11 @@ const BRAND='wefun';let PSRC=null;
 
 const S={};
 const fam=s=>s.type=='가족·단체 모임 위주';
+const NONFOOD=['뷰티 (헤어·네일·피부)','병원·의원','숙박 (호텔·펜션)','학원·교육','쇼핑·소매','기타 서비스'];
+const nf=s=>!!s&&NONFOOD.includes(s.type);
+const FOOD_ONLY=['expM','krmk','twmk','jpmk'];
+function W(t){if(!nf(S)||t==null)return t;return String(t).replace(/지도·맛집 앱/g,'지도·리뷰 앱').replace(/맛집 앱/g,'리뷰 앱').replace(/맛집 정보/g,'매장 정보').replace(/맛집 체험단/g,'블로그 체험단').replace(/중국인 맛집/g,'중국인 추천').replace(/맛집/g,'인기 매장').replace(/먹스타/g,'인플루언서').replace(/음식 기획/g,'콘텐츠 기획').replace(/식당/g,'매장').replace(/메뉴/g,'서비스')}
+function wTree(el){if(!el||!nf(S))return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=W(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}
 const fx=s=>s.cn||s.jp||s.en;
 const bbq=s=>s.type=='바베큐·캠핑';
 const loc=s=>s.area=='local',tour=s=>s.area=='tour';
@@ -559,7 +566,10 @@ const PRESET=[
  {n:'외국인 손님 많은 관광지 식당',d:'중국·일본·영어권 다 · 월 400만원 이상',type:'한식',area:'tour',goals:['foreign','search'],targets:['kr','cn','jp','en'],budget:'4',stage:'run',reviews:'2',adExp:'some'},
  {n:'일본 손님 받고 싶은 이자카야',d:'일본 관광객 · 트위터(X)·인스타 · 월 100~200만원',type:'주점',area:'tour',goals:['foreign'],targets:['jp'],budget:'2',stage:'run',reviews:'1',adExp:'some'},
  {n:'마케팅 처음인 동네 술집',d:'뭐부터 할지 모름 · 월 50~100만원',type:'주점',area:'local',goals:['new','review'],targets:['kr'],budget:'1',stage:'run',reviews:'0',adExp:'none'},
- {n:'리뷰는 많은데 손님이 줄어든 식당',d:'리뷰 300개 이상 · 새 손님 늘리기 · 월 100~200만원',type:'한식',area:'office',goals:['new'],targets:['kr'],budget:'2',stage:'run',reviews:'2',adExp:'some'}
+ {n:'리뷰는 많은데 손님이 줄어든 식당',d:'리뷰 300개 이상 · 새 손님 늘리기 · 월 100~200만원',type:'한식',area:'office',goals:['new'],targets:['kr'],budget:'2',stage:'run',reviews:'2',adExp:'some'},
+ {n:'새로 연 동네 미용실',d:'오픈 2개월 · 리뷰 적음 · 월 50~100만원',type:'뷰티 (헤어·네일·피부)',area:'local',goals:['new','review'],targets:['kr'],budget:'1',stage:'new',reviews:'0',adExp:'none'},
+ {n:'외국인 손님 받고 싶은 네일·피부샵',d:'홍대·명동 관광지 · 중국·일본 손님 · 월 100~200만원',type:'뷰티 (헤어·네일·피부)',area:'tour',goals:['foreign'],targets:['cn','jp'],budget:'2',stage:'run',reviews:'1',adExp:'some'},
+ {n:'주말 예약을 채우고 싶은 펜션',d:'가족·커플 손님 · 검색·리뷰 · 월 50~100만원',type:'숙박 (호텔·펜션)',area:'local',goals:['search','review'],targets:['kr'],budget:'1',stage:'run',reviews:'1',adExp:'none'}
 ];
 
 
@@ -586,7 +596,7 @@ function build(t){
   if(fw.cafeWeak)ev.cafe=[3,`네이버 카페에서 우리 가게 이야기가 ${tt.cafe}건밖에 없어요. 동네 입소문이 아직 안 난 상태예요.`];
   if(fw.gWeak){const g=tt.google;['mgmt2','ads'].forEach(id=>ev[id]=[2,`구글 지도 리뷰가 ${g.count||0}개${g.rating?'(평점 '+g.rating+'점)':''}라 구글로 찾는 손님(특히 외국인)에게 약해요.`])}
   if(fw.revWeak)ev.nrev=[3,`네이버 방문자 리뷰가 ${tt.naverVisitor}개예요. 50개는 넘어야 비교할 때 밀리지 않아요.`];
-  const ranked=P.map(p=>{const r=RULE[p.id]?RULE[p.id](S):[0];let sc=r[0],why=r[1];const e=ev[p.id];
+  const ranked=P.map(p=>{const r=(nf(S)&&FOOD_ONLY.includes(p.id))?[0]:RULE[p.id]?RULE[p.id](S):[0];let sc=r[0],why=r[1];const e=ev[p.id];
     if(sc>0&&e){sc+=e[0];if(e[1])why=e[1]+' '+why}else if(sc<=0&&e&&e[0]>=3&&S.kr){sc=e[0];why=e[1]}
     return{p,score:sc,why}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
   const maxN=S.adExp=='none'?[2,3,4][t]:[3,4,6][t];
@@ -665,8 +675,8 @@ function keywords(){
   const t=ad.split(/\s+/);const gu=(t.find(x=>/(구|시|군)$/.test(x)&&!/특별시|광역시/.test(x))||'').replace(/(구|시|군)$/,'');
   const road=(t.find(x=>/(로|길)$/.test(x))||'').replace(/\d.*$/,'');
   const cat=String((D.kp&&D.kp.category)||'').split(/[,>]/).pop().trim()||S.type.split('·')[0];
-  const extra={local:'가족외식',tour:'데이트',office:'회식'}[S.area];
-  return [gu&&`${gu} ${cat}`,gu&&`${gu} 맛집`,gu&&extra&&`${gu} ${extra}`,road&&`${road} ${cat}`,S.cn&&gu&&`${gu} 중국인 맛집`].filter(Boolean).slice(0,5);
+  const extra=nf(S)?{local:'추천',tour:'외국인',office:'점심'}[S.area]:{local:'가족외식',tour:'데이트',office:'회식'}[S.area];
+  return [gu&&`${gu} ${cat.replace(/\s*\(.*\)/,'')}`,gu&&(nf(S)?`${gu} ${cat.replace(/\s*\(.*\)/,'')} 추천`:`${gu} 맛집`),gu&&extra&&`${gu} ${extra}`,road&&`${road} ${cat}`,S.cn&&gu&&(nf(S)?`${gu} 중국인 ${cat.replace(/\s*\(.*\)/,'')}`:`${gu} 중국인 맛집`)].filter(Boolean).slice(0,5);
 }
 function diag(){
   const R=rating(),good=[],lack=[],loc=S.area=='local',tour=S.area=='tour';
@@ -725,7 +735,7 @@ function quote(L,nm){
     let amt=l.est?`약 ${won(l.sup)}`:l.sup==null?'예산 협의':won(l.sup)+(o.p.from&&!l.dm?'~':'');
     if(l.dm)amt=`${l.orig!=null?`<s class="og">${won(l.orig)}</s>`:''}${l.dm=='free'?'<span class="fr">서비스</span>':won(l.sup)}`;
     if(l.dm&&l.orig)dsum+=l.orig-l.sup;
-    SH.push({n:o.p.name,p:o.p.pt,q:l.q,u:o.p.unit,a:l.sup,o:l.orig,m:l.dm,e:l.est?1:0,f:o.p.from&&!l.dm?1:0,w:o.why||'',x:FX[o.p.id]||''});
+    SH.push({n:W(o.p.name),p:W(o.p.pt),q:l.q,u:o.p.unit,a:l.sup,o:l.orig,m:l.dm,e:l.est?1:0,f:o.p.from&&!l.dm?1:0,w:W(o.why||''),x:W(FX[o.p.id]||'')});
     if(l.sup!=null&&l.cost!=null){cost+=l.cost;saleK+=l.sup}else miss++;
     const ci=admin?`<small class="cst">${l.cost!=null&&l.sup!=null?`실가격 ${won(l.cost)} · 마진 ${won(l.sup-l.cost)}`:'실가격 미입력'}</small>`:'';
     const dc=DISC[o.p.id]||{};
@@ -742,6 +752,7 @@ function quote(L,nm){
   const q40=$('q40');if(q40)q40.innerHTML=`<span>마진 × 40% (부가세 ${vt?'포함':'별도'})</span><b>${won(m40)}</b>`;
   $('qTotLbl').textContent=`월 광고비 (부가세 ${vt?'포함':'별도'})`;
   S.last={L,s,vat,nm};S.share={n:nm,v:vt?1:0,it:SH,pend:s.pend};
+  wTree(document.querySelector('main'));
 }
 
 // ===== 화면 그리기 =====
@@ -770,6 +781,7 @@ function render(){
     <div class="why"><b>왜 필요해요?</b><br>${esc(o.why)}</div>${FX[o.p.id]?`<div class="fx"><b>하면 이렇게 돼요</b>${esc(FX[o.p.id])}</div>`:''}${o.p.case?`<p class="case">${esc(o.p.case)}</p>`:''}${admin?admBlock(o,l):''}</div>`}).join('');
   if(admin)admSummary(L);
   quote(L,nm);
+  wTree(document.querySelector('main'));
 }
 
 // ===== 단계 이동 =====
@@ -794,7 +806,7 @@ $('name').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();c
 const API='https://script.google.com/macros/s/AKfycby8jgHNCf3hNAsDcwf8reYu1-W4d6A1yh49d3bUocVsdjwqT_CeI8tzt07dRkBFVAVHnA/exec';
 async function run(fn,...args){const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})});
   const r=await res.json();if(r.error)throw new Error(r.error);return r.result}
-const TYPE_RULE=[[/바베큐|바비큐|캠핑|글램핑/,'바베큐·캠핑'],[/치킨|통닭|닭강정|호프|맥주/,'치킨·호프'],[/고기|삼겹|갈비|소고기|돼지|한우|곱창|막창|양꼬치/,'고기구이'],
+const TYPE_RULE=[[/병원|의원|치과|한의원|피부과|성형외과|안과|정형외과|의료/,'병원·의원'],[/미용|헤어|네일|피부관리|왁싱|속눈썹|에스테틱|뷰티|메이크업|바버/,'뷰티 (헤어·네일·피부)'],[/호텔|모텔|펜션|게스트하우스|숙박|리조트|민박|스테이/,'숙박 (호텔·펜션)'],[/학원|교습|교육|어학|과외|스터디/,'학원·교육'],[/쇼핑|의류|잡화|가구|소품|꽃집|화원|안경|편의점|마트|문구|서점/,'쇼핑·소매'],[/바베큐|바비큐|캠핑|글램핑/,'바베큐·캠핑'],[/치킨|통닭|닭강정|호프|맥주/,'치킨·호프'],[/고기|삼겹|갈비|소고기|돼지|한우|곱창|막창|양꼬치/,'고기구이'],
   [/일식|초밥|스시|라멘|돈까스|돈가스|이자카야|중식|중국|마라|훠궈|딤섬/,'일식·중식'],[/양식|이탈리|파스타|피자|스테이크|카페|디저트|베이커리|브런치|레스토랑/,'양식·카페'],[/술집|주점|포차|와인|바$|요리주점/,'주점'],[/한식|국밥|찌개|칼국수|냉면|백반|한정식|족발|보쌈/,'한식']];
 let findT=0,lastQ='',linkAuto=true,typeAuto=true;
 $('type').addEventListener('change',()=>{typeAuto=false});
@@ -1012,12 +1024,27 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')ov.classList.remove('
 const SEND_URL=(typeof OWNER_URL!='undefined'?OWNER_URL:location.origin+location.pathname);
 if($('sendQ'))$('sendQ').addEventListener('click',()=>{const x=S.share;if(!x||!x.it.length){$('msg').textContent='견적서에 상품을 먼저 넣어주세요.';return}
   $('sqStore').value=(S.name&&S.name!='매장'?S.name:($('name')?$('name').value.trim():''))||'';$('sqMsg').textContent='';$('sqMsg').className='sqmsg';
-  $('sqSend').disabled=false;$('sqSend').textContent='보내기';$('sq').classList.add('on');setTimeout(()=>($('sqStore').value?$('sqPhone'):$('sqStore')).focus(),50)});
+  $('sqSend').disabled=false;$('sqSend').textContent='번호 남기고 보내기';$('sq').classList.add('on');setTimeout(()=>($('sqStore').value?$('sqPhone'):$('sqStore')).focus(),50)});
+
+const KAKAO_CHAT='';
+function sqLink(st){const x=S.share,d=new Date();return SEND_URL+'#q='+enc({...x,n:st,r:1,h:(typeof pmode=='undefined'||pmode!='pick')?(S.hook||''):'',d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`})}
+if($('sqKakao'))$('sqKakao').addEventListener('click',async()=>{const st=$('sqStore').value.trim(),m=$('sqMsg');
+  if(!st){m.className='sqmsg err';m.textContent='매장명을 적어주세요.';$('sqStore').focus();return}
+  const win=KAKAO_CHAT?window.open('about:blank','_blank'):null;
+  $('sqKakao').disabled=true;$('sqKakao').textContent='링크 만드는 중…';
+  let url=sqLink(st);try{const sh=await shorten(url);if(sh)url=sh}catch(e){}
+  const txt=`[견적 요청] ${st}\n합계 ${$('qTotal')?$('qTotal').textContent:''}\n견적서 보기: ${url}`;
+  let copied=false;try{await navigator.clipboard.writeText(txt);copied=true}catch(e){}
+  $('sqKakao').disabled=false;$('sqKakao').textContent='카카오톡으로 보내기';
+  if(KAKAO_CHAT){if(win)win.location.href=KAKAO_CHAT;else location.href=KAKAO_CHAT;
+    m.className='sqmsg ok';m.textContent=copied?'✓ 복사됐어요! 카카오톡 채팅창에 붙여넣고 보내주세요.':'카카오톡 채팅창에 이 링크를 보내주세요: '+url}
+  else if(navigator.share){navigator.share({title:st+' 견적 요청',text:txt}).catch(()=>{});m.className='sqmsg ok';m.textContent='카카오톡을 골라 담당자에게 보내주세요.'}
+  else{m.className='sqmsg ok';m.textContent=copied?'✓ 복사됐어요! 카카오톡에 붙여넣어 보내주세요.':url}});
 if($('sqClose'))$('sqClose').addEventListener('click',()=>$('sq').classList.remove('on'));
 if($('sqSend'))$('sqSend').addEventListener('click',async()=>{const st=$('sqStore').value.trim(),ph=$('sqPhone').value.trim(),m=$('sqMsg');
   if(!st){m.className='sqmsg err';m.textContent='매장명을 적어주세요.';return}
   if(ph.replace(/\D/g,'').length<9){m.className='sqmsg err';m.textContent='연락받을 번호를 정확히 적어주세요.';return}
-  const x=S.share,d=new Date();const url=SEND_URL+'#q='+enc({...x,n:st,r:1,h:(typeof pmode=='undefined'||pmode!='pick')?(S.hook||''):'',d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`});
+  const x=S.share;const url=sqLink(st);
   const items=x.it.map(i=>i.n+' '+Number(i.q).toLocaleString('ko-KR')+(i.u||'')+' · '+(i.a==null?'예산 협의':(i.e?'약 ':'')+Number(i.a).toLocaleString('ko-KR')+'원'));
   $('sqSend').disabled=true;$('sqSend').textContent='보내는 중…';m.className='sqmsg';m.textContent='';
   try{await run('sendQuote',BRAND,{store:st,phone:ph,memo:$('sqMemo').value.trim(),url,items,total:$('qTotal')?$('qTotal').textContent:''});
