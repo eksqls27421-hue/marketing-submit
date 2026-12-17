@@ -702,7 +702,7 @@ function fillMenus(f, list){
   list.forEach((m, i) => {
     if (!wrap.children[i] && wrap.children.length < (f.max || 12)) addMenu(f);
     const c = wrap.children[i]; if (!c) return;
-    [['m-name','name'],['m-en','en'],['m-cn','cn'],['m-desc','desc']].forEach(([cls, k]) => {
+    [['m-name','name'],['m-price','price'],['m-en','en'],['m-cn','cn'],['m-desc','desc']].forEach(([cls, k]) => {
       const inp = c.querySelector('.' + cls);
       if (inp && !inp.value.trim() && m[k]){ inp.value = m[k]; n++; }
     });
