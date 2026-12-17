@@ -22,6 +22,8 @@
   li.nred{color:#d32f2f;font-weight:700;margin-top:8px;list-style:none;margin-left:-14px}
   li.nb{font-weight:700}
   .notice .red{color:#d32f2f;font-weight:700;margin-top:8px}
+  .agdone{background:#f3f0ff;border:1.5px solid #b9aef0;border-radius:14px;padding:14px 16px;margin:14px 0;text-align:left;border-top:1.5px solid #b9aef0}
+  .vurl{font-size:13px;color:#3f2f9a;background:#fff;border:1px solid #d9d2fa;border-radius:8px;padding:8px 10px;word-break:break-all}
   .vialine{font-size:13.5px;color:#4a4466;background:#f3f0ff;border-radius:999px;padding:7px 14px;margin:4px 0 10px;display:inline-block}
   .agvia{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed #b9aef0}
   .agvia b{display:block;font-size:14.5px;color:#3f2f9a}.agvia span{display:block;font-size:13px;color:#4a4466;margin-top:2px}
@@ -288,7 +290,8 @@ function agencyBox(){
     ]));
     if (a.code){ const url = location.origin + location.pathname + '?via=' + a.code;
       box.appendChild(el('div', {class:'agvia'}, [
-        el('div', null, [el('b', {text:'매장에 직접 보낼 링크'}), el('span', {text:'사장님이 직접 작성하실 때는 이 링크를 보내주세요. ' + a.name + ' 소개로 들어온 신청으로 기록돼요.'})]),
+        el('div', null, [el('b', {text:'🔗 매장에 직접 보낼 링크'}), el('span', {text:'사장님이 직접 작성하실 때는 이 링크를 보내주세요. ' + a.name + ' 소개로 들어온 신청으로 기록돼요.'})]),
+        el('div', {class:'vurl', text: url}),
         el('button', {type:'button', class:'agok', text:'🔗 매장용 링크 복사', onclick: e => copyLink(url, e.target)})])); }
     return box;
   }
@@ -367,8 +370,10 @@ function renderHome(){
     if (g.title) list.appendChild(el('div', {class:'grp'}, [el('b', {text:g.title}), g.desc ? el('span', {text:g.desc}) : null]));
     items.forEach(f => list.appendChild(card(f)));
     if (g.id === 'basic' && !AG_PARAM && !VIA_CODE && !CONFIG.adminMode) // 사장님 링크: 기본 정보 바로 아래에 대행사 입구
-      list.appendChild(el('a', {class:'aglink', href: location.pathname + '?agency', text:'대행사이시면 여기를 클릭해주세요'}));
+      list.appendChild(el('a', {class:'aglink', href: location.pathname + '?agency=form', text:'대행사이시면 여기를 클릭해주세요'}));
   });
+  // 사장님 화면에서 '대행사이시면' 누르고 들어오면 대행사 정보 신청서를 바로 열기 (처음 한 번)
+  if (AG_PARAM && AG_Q.get('agency') === 'form' && !window.__agOpened && !agencyInfo().done){ window.__agOpened = true; setTimeout(() => openForm('agency_basic'), 0); }
   list.appendChild(el('div', {class:'grp'}, [el('b', {text:'📋 내가 보낸 서류'}), el('span', {text:'보낸 내용 다시 보기'})]));
   list.appendChild(el('button', {class:'form-card wide', type:'button', onclick: renderMine}, [
     el('div', {class:'ic', text:'📋'}),
@@ -1157,6 +1162,12 @@ async function send(){
     if (current.id === 'basic') addBasicDone(storeName);
     if (current.agencyOnly) saveAgency({name: storeName, manager: answers.manager, phone: answers.phone, billTo: answers.billTo, taxEmail: answers.taxEmail, done: true, code: (r && r.agencyCode) || agencyInfo().code || ''});
     saveMine(storeName, answers, subId);
+    const oldVb = document.querySelector('#doneView .agvia'); if (oldVb) oldVb.remove();
+    if (current.agencyOnly && agencyInfo().code){ const url = location.origin + location.pathname + '?via=' + agencyInfo().code;
+      $('doneMsg').after(el('div', {class:'agvia agdone'}, [
+        el('div', null, [el('b', {text:'🔗 매장에 직접 보낼 링크'}), el('span', {text:'사장님이 직접 작성하실 때는 이 링크를 보내주세요. 어느 대행사 소개인지 자동으로 기록돼요.'})]),
+        el('div', {class:'vurl', text: url}),
+        el('button', {type:'button', class:'agok', text:'🔗 매장용 링크 복사', onclick: e => copyLink(url, e.target)})])); }
     show('doneView');
   } catch (e){
     setStatus(''); setProgress(null);
