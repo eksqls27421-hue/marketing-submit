@@ -16,6 +16,8 @@
   .notice{background:#fff;border:1px solid var(--line);border-left:4px solid var(--pt);border-radius:12px;padding:14px 16px;margin:8px 0 18px;font-size:14.5px}
   .notice p{margin:0 0 4px}.notice p:last-child{margin:0}
   .notice .b{font-weight:600}
+  li.nred{color:#d32f2f;font-weight:700;margin-top:8px;list-style:none;margin-left:-14px}
+  li.nb{font-weight:700}
   .notice .red{color:#d32f2f;font-weight:700;margin-top:8px}
   .pick{font-weight:700;margin:0 0 10px}
   .grp{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin:14px 2px 0;padding-top:12px;border-top:1px solid var(--line)}
@@ -328,7 +330,7 @@ function openForm(id){
   if (current.notice && current.notice.length){
     form.appendChild(el('div', {class:'guide'}, [
       el('b', {text:'📌 작성 전 확인해주세요'}),
-      el('ul', null, current.notice.map(t => el('li', {text:t})))
+      el('ul', null, current.notice.map(t => typeof t === 'string' ? el('li', {text:t}) : el('li', {text:t.text, class: t.red ? 'nred' : 'nb'})))
     ]));
   }
   // 준비물 가이드 이미지 (양식에 guideImg 가 있으면 버튼으로 펼쳐 보기)
