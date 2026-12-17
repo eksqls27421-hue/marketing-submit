@@ -263,32 +263,19 @@ const ADMIN_PARAM = new URLSearchParams(location.search).get('admin') || '';
 const AG_PARAM = (new URLSearchParams(location.search).get('ag') || '').trim().slice(0, 40);
 function agencyInfo(){ let a = {}; try { a = JSON.parse(localStorage.getItem('agency') || '{}') || {}; } catch (e){} if (AG_PARAM && !a.name) a.name = AG_PARAM; if (!a.billTo) a.billTo = '대행사'; return a; }
 function saveAgency(a){ try { localStorage.setItem('agency', JSON.stringify(a)); } catch (e){} }
-function agencyBox(compact, editing){
+function agencyBox(){
   const a = agencyInfo();
-  const done = a.name && String(a.phone || '').replace(/[^0-9]/g, '').length >= 9;
   const box = el('div', {class:'agbox'});
-  const redraw = ed => box.replaceWith(agencyBox(compact, ed));
-  if (done && !editing){
+  if (a.done){
     box.appendChild(el('div', {class:'agsum'}, [
       el('div', null, [el('b', {text: a.name + ' 대행 신청'}), el('span', {text: [a.manager, a.phone, '견적·계산서 → ' + a.billTo].filter(Boolean).join(' · ')})]),
-      el('button', {type:'button', class:'agedit', text:'수정', onclick: () => redraw(true)})
+      el('button', {type:'button', class:'agedit', text:'수정', onclick: () => openForm('agency_basic')})
     ]));
-    if (a.billTo === '대행사' && !a.docs) box.appendChild(el('div', {class:'agdoc'}, [
-      el('span', {text:'⚠️ 대행사 사업자등록증 · 세금계산서 이메일을 한 번 등록해주세요.'}),
-      el('button', {type:'button', text:'등록하기 →', onclick: () => openForm('agency_basic')})]));
-    else if (a.docs) box.appendChild(el('div', {class:'agdoc ok', text:'✅ 대행사 사업자등록증 · 세금계산서 이메일 등록됨'}));
     return box;
   }
-  const inp = (k, ph, type) => { const i = el('input', {type: type || 'text', placeholder: ph, value: a[k] || ''}); i.addEventListener('input', () => { a[k] = i.value.trim(); saveAgency(a); }); return i; };
-  const bills = ['대행사', '매장'].map(v => { const b = el('button', {type:'button', class: a.billTo === v ? 'on' : '', text: v});
-    b.onclick = () => { a.billTo = v; saveAgency(a); bills.forEach(x => x.classList.toggle('on', x === b)); }; return b; });
-  box.appendChild(el('div', {class:'agt', text:'🤝 대행사 정보'}));
-  box.appendChild(el('p', {text:'처음 한 번만 적어주세요. 다음부터는 매장명만 바꿔서 매장별로 신청하시면 됩니다.'}));
-  box.appendChild(el('div', {class:'agrow'}, [inp('name', '대행사명'), inp('manager', '담당자 이름')]));
-  box.appendChild(inp('phone', '담당자 연락처', 'tel'));
-  box.appendChild(el('div', {class:'agbill'}, [el('span', {text:'견적서 · 세금계산서'}), el('div', {class:'seg'}, bills)]));
-  box.appendChild(el('button', {type:'button', class:'agok', text:'저장', onclick: () => {
-    const x = agencyInfo(); if (!x.name || String(x.phone || '').replace(/[^0-9]/g, '').length < 9){ alert('대행사명과 담당자 연락처를 적어주세요.'); return; } redraw(false); }}));
+  box.appendChild(el('div', {class:'agt', text:'🤝 대행사 신청 페이지' + (a.name ? ' · ' + a.name : '')}));
+  box.appendChild(el('p', {text:'처음 한 번만 대행사 정보(담당자 · 사업자등록증 · 세금계산서 이메일)를 등록해주세요. 그다음부터는 매장명만 바꿔서 매장별로 신청하시면 됩니다.'}));
+  box.appendChild(el('button', {type:'button', class:'agok', text:'대행사 정보 등록하기 →', onclick: () => openForm('agency_basic')}));
   return box;
 }
 let CONFIG = null, FORMS = [], COMMON = [];
@@ -334,7 +321,7 @@ function show(id){
 function renderHome(){
   if (CONFIG.title){ $('siteTitle').textContent = CONFIG.title; document.title = CONFIG.title; }
   const oldAg = document.querySelector('#home > .agbox'); if (oldAg) oldAg.remove();
-  if (AG_PARAM && !CONFIG.adminMode) $('notice').before(agencyBox(false));
+  if (AG_PARAM && !CONFIG.adminMode) $('notice').before(agencyBox());
   const nt = $('notice'); nt.innerHTML = '';
   (CONFIG.notice || []).forEach(t => nt.appendChild(typeof t === 'string' ? el('p', {text:t}) : el('p', {text:t.text, class: t.red ? 'red' : (t.bold ? 'b' : '')})));
   nt.classList.toggle('hidden', !(CONFIG.notice || []).length);
@@ -422,7 +409,7 @@ function openForm(id){
 
   // 기본 정보를 아직 안 낸 매장이면 먼저 내도록 안내 (제출은 막지 않음)
   const basicForm = FORMS.find(f => f.id === 'basic');
-  if (basicForm && current.id !== 'basic' && !current.agencyOnly && !CONFIG.adminMode && !(AG_PARAM && agencyInfo().billTo === '대행사')){
+  if (basicForm && current.id !== 'basic' && !current.agencyOnly && !CONFIG.adminMode && !(AG_PARAM && agencyInfo().billTo !== '매장')){
     const nb = el('div', {class:'nobasic'}, [
       el('b', {text:'📋 기본 정보를 먼저 등록해주세요'}),
       el('p', {text:'처음 한 번만 등록하시면 보낸 서류 확인, 결제 안내, 세금계산서 발행이 훨씬 빨라져요. 이 신청서는 그대로 제출하셔도 됩니다.'}),
@@ -455,9 +442,9 @@ function openForm(id){
   }
 
   // 매장명 (항상 맨 위, 기기에 기억)
-  if (AG_PARAM && !CONFIG.adminMode) form.prepend(agencyBox(true));
+  if (AG_PARAM && !CONFIG.adminMode && !current.agencyOnly) form.prepend(agencyBox());
   const storeInput = el('input', {type:'text', name:'__store', value: AG_PARAM ? '' : savedStore(), placeholder: AG_PARAM ? '신청할 매장명 입력 (예: 스케줄 성수점)' : '매장명 입력', autocomplete:'organization'});
-  if (current.agencyOnly){ storeInput.value = agencyInfo().name || ''; storeInput.placeholder = '대행사명'; }
+  if (current.agencyOnly){ storeInput.value = agencyInfo().name || AG_PARAM; storeInput.placeholder = '대행사명'; }
   form.appendChild(fieldBox({key:'__store', label: current.storeLabel || '매장명 (한글)', required:true, help: current.agencyOnly ? '대행사 사업자등록증에 적힌 상호로 적어주세요.' : (current.storeHelp || '예) 스케줄 성수점 · 한 번 입력하면 다음부터 자동으로 채워집니다.')}, storeInput));
   let findTimer = null;
   const findAll = () => { autoFindPlace(); autoFindKakao(); autoFillKakao(); };
@@ -482,6 +469,9 @@ function openForm(id){
   if (storeInput.value){ autoFindKakao(); autoFillKakao(); }
   setStatus(''); setProgress(null);
   $('submitBtn').disabled = false;
+  if (current.agencyOnly){ const a = agencyInfo(); const fm = $('theForm');
+    [['manager', a.manager], ['phone', a.phone], ['taxEmail', a.taxEmail]].forEach(([k, v]) => { const x = fm.querySelector('[name="'+k+'"]'); if (x && v) x.value = v; });
+    const r = fm.querySelector('[name="billTo"][value="' + (a.billTo || '대행사') + '"]'); if (r){ r.checked = true; r.dispatchEvent(new Event('change', {bubbles:true})); } }
   updateBasicBanner();
   show('formView');
 }
@@ -988,6 +978,10 @@ function collect(){
     else if (!empty && f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) errors.push([f.key, '이메일 주소를 확인해주세요.']);
     answers[f.key] = v;
   });
+  if (current.agencyOnly && answers.billTo === '대행사'){
+    if (!(photos.bizLicense || []).length) errors.push(['bizLicense', '대행사로 받으시면 사업자등록증이 꼭 필요해요.']);
+    if (!answers.taxEmail) errors.push(['taxEmail', '대행사로 받으시면 세금계산서 이메일이 꼭 필요해요.']);
+  }
   return { storeName, answers, errors };
 }
 function checkVals(form, f){
@@ -1081,10 +1075,11 @@ let pending = null;
 async function send(){
   if (busy || !pending) return;
   const { storeName, answers } = pending;
-  if (AG_PARAM){
+  if (current.agencyOnly) answers.__agency = {name: storeName, manager: answers.manager, phone: answers.phone, billTo: answers.billTo};
+  else if (AG_PARAM){
     const a = agencyInfo();
-    if (!a.name || String(a.phone || '').replace(/[^0-9]/g, '').length < 9){ closeSheet(); alert('맨 위 대행사 정보(대행사명 · 담당자 연락처)를 먼저 적어주세요.'); const b = document.querySelector('#formView .agbox'); if (b) b.scrollIntoView({block:'center'}); return; }
-    answers.__agency = a;
+    if (!a.done){ closeSheet(); if (confirm('대행사 정보를 먼저 한 번 등록해주세요. 지금 등록하러 갈까요? (작성한 내용은 사라질 수 있어요)')) openForm('agency_basic'); return; }
+    answers.__agency = {name: a.name, manager: a.manager, phone: a.phone, billTo: a.billTo};
   }
   closeSheet();
   sendPopup(true);
@@ -1132,7 +1127,7 @@ async function send(){
     setProgress(1);
     $('doneMsg').textContent = storeName + ' · ' + current.title + (total ? ' · 사진 ' + total + '장' : '') + (vTotal ? ' · 영상 ' + vTotal + '개' : '');
     if (current.id === 'basic') addBasicDone(storeName);
-    if (current.agencyOnly){ const ag = agencyInfo(); ag.docs = true; saveAgency(ag); }
+    if (current.agencyOnly) saveAgency({name: storeName, manager: answers.manager, phone: answers.phone, billTo: answers.billTo, taxEmail: answers.taxEmail, done: true});
     saveMine(storeName, answers, subId);
     show('doneView');
   } catch (e){
