@@ -260,6 +260,7 @@ body.showcost .q40.cst,body.showcost .qs .cst{display:flex!important}body.showco
   
 </main>
 
+
 <nav class="nav" aria-label="단계 이동">
   <div class="in">
     <button class="btn ghost" id="prev">이전</button>
@@ -720,7 +721,7 @@ if($('copy'))$('copy').addEventListener('click',async()=>{
 });
 
 // ===== 견적서 이미지 =====
-let dl=null,blob=null;
+let dl=null,blob=null,fname='';
 try{window.claude&&claude.use&&claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
 const ov=$('ov'),ovImg=$('ovImg'),ovSave=$('ovSave'),ovMsg=$('ovMsg');
 $('img').addEventListener('click',async()=>{
@@ -729,19 +730,30 @@ $('img').addEventListener('click',async()=>{
   msg.textContent='이미지 만드는 중…';
   try{
     const c=await html2canvas($('quoteBox'),{scale:2,backgroundColor:null});
-    ovImg.src=c.toDataURL('image/png');blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    ovImg.src=c.toDataURL('image/png');blob=await new Promise(r=>c.toBlob(r,'image/png'));fname='';
     const web=!/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname)&&location.protocol.startsWith('http');ovSave.hidden=!(dl||web);ovMsg.textContent=(dl||web?'아래 버튼으로 저장하거나, ':'')+'이미지를 길게 눌러(휴대폰)·오른쪽 클릭해서(PC) 저장하세요.';
     ov.classList.add('on');msg.textContent='';
   }catch(e){msg.textContent='이미지를 만들지 못했어요. 다시 눌러주세요.'}
 });
 ovSave.addEventListener('click',async()=>{
   if(!blob)return;
-  if(!dl){const n=(S.name||'매장').replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'매장';const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`위펀 견적서 ${n}.png`;document.body.appendChild(a);a.click();a.remove();ovMsg.textContent='저장했어요. 다운로드 폴더를 확인해주세요.';return}
+  if(!dl){const n=(S.name||'매장').replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'매장';const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(fname||`위펀 견적서 ${n}`)+'.png';document.body.appendChild(a);a.click();a.remove();ovMsg.textContent='저장했어요. 다운로드 폴더를 확인해주세요.';return}
   const n=(S.name||'매장').replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'매장';
-  try{await dl.save({filename:`위펀 견적서 ${n} ${TIER[tier][0]}안.png`,data:blob});ovMsg.textContent='저장했어요.'}
+  try{await dl.save({filename:(fname||`위펀 견적서 ${n} ${TIER[tier][0]}안`)+'.png',data:blob});ovMsg.textContent='저장했어요.'}
   catch(e){ovMsg.textContent=e&&e.code=='declined'?'저장을 취소했어요.':'여기서는 파일 저장이 안 돼요. 이미지를 길게 눌러 저장해주세요.'}
 });
 $('ovClose').addEventListener('click',()=>ov.classList.remove('on'));
+if($('priceFab'))$('priceFab').addEventListener('click',async()=>{
+  if(typeof html2canvas!='function')return;
+  const v=n=>n==null?'<span style="color:#c2bcdc">-</span>':won(n);
+  const row=p=>`<tr><td><b>${esc(p.name)}</b><small>${p.unit} 단위${p.vendor&&p.vendor!='-'?' · '+esc(p.vendor):''}${p.costNote?' · '+esc(p.costNote):''}</small></td><td>${p.price==null?'예산 협의':won(p.price)+(p.from?'~':'')}</td><td>${v(p.own)}</td><td class="c">${v(p.cost)}</td></tr>`;
+  $('pcBody').innerHTML=CAT.map(([n,ids])=>`<tr class="cat"><td colspan="4">${n}</td></tr>`+ids.map(id=>P.find(p=>p.id==id)).filter(Boolean).map(row).join('')).join('');
+  const d=new Date();$('pcDate').textContent=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} 기준`;
+  try{const c=await html2canvas($('priceCard'),{scale:2,backgroundColor:null});
+    ovImg.src=c.toDataURL('image/png');blob=await new Promise(r=>c.toBlob(r,'image/png'));fname='위펀 단가표';
+    const web=!/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname)&&location.protocol.startsWith('http');ovSave.hidden=!(dl||web);
+    ovMsg.textContent='단가표 이미지예요. '+(dl||web?'아래 버튼으로 저장할 수 있어요.':'길게 눌러 저장하세요.');ov.classList.add('on')}catch(e){}
+});
 ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')ov.classList.remove('on')});
 
