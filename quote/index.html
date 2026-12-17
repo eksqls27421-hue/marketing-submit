@@ -303,6 +303,8 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
 .qacc1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.qacc1 span{font-size:13px;color:#8c84b8}.qacc1 b{font-size:16px}
 .qcp{margin-left:auto;border:1px solid #7d6aab;background:#fff;color:#5e4d91;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
 .qacc2{font-size:13px;color:#6f6894;margin-top:6px}
+.qmore{margin-top:14px;display:grid;gap:10px}.qhook{margin:0;font-size:18px;font-weight:900;line-height:1.4;color:var(--ink)}
+.qwhy{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.qwhy>b{display:block;font-size:16px;margin-bottom:8px}.qwhy .fx{margin-top:8px}
 .qnote{font-size:12px;color:#9a93bf;margin:12px 0 0}
 .qshare .qbtns{display:flex;gap:8px;margin-top:12px}.qshare .qbtns button{flex:1;padding:13px;border-radius:12px;font-weight:800;cursor:pointer;border:1px solid #7d6aab;background:#fff;color:#5e4d91;min-height:48px}.qshare .qbtns button.go{background:#7d6aab;color:#fff}
 @media print{body *{visibility:hidden}.qdoc,.qdoc *{visibility:visible}.qdoc{position:absolute;left:0;top:0;width:100%;border:0}.qcp{display:none}}
@@ -439,7 +441,7 @@ const RULE={
  dangn:s=>s.kr?[loc(s)*4+(fam(s)||bbq(s))*2+s.g.new+(s.type=='치킨·호프')*2-(tour(s))*3,
    (loc(s)?'동네 상권이라 반경 몇 km 안의 주민이 핵심 손님이에요. ':'')+'당근은 동네 주민만 골라 광고가 나가서 가까운 손님에게 매장을 알리기 가장 효율적이에요.']:[0],
  cafe:s=>s.kr?[s.g.new*2+(fam(s)||bbq(s))*3+loc(s)*2,
-   (fam(s)||bbq(s)?who(s)+' 엄마들이 장소를 고르는 경우가 많아 맘카페 후기가 바로 예약으로 이어져요. ':'')+'지역 카페에 실제 손님 후기처럼 글과 댓글을 남겨 동네 입소문을 만들어요.']:[0],
+   (fam(s)||bbq(s)?(bbq(s)?'바베큐장은':'가족·단체 모임 매장은')+' 가족·모임 손님이 많고, 장소는 엄마들이 고르는 경우가 많아요. 그래서 맘카페 후기가 바로 예약으로 이어져요. ':'')+'지역 카페에 실제 손님 후기처럼 글과 댓글을 남겨 동네 입소문을 만들어요.']:[0],
  krmk:s=>s.kr?[s.g.new*3+(+s.budget>=2)*2+(s.area=='tour'&&s.type=='양식·카페')*4,
    (s.type=='치킨·호프'||s.type=='고기구이'?'굽고 튀기는 소리·비주얼이 살아있는 메뉴라 숏폼 영상 반응이 좋아요. ':'')+'인스타·틱톡·쇼츠로 새 손님에게 한 번에 알려요. 추천 예산 안에서 먹스타를 골라 섭외해요.']:[0],
  cnreg:s=>s.cn?[6-(+s.budget>=3)*0,
@@ -658,7 +660,7 @@ function quote(L,nm){
     let amt=l.est?`약 ${won(l.sup)}`:l.sup==null?'예산 협의':won(l.sup)+(o.p.from&&!l.dm?'~':'');
     if(l.dm)amt=`${l.orig!=null?`<s class="og">${won(l.orig)}</s>`:''}${l.dm=='free'?'<span class="fr">서비스</span>':won(l.sup)}`;
     if(l.dm&&l.orig)dsum+=l.orig-l.sup;
-    SH.push({n:o.p.name,p:o.p.pt,q:l.q,u:o.p.unit,a:l.sup,o:l.orig,m:l.dm,e:l.est?1:0,f:o.p.from&&!l.dm?1:0});
+    SH.push({n:o.p.name,p:o.p.pt,q:l.q,u:o.p.unit,a:l.sup,o:l.orig,m:l.dm,e:l.est?1:0,f:o.p.from&&!l.dm?1:0,w:o.why||'',x:FX[o.p.id]||''});
     if(l.sup!=null&&l.cost!=null){cost+=l.cost;saleK+=l.sup}else miss++;
     const ci=admin?`<small class="cst">${l.cost!=null&&l.sup!=null?`실가격 ${won(l.cost)} · 마진 ${won(l.sup-l.cost)}`:'실가격 미입력'}</small>`:'';
     const dc=DISC[o.p.id]||{};
@@ -685,7 +687,7 @@ function render(){
   const tot=i=>{const s=sums(plans[i]);return (s.fix+s.est)*1.1};
   $('tiers').innerHTML=TIER.map(([n,d],i)=>`<button aria-pressed="${i==tier}" data-t="${i}"><b>${n}안</b><small>${man(tot(i))}</small></button>`).join('');
   $('rStore').textContent=(S.name?nm+' ':'')+'매장 진단';
-  const G=diag();$('rHook').textContent=G.hook;
+  const G=diag();$('rHook').textContent=G.hook;S.hook=G.hook;
   const li=a=>a.map(([b,sm])=>`<li><b>${esc(b)}</b><small>${esc(sm)}</small></li>`).join('');
   $('dGood').innerHTML=li(G.good);$('dLack').innerHTML=li(G.lack)||'<li><b>크게 부족한 점이 없어요</b><small>지금 잘 되는 걸 더 키우는 데 집중해요.</small></li>';
   const ad=(D.kp&&D.kp.address)||(D.np&&D.np.address)||'';
@@ -799,7 +801,7 @@ const OWNER_URL='https://eksqls27421-hue.github.io/marketing-submit/quote/';
 const enc=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let t='';b.forEach(c=>t+=String.fromCharCode(c));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const dec=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const r=atob(t);return JSON.parse(new TextDecoder().decode(Uint8Array.from(r,c=>c.charCodeAt(0))))};
 if($('shareBtn'))$('shareBtn').addEventListener('click',async()=>{const x=S.share;if(!x||!x.it.length){$('msg').textContent='견적서에 상품을 먼저 넣어주세요.';return}
-  const d=new Date();const url=OWNER_URL+'#q='+enc({...x,d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`});
+  const d=new Date();const url=OWNER_URL+'#q='+enc({...x,h:(typeof pmode=='undefined'||pmode!='pick')?(S.hook||''):'',d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`});
   try{await navigator.clipboard.writeText(url);$('msg').textContent='견적서 링크를 복사했어요. 카톡에 붙여넣어 보내세요.'}catch(e){$('msg').innerHTML='복사가 막혔어요. 아래 링크를 길게 눌러 복사해주세요.<br><small style="word-break:break-all">'+esc(url)+'</small>'}});
 function showShared(x){
   document.querySelectorAll('.step,.mtab,#pickSec,.nav,#quoteWrap').forEach(e=>e.classList.add('hidden'));$('prog').style.width='100%';
@@ -824,16 +826,16 @@ function showShared(x){
    <div class="qacc"><div class="qacc1"><span>입금계좌</span><b>신한은행  140-016-250426</b><button type="button" class="qcp" id="qcp">계좌 복사</button></div><div class="qacc2">예금주 (주)위펀기획 · 입금자명은 매장명으로 해주세요.</div></div>
    <p class="qnote">인플루언서는 예산에 맞춰 섭외되며, 최종 금액은 상담 후 확정됩니다. 궁금한 점은 편하게 문의해 주세요.</p>
   </div>
-  <div class="qbtns"><button type="button" id="qShare">링크 공유</button><button type="button" id="qImg">이미지 저장</button><button type="button" class="go" id="qPrint">저장 · 인쇄</button></div>
+  <div class="qbtns"><button type="button" class="go" id="qMore" aria-expanded="false">자세한 설명 보기</button><button type="button" id="qShare">링크 공유</button><button type="button" id="qPrint">저장 · 인쇄</button></div>
+  <div class="qmore hidden" id="qMoreBox">${x.h?`<p class="qhook">${esc(x.h)}</p>`:''}${x.it.map(i=>`<div class="qwhy"><b>${esc(i.n)}</b>${i.w?`<div class="why"><b>왜 이 상품을 골랐나요?</b><br>${esc(i.w)}</div>`:''}${i.x?`<div class="fx"><b>하면 이렇게 돼요</b>${esc(i.x)}</div>`:''}${!i.w&&!i.x?`<p class="note">${esc(i.p)}</p>`:''}</div>`).join('')}</div>
   <p class="note" id="qMsg" style="text-align:center;margin-top:8px"></p>`;
   document.querySelector('main').prepend(sec);
   const msg=t=>$('qMsg').textContent=t;
   $('qcp').onclick=async()=>{try{await navigator.clipboard.writeText('신한은행 140-016-250426');$('qcp').textContent='복사됐어요'}catch(e){msg('계좌번호: 신한은행 140-016-250426')}};
   $('qShare').onclick=async()=>{const url=location.href;if(navigator.share){navigator.share({title:x.n+' 견적서 · 위펀',text:x.n+' 견적서예요 ('+f(net+vat)+', 부가세 '+(x.v?'포함':'별도')+')',url}).catch(()=>{})}else{try{await navigator.clipboard.writeText(url);msg('링크를 복사했어요.')}catch(e){msg('주소창의 링크를 복사해주세요.')}}};
   $('qPrint').onclick=()=>window.print();
-  $('qImg').onclick=async()=>{if(typeof html2canvas!='function'){msg('잠시 후 다시 눌러주세요.');return}
-    try{const c=await html2canvas($('qdoc'),{scale:2,backgroundColor:'#ffffff',ignoreElements:el=>el.id=='qcp'});ovImg.src=c.toDataURL('image/png');blob=await new Promise(r=>c.toBlob(r,'image/png'));fname=`위펀 견적서 ${x.n}`;
-      ovSave.hidden=false;ovMsg.textContent='아래 버튼으로 저장하거나, 이미지를 길게 눌러 저장하세요.';ov.classList.add('on')}catch(e){msg('이미지를 만들지 못했어요.')}};
+  $('qMore').onclick=()=>{const o=$('qMoreBox').classList.toggle('hidden');$('qMore').setAttribute('aria-expanded',!o);$('qMore').textContent=o?'자세한 설명 보기':'설명 접기';if(!o)$('qMoreBox').scrollIntoView({behavior:'smooth',block:'start'})};
+
 }
 let SHARED=null;try{const m=location.hash.match(/^#q=(.+)$/);if(m&&!ADMIN)SHARED=dec(m[1])}catch(e){}
 let pmode='diag';const picks={};
