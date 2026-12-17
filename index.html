@@ -433,7 +433,7 @@ function openForm(id){
   }
 
   // 매장명 (항상 맨 위, 기기에 기억)
-  if (AG_PARAM && !CONFIG.adminMode) form.appendChild(agencyBox(true));
+  if (AG_PARAM && !CONFIG.adminMode) form.prepend(agencyBox(true));
   const storeInput = el('input', {type:'text', name:'__store', value: AG_PARAM ? '' : savedStore(), placeholder: AG_PARAM ? '신청할 매장명 입력 (예: 스케줄 성수점)' : '매장명 입력', autocomplete:'organization'});
   form.appendChild(fieldBox({key:'__store', label:'매장명 (한글)', required:true, help: current.storeHelp || '예) 스케줄 성수점 · 한 번 입력하면 다음부터 자동으로 채워집니다.'}, storeInput));
   let findTimer = null;
