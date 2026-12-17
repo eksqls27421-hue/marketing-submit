@@ -19,6 +19,7 @@
   li.nred{color:#d32f2f;font-weight:700;margin-top:8px;list-style:none;margin-left:-14px}
   li.nb{font-weight:700}
   .notice .red{color:#d32f2f;font-weight:700;margin-top:8px}
+  .aglink{display:block;text-align:center;margin:22px 0 8px;font-size:16px;font-weight:600;color:var(--pt);text-decoration:underline;text-underline-offset:4px}
   .agbox{background:#f3f0ff;border:1.5px solid #b9aef0;border-radius:14px;padding:14px 16px;margin:8px 0 14px}
   .agt{font-weight:800;font-size:16px;color:#3f2f9a}
   .agbox p{margin:2px 0 10px;font-size:13.5px;color:#4a4466;line-height:1.5}
@@ -325,6 +326,11 @@ function renderHome(){
   if (CONFIG.title){ $('siteTitle').textContent = CONFIG.title; document.title = CONFIG.title; }
   const oldAg = document.querySelector('#home > .agbox'); if (oldAg) oldAg.remove();
   if (AG_PARAM && !CONFIG.adminMode) $('formList').before(agencyBox()); // 안내문 아래, 양식 목록 바로 위
+  const oldAgl = document.querySelector('#home .aglink'); if (oldAgl) oldAgl.remove();
+  if (!AG_PARAM && !CONFIG.adminMode){ // 사장님 링크: 대행사는 여기서 대행사 화면으로 넘어감
+    const u = location.pathname + '?agency';
+    $('formList').after(el('a', {class:'aglink', href: u, text:'대행사이시면 여기를 클릭해주세요'}));
+  }
   const nt = $('notice'); nt.innerHTML = '';
   (CONFIG.notice || []).forEach(t => nt.appendChild(typeof t === 'string' ? el('p', {text:t}) : el('p', {text:t.text, class: t.red ? 'red' : (t.bold ? 'b' : '')})));
   nt.classList.toggle('hidden', !(CONFIG.notice || []).length);
