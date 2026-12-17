@@ -156,6 +156,13 @@
   .gimg{margin:0 0 14px}
   .gbtns{display:flex;gap:8px;flex-wrap:wrap}
   .gbtns button{flex:1;min-width:150px;border:1px solid var(--pt);background:#fff;color:var(--pt);font:inherit;font-weight:700;font-size:14.5px;padding:11px 10px;border-radius:12px;cursor:pointer}
+  .gbtns button.must{border-color:#d32f2f;color:#d32f2f}
+  .gbtns button.must.on{background:#d32f2f;color:#fff}
+  .gtext{margin-top:10px;border:1.5px solid #d32f2f;background:#fff5f5;border-radius:12px;padding:14px 16px;line-height:1.6}
+  .gtext b{display:block;color:#d32f2f;font-size:15.5px}
+  .gtext p{margin:4px 0 8px;font-weight:700}
+  .gtext ol{margin:0;padding-left:20px}
+  .gtext li{margin:4px 0}
   .gbtns button.on{background:var(--pt);color:#fff}
   .gimgbox img{display:block;width:100%;height:auto;border-radius:12px;margin-top:10px;border:1px solid var(--line);cursor:zoom-in}
   .gclose{display:block;width:100%;margin-top:8px;border:1px dashed var(--line);background:#fff;border-radius:10px;padding:10px;font:inherit;font-weight:700;color:var(--sub);cursor:pointer}
@@ -336,12 +343,13 @@ function openForm(id){
   // 준비물 가이드 이미지 (양식에 guideImg 가 있으면 버튼으로 펼쳐 보기)
   if (current.guideImg && current.guideImg.length){
     const gbox = el('div', {class:'gimgbox'});
-    const btns = current.guideImg.map(g => el('button', {type:'button', text:'📖 ' + g.label + ' 보기', onclick: e => {
+    const btns = current.guideImg.map(g => el('button', {type:'button', class: g.must ? 'must' : '', text: g.must ? '⚠️ ' + g.label : '📖 ' + g.label + ' 보기', onclick: e => {
       const on = e.target.classList.contains('on');
       btns.forEach(b => b.classList.remove('on')); gbox.innerHTML = '';
       if (on) return;
       e.target.classList.add('on');
-      gbox.appendChild(el('img', {src: g.src, alt: g.label, loading:'lazy', onclick: () => window.open(g.src, '_blank')}));
+      if (g.src) gbox.appendChild(el('img', {src: g.src, alt: g.label, loading:'lazy', onclick: () => window.open(g.src, '_blank')}));
+      else gbox.appendChild(el('div', {class:'gtext'}, [el('b', {text: g.title || g.label}), g.sub ? el('p', {text: g.sub}) : null, el('ol', null, (g.lines || []).map(t => el('li', {text: t})))].filter(Boolean)));
       gbox.appendChild(el('button', {type:'button', class:'gclose', text:'접기 ▲', onclick: () => { gbox.innerHTML = ''; btns.forEach(b => b.classList.remove('on')); }}));
     }}));
     form.appendChild(el('div', {class:'gimg'}, [el('div', {class:'gbtns'}, btns), gbox]));
