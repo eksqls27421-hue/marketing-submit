@@ -664,6 +664,15 @@ async function runAi(btn, st){
   const q = storeNameNow();
   if (q.length < 2){ st.textContent = '매장명을 먼저 입력해주세요.'; return; }
   const form = $('theForm'); const cur = {};
+  // 지난번 AI가 다른 매장 기준으로 채운 칸은 비우고 새 매장으로 다시 채움
+  let prevAi = null; try { prevAi = JSON.parse(store('ai_' + current.id) || 'null'); } catch (e){}
+  if (prevAi && prevAi.store && prevAi.store !== q){
+    (prevAi.keys || []).forEach(k => {
+      if (k === '__menus'){ const mf0 = current.fields.find(f => f.type === 'menus'); const w = mf0 && $('mn_' + mf0.key); if (w) w.querySelectorAll('.m-name,.m-price,.m-en,.m-cn,.m-desc').forEach(i => { i.value = ''; }); return; }
+      const i = form.querySelector('[name="'+k+'"]'); if (i) i.value = '';
+      const t = document.querySelector('.field[data-key="'+k+'"] .aitag'); if (t) t.remove();
+    });
+  }
   allFields().forEach(f => {
     if (f.type === 'checkbox'){ const v = checkVals(form, f); if (v.length) cur[f.key] = v.join(', '); return; }
     if (f.type === 'radio'){ const r = form.querySelector('[name="'+f.key+'"]:checked'); if (r) cur[f.key] = r.value; return; }
@@ -675,16 +684,18 @@ async function runAi(btn, st){
   btn.disabled = true; btn.textContent = '✨ AI가 찾아보는 중… (10~30초)';
   try {
     const r = await run('aiFill', current.id, q, (form.querySelector('[name="placeUrl"]') || {}).value || '', cur, acode());
-    let n = 0, kept = 0;
+    let n = 0, kept = 0, aiKeys = [];
     current.fields.forEach(f => {
       if (!(f.ai || f.kakao) || f.type === 'menus') return;
       const v = r && r[f.key]; if (!v) return;
       const i = form.querySelector('[name="'+f.key+'"]'); if (!i) return;
       if (i.value.trim()){ kept++; return; }
-      i.value = v; markAi(f.key); clearErr(f.key); n++;
+      i.value = v; markAi(f.key); clearErr(f.key); n++; aiKeys.push(f.key);
     });
-    if (mf && r && Array.isArray(r.__menus)) n += fillMenus(mf, r.__menus);
-    st.textContent = n ? '✅ ' + n + '개 칸을 채웠어요' + (kept ? ' (이미 쓴 ' + kept + '칸은 그대로 뒀어요)' : '') + '. ✨ 표시된 칸을 확인하고 고쳐주세요.'
+    if (mf && r && Array.isArray(r.__menus) && fillMenus(mf, r.__menus)){ n++; aiKeys.push('__menus'); }
+    if (prevAi && prevAi.store === q) aiKeys = aiKeys.concat(prevAi.keys || []);
+    store('ai_' + current.id, JSON.stringify({store: q, keys: [...new Set(aiKeys)]}));
+    st.textContent = n ? (r.__matched ? '📍 카카오맵 「' + r.__matched + '」 기준 · ' : '') + '✅ ' + n + '개 칸을 채웠어요' + (kept ? ' (이미 쓴 ' + kept + '칸은 그대로 뒀어요)' : '') + '. ✨ 표시된 칸을 확인하고 고쳐주세요. 다른 매장이면 매장명을 지점명까지 적어주세요.'
                        : 'AI가 채울 만한 정보를 찾지 못했어요. 직접 작성해주세요.';
   } catch (e){
     if (codeExpired(e)) return;
