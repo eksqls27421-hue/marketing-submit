@@ -636,7 +636,7 @@ function check(){let ok=true;
 $('next').addEventListener('click',()=>{if(cur==STEPS.length-1){go(0);return}go(cur+1)});
 $('prev').addEventListener('click',()=>go(cur-1));
 document.querySelector('main').addEventListener('input',e=>{check();if(cur==STEPS.length-1&&!e.target.closest('#quoteBox,#adminSec,#items')){edits={};render()}});
-$('name').addEventListener('keydown',e=>{if(e.key=='Enter'&&!$('next').disabled)go(1)});
+$('name').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();clearTimeout(findT);autoFind()}});
 
 // ===== 매장 자동 찾기 (위펀 제출 사이트 서버 사용) =====
 const API='https://script.google.com/macros/s/AKfycby8jgHNCf3hNAsDcwf8reYu1-W4d6A1yh49d3bUocVsdjwqT_CeI8tzt07dRkBFVAVHnA/exec';
