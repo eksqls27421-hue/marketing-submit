@@ -52,6 +52,8 @@ main{max-width:760px;margin:0 auto;padding:24px 20px 120px}
 input[type=text],input[type=url],input[type=number],select{width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);min-height:54px}
 input[type=text]:focus,input[type=url]:focus,select:focus{border-color:var(--pu);outline:none}
 #name{font-size:20px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin:-4px 0 16px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.stats small{display:block;color:var(--mute);font-size:12px}.stats b{font-size:18px;font-weight:900}.stats b.bad{color:#d0365a}.stats b.ok{color:#1a8a5a}
 .st{font-size:14px;color:var(--mute);min-height:1.4em}.st.ok{color:var(--pu2);font-weight:700}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
 .opt{position:relative;display:grid;gap:2px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 18px 16px 50px;cursor:pointer;min-height:64px;align-content:center}
@@ -78,6 +80,7 @@ input[type=text]:focus,input[type=url]:focus,select:focus{border-color:var(--pu)
     <p class="lead">매장명을 넣으면 네이버·카카오맵에서 매장을 찾아 링크와 업종을 채워드려요.</p>
     <label class="field"><span>매장명</span><input type="text" id="name" placeholder="예) 스케줄 성수" autocomplete="off"></label>
     <p class="st" id="findSt"></p>
+    <div class="stats hidden" id="findStats"></div>
     <label class="field"><span>매장 링크</span><input type="url" id="link" placeholder="자동으로 들어가요"></label>
     <label class="field"><span>업종</span>
       <select id="type"><option>한식</option><option>고기구이</option><option>바베큐·캠핑</option><option>치킨·호프</option><option>양식·카페</option><option>일식·중식</option><option>주점</option><option>가족·단체 모임 위주</option></select>
@@ -467,7 +470,17 @@ const monthly=(p,q)=>{const pr=priceOf(p);return pr==null?0:pr*q/(p.months||p.pe
 
 function build(t){
   const cap=CAP[+S.budget]*TIER[t][2];
-  const ranked=P.map(p=>{const r=RULE[p.id]?RULE[p.id](S):[0];return{p,score:r[0],why:r[1]}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  const fw=SW(),tt=D.st||{};
+  const BO={blog:['expM','expT','blogTop'],cafe:['cafe'],g:['mgmt2','ads','mgmt1'],rev:['nrev','expT']};
+  const ev={};
+  if(fw.blogWeak)BO.blog.forEach(id=>ev[id]=[3,`지금 네이버 블로그 글이 ${tt.blog}개${tt.blog30!=null?', 최근 한 달은 '+tt.blog30+'개':''}뿐이라 검색한 손님이 볼 후기가 부족해요.`]);
+  if(fw.blogGood)['expM','blogTop'].forEach(id=>ev[id]=[-2,'']);
+  if(fw.cafeWeak)ev.cafe=[3,`네이버 카페에서 우리 가게 이야기가 ${tt.cafe}건밖에 없어요. 동네 입소문이 아직 안 난 상태예요.`];
+  if(fw.gWeak){const g=tt.google;['mgmt2','ads'].forEach(id=>ev[id]=[2,`구글 지도 리뷰가 ${g.count||0}개${g.rating?'(평점 '+g.rating+'점)':''}라 구글로 찾는 손님(특히 외국인)에게 약해요.`])}
+  if(fw.revWeak)ev.nrev=[3,`네이버 방문자 리뷰가 ${tt.naverVisitor}개예요. 50개는 넘어야 비교할 때 밀리지 않아요.`];
+  const ranked=P.map(p=>{const r=RULE[p.id]?RULE[p.id](S):[0];let sc=r[0],why=r[1];const e=ev[p.id];
+    if(sc>0&&e){sc+=e[0];if(e[1])why=e[1]+' '+why}else if(sc<=0&&e&&e[0]>=3&&S.kr){sc=e[0];why=e[1]}
+    return{p,score:sc,why}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
   const maxN=S.adExp=='none'?[2,3,4][t]:[3,4,6][t];
   let used=0;const out=[],grp=new Set(),neg=[],blk=new Set();
   for(const x of ranked){
@@ -551,6 +564,14 @@ function diag(){
   const R=rating(),good=[],lack=[],loc=S.area=='local',tour=S.area=='tour';
   const low=S.lowRating||(R&&R.rt<4);
   if(R&&R.rt>=4.3)good.push(['카카오맵 평점 '+R.rt+'점'+(R.cnt?' (평가 '+R.cnt+'건)':''),'맛과 서비스는 이미 검증됐어요. 알리기만 하면 돼요.']);
+  {const f=SW(),t=D.st||{};
+   if(f.blogGood)good.push([`최근 한 달 블로그 글 ${t.blog30}개`,'후기가 꾸준히 올라오는 매장이에요.']);
+   if(f.cafeGood)good.push([`카페 언급 ${t.cafe}건`,'동네에서 이미 이야기가 나오는 매장이에요.']);
+   if(f.gGood)good.push([`구글 지도 ${t.google.rating}점 · 리뷰 ${t.google.count}개`,'외국인 손님에게도 믿을 만한 매장으로 보여요.']);
+   if(f.blogWeak)lack.push([`네이버 블로그 글 ${t.blog}개${t.blog30!=null?' · 최근 한 달 '+t.blog30+'개':''}`,'손님은 가기 전에 블로그 후기를 찾아봐요. 최근 글이 없으면 문 닫은 가게처럼 보여요.']);
+   if(f.cafeWeak)lack.push([`네이버 카페 글 ${t.cafe}건`,'맘카페·지역 카페에서 이야기가 없으면 동네 손님이 잘 몰라요.']);
+   if(f.gWeak)lack.push([`구글 지도 리뷰 ${t.google.count||0}개`,'외국인과 젊은 손님은 구글 지도로도 가게를 찾아요.']);
+  }
   if(S.reviews=='2')good.push(['네이버 리뷰 300개 이상','처음 보는 손님도 믿고 올 만한 매장으로 보여요.']);
   if(S.reviews=='1')good.push(['리뷰가 어느 정도 쌓여 있어요','지금 광고를 붙이면 들어온 손님이 바로 예약으로 이어지기 좋아요.']);
   if(S.stage!='run')good.push(['오픈 초기예요','"새로 생긴 곳"에 대한 관심을 가장 많이 받을 수 있는 시기예요.']);
@@ -565,7 +586,8 @@ function diag(){
   if(S.jp||S.en)lack.push(['구글 지도 정보가 정리돼 있지 않아요','외국인 손님은 구글 지도에 사진·리뷰가 없으면 그냥 지나가요.']);
   if(loc&&S.g.new)lack.push(['동네 주민이 아직 잘 몰라요','동네 상권은 반경 몇 km 안의 주민에게 먼저 알려져야 해요.']);
   if(S.adExp=='none')lack.push(['마케팅을 어디서부터 할지 정해진 게 없어요','순서 없이 하면 돈만 쓰고 효과가 안 보여요. 아래 순서대로 시작하세요.']);
-  const hook=low?(R&&R.rt<4?`카카오맵 평점 ${R.rt}점, 손님이 비교하다 다른 가게로 가는 점수예요`:'평점과 악성 리뷰 때문에 들어온 손님이 그냥 나가고 있어요')
+  const F=SW(),T=D.st||{};
+  const hook=F.blogWeak&&!low?`최근 한 달 블로그 후기 ${T.blog30??0}개, 검색한 손님이 볼 글이 없어요`:low?(R&&R.rt<4?`카카오맵 평점 ${R.rt}점, 손님이 비교하다 다른 가게로 가는 점수예요`:'평점과 악성 리뷰 때문에 들어온 손님이 그냥 나가고 있어요')
     :S.reviews=='0'?'리뷰 50개 미만, 검색해도 손님이 고르지 않는 매장으로 보여요'
     :S.cn&&(S.g.foreign||tour)?'중국 관광객이 쓰는 앱에서 우리 가게는 아직 안 보여요'
     :(S.jp||S.en)&&S.g.foreign?'외국인 손님은 구글 지도에서 우리 가게를 못 찾고 있어요'
@@ -669,6 +691,25 @@ $('type').addEventListener('change',()=>{typeAuto=false});
 function guessType(t){const r=TYPE_RULE.find(([re])=>re.test(t));if(r&&typeAuto)$('type').value=r[1]}
 $('link').addEventListener('input',()=>{linkAuto=!$('link').value});
 $('name').addEventListener('input',()=>{guessType($('name').value);clearTimeout(findT);findT=setTimeout(autoFind,700)});
+// 블로그·카페·리뷰·구글 현황 판단
+function SW(){const t=D.st||{};const f={};
+  if(t.blog!=null){f.blogWeak=t.blog<50||(t.blog30!=null&&t.blog30<3);f.blogGood=t.blog30>=10}
+  if(t.cafe!=null){f.cafeWeak=t.cafe<10;f.cafeGood=t.cafe>=50}
+  if(t.google){f.gWeak=!t.google.count||t.google.count<30;f.gGood=t.google.rating>=4.3&&t.google.count>=50}
+  if(t.naverVisitor!=null){f.revWeak=t.naverVisitor<50}
+  return f}
+function showStats(){const t=D.st;if(!t)return;const f=SW(),c=(ok,bad)=>bad?'bad':ok?'ok':'';
+  const it=[];
+  if(t.blog!=null)it.push(['네이버 블로그 글',`${t.blog.toLocaleString('ko-KR')}개`,c(f.blogGood,f.blogWeak),t.blog30!=null?`최근 한 달 ${t.blog30}개`:'']);
+  if(t.cafe!=null)it.push(['네이버 카페 글',`${t.cafe.toLocaleString('ko-KR')}개`,c(f.cafeGood,f.cafeWeak),'']);
+  if(t.naverVisitor!=null)it.push(['네이버 방문자 리뷰',`${t.naverVisitor.toLocaleString('ko-KR')}개`,c(t.naverVisitor>=300,f.revWeak),t.naverBlogReview!=null?`블로그 리뷰 ${t.naverBlogReview}개`:'']);
+  if(t.kakao)it.push(['카카오맵 평점',`${t.kakao.rating}점`,c(t.kakao.rating>=4.3,t.kakao.rating<4),t.kakao.count!=null?`평가 ${t.kakao.count}건`:'']);
+  if(t.google)it.push(['구글 지도',t.google.rating?`${t.google.rating}점`:'리뷰 없음',c(f.gGood,f.gWeak),`리뷰 ${t.google.count||0}개`]);
+  if(!it.length)return;
+  $('findStats').innerHTML=it.map(([a,b,cl,sm])=>`<div><small>${a}</small><b class="${cl}">${esc(b)}</b>${sm?`<small>${esc(sm)}</small>`:''}</div>`).join('');$('findStats').classList.remove('hidden')}
+function autoAnswer(){const t=D.st;if(!t)return;
+  if(t.naverVisitor!=null){const v=t.naverVisitor<50?'0':t.naverVisitor<300?'1':'2';const r=document.querySelector(`[name=reviews][value="${v}"]`);if(r)r.checked=true}
+  if(t.kakao&&t.kakao.rating<4)$('lowRating').checked=true}
 async function autoFind(){
   const q=$('name').value.trim(),st=$('findSt');
   if(q.length<2||q==lastQ)return;lastQ=q;
@@ -681,6 +722,8 @@ async function autoFind(){
   const found=np||kp;
   if(kp&&kp.category)guessType(kp.category+' '+q);
   const rt=kp&&parseFloat(String(kp.rating||''));if(rt&&rt<4)$('lowRating').checked=true;
+  D.st=null;$('findStats').classList.add('hidden');
+  if(found){run('storeStats',(found&&found.name)||q,(kp&&kp.address)||(np&&np.address)||'').then(x=>{if($('name').value.trim()!==q||!x)return;D.st=x;showStats();autoAnswer()}).catch(()=>{})}
   if(found){st.className='st ok';st.textContent=`✅ ${found.name}${found.address?' · '+found.address:''}${kp&&kp.category?' · '+kp.category:''}${rt?' · 카카오맵 '+rt+'점':''} — 맞는지 확인해주세요`}
   else if(np===undefined&&kp===undefined){st.className='st';st.textContent='매장명으로 네이버 지도 링크를 넣어뒀어요. 정확한 링크가 있으면 바꿔 넣어주세요.'}
   else{st.className='st';st.textContent='매장을 찾지 못해 네이버 지도 검색 링크를 넣어뒀어요. 지점명까지 넣어보세요. (예: 더기와 합정점)'}
