@@ -31,6 +31,9 @@
   .agok{width:100%;border:0;border-radius:10px;background:var(--pt);color:#fff;font:inherit;font-weight:700;padding:11px;cursor:pointer}
   .agsum{display:flex;align-items:center;gap:10px}.agsum>div{flex:1;min-width:0}
   .agsum b{display:block;font-size:15px}.agsum span{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+  .agdoc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;color:#8a5a00;font-weight:700}
+  .agdoc button{margin-left:auto;border:0;background:var(--pt);color:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .agdoc.ok{color:#1b7a43}
   .agedit{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;color:var(--sub);cursor:pointer}
   .pick{font-weight:700;margin:0 0 10px}
   .grp{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin:14px 2px 0;padding-top:12px;border-top:1px solid var(--line)}
@@ -270,6 +273,10 @@ function agencyBox(compact, editing){
       el('div', null, [el('b', {text: a.name + ' 대행 신청'}), el('span', {text: [a.manager, a.phone, '견적·계산서 → ' + a.billTo].filter(Boolean).join(' · ')})]),
       el('button', {type:'button', class:'agedit', text:'수정', onclick: () => redraw(true)})
     ]));
+    if (a.billTo === '대행사' && !a.docs) box.appendChild(el('div', {class:'agdoc'}, [
+      el('span', {text:'⚠️ 대행사 사업자등록증 · 세금계산서 이메일을 한 번 등록해주세요.'}),
+      el('button', {type:'button', text:'등록하기 →', onclick: () => openForm('agency_basic')})]));
+    else if (a.docs) box.appendChild(el('div', {class:'agdoc ok', text:'✅ 대행사 사업자등록증 · 세금계산서 이메일 등록됨'}));
     return box;
   }
   const inp = (k, ph, type) => { const i = el('input', {type: type || 'text', placeholder: ph, value: a[k] || ''}); i.addEventListener('input', () => { a[k] = i.value.trim(); saveAgency(a); }); return i; };
@@ -342,7 +349,7 @@ function renderHome(){
   const known = groups.map(g => g.id);
   if (FORMS.some(f => known.indexOf(f.group) < 0)) groups.push({id:'__etc', title:'📁 기타'});
   groups.forEach(g => {
-    const items = FORMS.filter(f => g.id === '__etc' ? known.indexOf(f.group) < 0 : f.group === g.id);
+    const items = FORMS.filter(f => (!f.agencyOnly || AG_PARAM || CONFIG.adminMode) && (g.id === '__etc' ? known.indexOf(f.group) < 0 : f.group === g.id));
     if (!items.length) return;
     if (g.title) list.appendChild(el('div', {class:'grp'}, [el('b', {text:g.title}), g.desc ? el('span', {text:g.desc}) : null]));
     items.forEach(f => list.appendChild(card(f)));
@@ -415,7 +422,7 @@ function openForm(id){
 
   // 기본 정보를 아직 안 낸 매장이면 먼저 내도록 안내 (제출은 막지 않음)
   const basicForm = FORMS.find(f => f.id === 'basic');
-  if (basicForm && current.id !== 'basic' && !CONFIG.adminMode){
+  if (basicForm && current.id !== 'basic' && !current.agencyOnly && !CONFIG.adminMode && !(AG_PARAM && agencyInfo().billTo === '대행사')){
     const nb = el('div', {class:'nobasic'}, [
       el('b', {text:'📋 기본 정보를 먼저 등록해주세요'}),
       el('p', {text:'처음 한 번만 등록하시면 보낸 서류 확인, 결제 안내, 세금계산서 발행이 훨씬 빨라져요. 이 신청서는 그대로 제출하셔도 됩니다.'}),
@@ -450,7 +457,8 @@ function openForm(id){
   // 매장명 (항상 맨 위, 기기에 기억)
   if (AG_PARAM && !CONFIG.adminMode) form.prepend(agencyBox(true));
   const storeInput = el('input', {type:'text', name:'__store', value: AG_PARAM ? '' : savedStore(), placeholder: AG_PARAM ? '신청할 매장명 입력 (예: 스케줄 성수점)' : '매장명 입력', autocomplete:'organization'});
-  form.appendChild(fieldBox({key:'__store', label:'매장명 (한글)', required:true, help: current.storeHelp || '예) 스케줄 성수점 · 한 번 입력하면 다음부터 자동으로 채워집니다.'}, storeInput));
+  if (current.agencyOnly){ storeInput.value = agencyInfo().name || ''; storeInput.placeholder = '대행사명'; }
+  form.appendChild(fieldBox({key:'__store', label: current.storeLabel || '매장명 (한글)', required:true, help: current.agencyOnly ? '대행사 사업자등록증에 적힌 상호로 적어주세요.' : (current.storeHelp || '예) 스케줄 성수점 · 한 번 입력하면 다음부터 자동으로 채워집니다.')}, storeInput));
   let findTimer = null;
   const findAll = () => { autoFindPlace(); autoFindKakao(); autoFillKakao(); };
   storeInput.addEventListener('input', () => { clearTimeout(findTimer); findTimer = setTimeout(findAll, 900); updateSearchLinks(); updateBasicBanner(); });
@@ -1124,6 +1132,7 @@ async function send(){
     setProgress(1);
     $('doneMsg').textContent = storeName + ' · ' + current.title + (total ? ' · 사진 ' + total + '장' : '') + (vTotal ? ' · 영상 ' + vTotal + '개' : '');
     if (current.id === 'basic') addBasicDone(storeName);
+    if (current.agencyOnly){ const ag = agencyInfo(); ag.docs = true; saveAgency(ag); }
     saveMine(storeName, answers, subId);
     show('doneView');
   } catch (e){
