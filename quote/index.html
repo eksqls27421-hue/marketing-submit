@@ -856,9 +856,12 @@ function showStats(loading){const t=D.st||{};const f=SW(),c=(ok,bad)=>bad?'bad':
   const it=[
    ['네이버 블로그 리뷰',t.naverBlogReview!=null?n(t.naverBlogReview)+'개':t.blog!=null?n(t.blog)+'개':null,c(f.blogGood,f.blogWeak),t.blog30!=null?`최근 한 달 블로그 ${t.blog30}개`:''],
    ['네이버 별점',t.naverScore?t.naverScore+'점':null,c(t.naverScore>=4.5,t.naverScore&&t.naverScore<4.2),''],
-   ['카카오맵 별점',t.kakao?t.kakao.rating+'점':null,t.kakao?c(t.kakao.rating>=4.3,t.kakao.rating<4):'',t.kakao&&t.kakao.count!=null?`평가 ${n(t.kakao.count)}건`:''],
-   ['구글 별점',t.google?(t.google.rating?t.google.rating+'점':'리뷰 없음'):null,t.google?c(f.gGood,f.gWeak):'',t.google?`리뷰 ${n(t.google.count||0)}개`:'']];
-  $('findStats').innerHTML=it.map(([a,b,cl,sm])=>`<div><small>${a}</small><b class="${b==null?'na':cl}">${esc(b??L)}</b>${sm?`<small>${esc(sm)}</small>`:''}</div>`).join('');$('findStats').classList.remove('hidden')}
+   ['카카오맵 별점',t.kakao?t.kakao.rating+'점':null,t.kakao?c(t.kakao.rating>=4.3,t.kakao.rating<4):'',t.kakao&&t.kakao.count!=null?`평가 ${n(t.kakao.count)}건`:'']
+   ];
+  // 카카오맵은 늘 보이고, 네이버 칸은 값을 가져왔을 때만 보여요 (구글은 뺐어요)
+  const sh=it.filter(x=>x[0].startsWith('카카오')||x[1]!=null);
+  $('findStats').style.gridTemplateColumns=sh.length==1?'minmax(0,260px)':`repeat(${Math.min(sh.length,4)},minmax(0,1fr))`;
+  $('findStats').innerHTML=sh.map(([a,b,cl,sm])=>`<div><small>${a}</small><b class="${b==null?'na':cl}">${esc(b??L)}</b>${sm?`<small>${esc(sm)}</small>`:''}</div>`).join('');$('findStats').classList.remove('hidden')}
 function autoAnswer(){const t=D.st;if(!t)return;
   if(t.naverVisitor!=null){const v=t.naverVisitor<50?'0':t.naverVisitor<300?'1':'2';const r=document.querySelector(`[name=reviews][value="${v}"]`);if(r)r.checked=true}
   if(t.kakao&&t.kakao.rating<4)$('lowRating').checked=true}
