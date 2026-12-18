@@ -127,8 +127,8 @@ input[type=text]:focus,input[type=url]:focus,select:focus{border-color:var(--pu)
       <div class="fbtn" id="fBtns"><button type="button" class="btn" id="fYes">네, 맞아요</button><button type="button" class="btn ghost" id="fNo">아니에요, 다시 찾기</button></div>
       <p class="fok hidden" id="fOk">✓ 매장을 확인했어요</p></div>
     <div class="stats hidden" id="findStats"></div>
-    <!--ADM--><div class="nvman admin-only" id="nvMan"><p>네이버 리뷰 수 <small>담당자만 보여요 · 네이버에서 확인해서 넣으면 진단에 반영돼요</small></p>
-      <div><label>방문자 리뷰<input type="number" inputmode="numeric" min="0" id="nvVis" placeholder="예) 120"></label><label>블로그 리뷰<input type="number" inputmode="numeric" min="0" id="nvBlog" placeholder="예) 45"></label><button type="button" class="btn ghost" id="nvOpen">네이버에서 보기</button></div></div>
+    <!--ADM--><div class="nvman admin-only" id="nvMan"><p>네이버 리뷰·별점 <small>담당자만 보여요 · 네이버에서 확인해서 넣으면 진단에 반영돼요</small></p>
+      <div><label>방문자 리뷰<input type="number" inputmode="numeric" min="0" id="nvVis" placeholder="예) 120"></label><label>블로그 리뷰<input type="number" inputmode="numeric" min="0" id="nvBlog" placeholder="예) 45"></label><label>별점<input type="number" inputmode="decimal" min="0" max="5" step="0.01" id="nvScore" placeholder="예) 4.52"></label><button type="button" class="btn ghost" id="nvOpen">네이버에서 보기</button></div></div>
     <style>.nvman{background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 16px}.nvman p{margin:0 0 8px;font-weight:800;font-size:14px}.nvman p small{display:block;font-weight:500;color:var(--mute);font-size:12px}.nvman div{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.nvman label{flex:1 1 120px;display:grid;gap:4px;font-size:12px;color:var(--mute)}.nvman input{min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:16px}.nvman .btn{flex:0 0 auto;min-height:44px;padding:0 14px;font-size:14px}</style><!--/ADM-->
     <div class="manual hidden" id="manual"><p class="mk">매장 정보를 직접 넣어주세요</p>
     <label class="field"><span>주소</span><input type="text" id="addrIn" placeholder="예) 서울 마포구 양화로 49 (동네만 적어도 돼요)" autocomplete="off"></label>
@@ -906,12 +906,12 @@ function showStats(loading){const t=D.st||{};const f=SW(),c=(ok,bad)=>bad?'bad':
   $('findStats').style.gridTemplateColumns=sh.length==1?'minmax(0,260px)':`repeat(${Math.min(sh.length,4)},minmax(0,1fr))`;
   $('findStats').innerHTML=sh.map(([a,b,cl,sm])=>`<div><small>${a}</small><b class="${b==null?'na':cl}">${esc(b??L)}</b>${sm?`<small>${esc(sm)}</small>`:''}</div>`).join('');$('findStats').classList.remove('hidden')}
 // 담당자: 네이버 리뷰 수 직접 입력 → 진단 반영
-if($('nvVis')){const nv=()=>{D.st=D.st||{};const v=$('nvVis').value,b=$('nvBlog').value;D.st.naverVisitor=v===''?null:+v;D.st.naverBlogReview=b===''?null:+b;if(b!=='')D.st.blog=+b;showStats();autoAnswer();const r=document.querySelector('.step.res');if(r&&!r.classList.contains('hidden'))render()};
-  ['input','change'].forEach(e=>{$('nvVis').addEventListener(e,nv);$('nvBlog').addEventListener(e,nv)});
+if($('nvVis')){const nv=()=>{D.st=D.st||{};const v=$('nvVis').value,b=$('nvBlog').value,sc=$('nvScore').value;D.st.naverScore=sc===''?null:Math.min(5,+sc);D.st.naverVisitor=v===''?null:+v;D.st.naverBlogReview=b===''?null:+b;if(b!=='')D.st.blog=+b;showStats();autoAnswer();const r=document.querySelector('.step.res');if(r&&!r.classList.contains('hidden'))render()};
+  ['input','change'].forEach(e=>['nvVis','nvBlog','nvScore'].forEach(i=>$(i).addEventListener(e,nv)));
   $('nvOpen').addEventListener('click',()=>{const q=(D.kp&&D.kp.name)||S.name||$('name').value||'';window.open('https://map.naver.com/p/search/'+encodeURIComponent(q),'_blank','noopener')})}
 function autoAnswer(){const t=D.st;if(!t)return;
   if(t.naverVisitor!=null){const v=t.naverVisitor<50?'0':t.naverVisitor<300?'1':'2';const r=document.querySelector(`[name=reviews][value="${v}"]`);if(r)r.checked=true}
-  if(t.kakao&&t.kakao.rating<4)$('lowRating').checked=true}
+  if((t.kakao&&t.kakao.rating<4)||(t.naverScore&&t.naverScore<4.2))$('lowRating').checked=true}
 let ldT=null;
 function ldShow(t){$('ldStep').textContent=t;$('ld').classList.remove('hidden');clearTimeout(ldT);ldT=setTimeout(ldHide,15000)}
 function ldHide(){clearTimeout(ldT);$('ld').classList.add('hidden')}
@@ -927,8 +927,8 @@ async function autoFind(){
   const found=np||kp;
   if(kp&&kp.category)guessType(kp.category+' '+q);
   const rt=kp&&parseFloat(String(kp.rating||''));if(rt&&rt<4)$('lowRating').checked=true;
-  D.st=null;if($('nvVis')){$('nvVis').value='';$('nvBlog').value=''}$('findStats').classList.add('hidden');$('found').classList.add('hidden');
-  if(found){ldShow('리뷰·블로그·별점을 분석하고 있어요');run('storeStats',(found&&found.name)||q,(kp&&kp.address)||(np&&np.address)||'').then(x=>{ldHide();if($('name').value.trim()!==q||!x)return;D.st=x;showStats();autoAnswer();if($('nvVis')&&($('nvVis').value!==''||$('nvBlog').value!==''))$('nvVis').dispatchEvent(new Event('input'))}).catch(()=>{ldHide();if($('name').value.trim()===q)showStats()})}else ldHide();
+  D.st=null;if($('nvVis')){$('nvVis').value='';$('nvBlog').value='';$('nvScore').value=''}$('findStats').classList.add('hidden');$('found').classList.add('hidden');
+  if(found){ldShow('리뷰·블로그·별점을 분석하고 있어요');run('storeStats',(found&&found.name)||q,(kp&&kp.address)||(np&&np.address)||'').then(x=>{ldHide();if($('name').value.trim()!==q||!x)return;D.st=x;showStats();autoAnswer();if($('nvVis')&&($('nvVis').value!==''||$('nvBlog').value!==''||$('nvScore').value!==''))$('nvVis').dispatchEvent(new Event('input'))}).catch(()=>{ldHide();if($('name').value.trim()===q)showStats()})}else ldHide();
   if(found){st.className='st';st.textContent='';$('fName').textContent=(kp&&kp.name)||found.name;$('fAddr').textContent=(kp&&kp.address)||found.address||'-';$('fCat').textContent=(kp&&kp.category)||$('type').value;
     $('found').classList.remove('hidden'),$('nameHint').classList.add('hidden');$('fBtns').classList.remove('hidden');$('fOk').classList.add('hidden');showStats(true)}
   else if(np===undefined&&kp===undefined){st.className='st';st.textContent='매장명으로 네이버 지도 링크를 넣어뒀어요. 정확한 링크가 있으면 바꿔 넣어주세요.'}
