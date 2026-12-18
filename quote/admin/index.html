@@ -1143,14 +1143,20 @@ if($('sqKakao'))$('sqKakao').addEventListener('click',()=>{const st=$('sqStore')
   const longUrl=sqLink(st);const url=(SQ.long===longUrl&&SQ.url)?SQ.url:longUrl;const memo=$('sqMemo').value.trim();
   const txt=`[견적 상담 요청] ${st}\n합계 ${$('qTotal')?$('qTotal').textContent:''}${memo?'\n고민: '+memo:''}\n견적서 보기: ${url}`;
   const copied=copyTxt(txt);
-  try{run('logQuote',BRAND,'kakao',{store:st,total:$('qTotal')?$('qTotal').textContent:'',items:shareItems(S.share),memo,url:longUrl}).catch(()=>{})}catch(e){}
+  // 카톡으로 넘어가도 끊기지 않게 (아이폰은 페이지를 떠나면 보내던 요청이 끊겨요)
+  const lq=JSON.stringify({fn:'logQuote',args:[BRAND,'kakao',{store:st,total:$('qTotal')?$('qTotal').textContent:'',items:shareItems(S.share),memo,url:longUrl}]});
+  let beaconOk=false;try{beaconOk=navigator.sendBeacon&&navigator.sendBeacon(API,new Blob([lq],{type:'text/plain;charset=utf-8'}))}catch(e){}
+  if(!beaconOk)try{fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:lq}).catch(()=>{})}catch(e){}
   m.className='sqmsg ok';m.innerHTML='✓ 견적서가 담당자에게 전달됐어요!<br>카카오톡에 한마디만 남겨주시면 바로 연락드릴게요.'+(copied?'<br><small>(견적 링크도 복사돼 있어요)</small>':'<br><small style="word-break:break-all">'+esc(url)+'</small>');
   SQ.sent=true;$('sqKakao').textContent='다시 복사하고 카카오톡 열기';
   // 카카오 채널 채팅에 '이전 페이지'로 견적 주소가 같이 찍히게, 여는 순간만 주소에 견적 코드를 붙여둠
   const code=(url.match(/^https:\/\/is\.gd\/([A-Za-z0-9_-]+)$/)||[])[1],keep=location.href;
   if(code)try{history.replaceState(history.state,'',location.pathname.replace(/\/?$/,'/')+'g/'+code)}catch(e){}
-  const w=window.open(KAKAO_CHAT,'_blank');if(!w)location.href=KAKAO_CHAT;
+  const mob=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+  if(mob){sessionStorage.setItem('sqBack',keep);location.href=KAKAO_CHAT}   // 휴대폰은 같은 창에서 열어야 카카오톡 앱이 바로 떠요
+  else{const w=window.open(KAKAO_CHAT,'_blank');if(!w)location.href=KAKAO_CHAT}
   if(code)setTimeout(()=>{try{history.replaceState(history.state,'',keep)}catch(e){}},4000)});
+window.addEventListener('pageshow',()=>{try{const k=sessionStorage.getItem('sqBack');if(k){sessionStorage.removeItem('sqBack');if(location.href!=k)history.replaceState(history.state,'',k)}}catch(e){}});
 if($('sqClose'))$('sqClose').addEventListener('click',()=>$('sq').classList.remove('on'));
 if($('sqSend'))$('sqSend').addEventListener('click',async()=>{const st=$('sqStore').value.trim(),ph=$('sqPhone').value.trim(),m=$('sqMsg');
   if(!st){m.className='sqmsg err';m.textContent='매장명을 적어주세요.';return}
