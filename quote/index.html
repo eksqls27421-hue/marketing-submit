@@ -38,6 +38,7 @@ body:not(.admin) #img{background:var(--soft);color:var(--ink)}
 #ld small{display:block;margin-top:12px;font-size:13px;color:#888;min-height:18px}
 @keyframes ldsp{to{transform:rotate(360deg)}}
 </style>
+
 </head>
 <body>
 
@@ -993,7 +994,7 @@ function showShared(x){
    <p class="qnote">위 금액으로 확정된 견적서예요. 입금이 확인되면 바로 진행해 드려요.</p>
   </div>
   <div class="qbtns"><button type="button" class="go" id="qMore" aria-expanded="false">자세한 설명 보기</button><button type="button" id="qPrint">저장 · 인쇄</button></div>
-  <div class="qmore hidden" id="qMoreBox">${x.h?`<p class="qhook">${esc(x.h)}</p>`:''}${x.it.map(i=>`<div class="qwhy"><b>${esc(i.n)}</b>${i.w?`<div class="why"><b>왜 이 상품을 골랐나요?</b><br>${esc(i.w)}</div>`:''}${i.x?`<div class="fx"><b>하면 이렇게 돼요</b>${esc(i.x)}</div>`:''}${!i.w&&!i.x?`<p class="note">${esc(i.p)}</p>`:''}</div>`).join('')}</div>
+  <div class="qmore hidden" id="qMoreBox">${x.h?`<p class="qhook">${esc(x.h)}</p>`:''}${x.it.map(i=>`<div class="qwhy"><b>${esc(i.n)}</b>${phH(i.n)}${i.w?`<div class="why"><b>왜 이 상품을 골랐나요?</b><br>${esc(i.w)}</div>`:''}${i.x?`<div class="fx"><b>하면 이렇게 돼요</b>${esc(i.x)}</div>`:''}${!i.w&&!i.x?`<p class="note">${esc(i.p)}</p>`:''}</div>`).join('')}</div>
   <p class="note" id="qMsg" style="text-align:center;margin-top:8px"></p>`;
   document.querySelector('main').prepend(sec);
   if(x.r){const q=sec.querySelector('.qacc');if(q)q.remove();const n=sec.querySelector('.qnote');if(n)n.textContent=x.r==2?'사장님이 견적 페이지에서 결과까지 본 견적이에요. 아직 보내지는 않았어요.':'사장님이 견적 페이지에서 보낸 견적이에요. 금액은 담당자 확인 후 확정돼요.'}
@@ -1004,6 +1005,7 @@ function showShared(x){
   $('qMore').onclick=()=>{const o=$('qMoreBox').classList.toggle('hidden');$('qMore').setAttribute('aria-expanded',!o);$('qMore').textContent=o?'자세한 설명 보기':'설명 접기';if(!o)$('qMoreBox').scrollIntoView({behavior:'smooth',block:'start'})};
 
 }
+function phH(n){const W=window.ADMPH;if(!ADMIN||!W)return '';const p=P.find(p=>p.name==n);const L=p&&W[p.id];if(!L)return '';const B=OWNER_URL+'img/';return `<div class="qph">${L.map(([f,c])=>`<a href="${B+f}" target="_blank" rel="noopener"><img src="${B+f}" alt="${esc(c)}" loading="lazy"><span>${esc(c)}</span></a>`).join('')}</div><p class="qphn">사진은 담당자 페이지에서만 보여요 · 누르면 크게 열려요</p>`}
 let SHARED=null;try{const m=location.hash.match(/^#q=(.+)$/);if(m&&!ADMIN)SHARED=dec(m[1])}catch(e){}
 let pmode='diag';const picks={};
 function pickL(){edits={};return P.filter(p=>picks[p.id]&&picks[p.id].on).map(p=>{const k=picks[p.id];edits[p.id]={q:k.q};if(p.neg&&k.amt)edits[p.id].price=k.amt;return{p,q:k.q,why:'',score:0}})}
