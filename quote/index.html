@@ -305,10 +305,9 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
       <div class="qfoot">주식회사 위펀기획 · wefunplan.com · TEL 010-8801-2290<br>서울특별시 마포구 양화로6길 51 3층<br>인플루언서는 예산에 맞춰 섭외되며, 최종 금액은 상담 후 확정됩니다.</div>
     </div>
     <div class="acts">
-      <button class="btn owner-only" id="sendQ" type="button">담당자에게 견적 보내기</button>
+      <button class="btn owner-only" id="sendQ" type="button" style="flex-direction:column;flex:2 1 260px;gap:2px">이 견적으로 상담 신청하기<small style="display:block;font-weight:400;font-size:12px;opacity:.85">카카오톡이나 전화로 담당자가 안내해드려요</small></button>
       <button class="btn" id="img">견적서 이미지 저장</button>
       
-      <a class="btn ghost owner-only" href="https://pf.kakao.com/_BxhYvX/chat" target="_blank" rel="noopener" id="talk">상담 신청하기</a>
       
       <span id="msg"></span>
     </div>
@@ -355,8 +354,8 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
 @media print{body *{visibility:hidden}.qdoc,.qdoc *{visibility:visible}.qdoc{position:absolute;left:0;top:0;width:100%;border:0}.qcp{display:none}}
 </style>
 
-<div class="ov" id="sq" role="dialog" aria-modal="true" aria-label="담당자에게 견적 보내기"><div class="box sqbox">
-  <p style="margin:0;font-weight:900;font-size:20px">담당자에게 견적 보내기</p><p class="note" style="margin:4px 0 14px">지금 보고 계신 견적서가 담당자에게 바로 전달돼요. 확인하고 연락드릴게요.</p>
+<div class="ov" id="sq" role="dialog" aria-modal="true" aria-label="이 견적으로 상담 신청하기"><div class="box sqbox">
+  <p style="margin:0;font-weight:900;font-size:20px">이 견적으로 상담 신청하기</p><p class="note" style="margin:4px 0 14px">지금 보고 계신 견적서와 함께 상담 신청이 들어가요. 편한 방법을 골라주세요.</p>
   <label class="sqf">매장명<input id="sqStore" autocomplete="organization" placeholder="예) 스케줄 성수"></label>
   <button class="btn sqkakao" id="sqKakao" type="button">카카오톡으로 보내기</button><p class="note sqkhelp" id="sqKHelp">견적서 링크가 복사되고 카카오톡이 열려요. 채팅창에 붙여넣기만 하면 돼요.</p>
   <p class="sqor">또는 번호를 남겨주시면 담당자가 연락드려요</p>
@@ -1060,7 +1059,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')ov.classList.remove('
 // ===== 사장님 → 담당자에게 견적 보내기 (메일 + 견적 단가표 시트 「견적 요청」 탭) =====
 function shareItems(x){return x.it.map(i=>i.n+' '+Number(i.q).toLocaleString('ko-KR')+(i.u||'')+' · '+(i.a==null?'예산 협의':(i.e?'약 ':'')+Number(i.a).toLocaleString('ko-KR')+'원'))}
 const SEND_URL=(typeof OWNER_URL!='undefined'?OWNER_URL:location.origin+location.pathname);
-if($('sendQ'))$('sendQ').addEventListener('click',()=>{const x=S.share;if(!x||!x.it.length){$('msg').textContent='견적서에 상품을 먼저 넣어주세요.';return}
+if($('sendQ'))$('sendQ').addEventListener('click',()=>{const x=S.share;if(!x||!x.it.length){window.open(KAKAO_CHAT,'_blank','noopener');return}
   $('sqStore').value=(S.name&&S.name!='매장'?S.name:($('name')?$('name').value.trim():''))||'';$('sqMsg').textContent='';$('sqMsg').className='sqmsg';
   $('sqSend').disabled=false;$('sqSend').textContent='번호 남기고 보내기';$('sq').classList.add('on');setTimeout(()=>($('sqStore').value?$('sqPhone'):$('sqStore')).focus(),50)});
 
@@ -1087,7 +1086,7 @@ if($('sqSend'))$('sqSend').addEventListener('click',async()=>{const st=$('sqStor
   const items=shareItems(x);
   $('sqSend').disabled=true;$('sqSend').textContent='보내는 중…';m.className='sqmsg';m.textContent='';
   try{await run('sendQuote',BRAND,{store:st,phone:ph,memo:$('sqMemo').value.trim(),url,items,total:$('qTotal')?$('qTotal').textContent:''});
-    $('sq').querySelector('.box').innerHTML=`<div class="sqdone"><b>견적을 보냈어요!</b><p class="note">${esc(st)} 견적서가 담당자에게 전달됐어요.<br>확인하고 ${esc(ph)}(으)로 연락드릴게요.</p></div><div class="acts"><button class="btn ghost" type="button" onclick="document.getElementById('sq').classList.remove('on')">닫기</button></div>`;
+    $('sq').querySelector('.box').innerHTML=`<div class="sqdone"><b>상담 신청됐어요!</b><p class="note">${esc(st)} 견적서가 담당자에게 전달됐어요.<br>확인하고 ${esc(ph)}(으)로 연락드릴게요.</p></div><div class="acts"><button class="btn ghost" type="button" onclick="document.getElementById('sq').classList.remove('on')">닫기</button></div>`;
   }catch(e){$('sqSend').disabled=false;$('sqSend').textContent='다시 보내기';m.className='sqmsg err';m.textContent='보내지 못했어요. 잠시 후 다시 눌러주세요.'}});
 
 // ===== 담당자: 사장님 견적 불러와서 고치기 → 결제용 링크 (바뀐 내용 표시) =====
