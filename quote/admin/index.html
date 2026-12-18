@@ -394,7 +394,7 @@ body.admin .fab{display:block}.fab small{display:block;font-weight:400;font-size
   <p style="margin:0;font-weight:900;font-size:21px">카카오톡으로 바로 상담받기</p><p class="note" style="margin:4px 0 14px">지금 보고 계신 견적서를 담당자에게 보내드려요.</p>
   <label class="sqf">매장명<input id="sqStore" autocomplete="organization" placeholder="예) 우리동네 고깃집 망원점"></label>
   <label class="sqf">고민거리가 있다면 편하게 적어주세요 <span style="font-weight:400;color:var(--mute)">(선택)</span><textarea id="sqMemo" rows="3" placeholder="예) 주말엔 괜찮은데 평일 저녁이 너무 비어요"></textarea></label>
-  <ol class="sqsteps"><li>노란 버튼을 누르면 <b>견적서 링크가 자동으로 복사</b>돼요</li><li>열린 카카오톡 채팅창을 <b>꾹 눌러 붙여넣기</b> → 보내기</li></ol>
+  <ol class="sqsteps"><li>노란 버튼을 누르면 <b>견적서가 담당자에게 바로 전달</b>돼요</li><li>열린 카카오톡에 <b>"상담 원해요"처럼 한마디만</b> 남겨주세요 <small style="display:block;color:var(--mute)">견적 링크도 복사돼 있어서, 붙여넣으면 더 빨리 확인해요</small></li></ol>
   <button class="btn sqkakao" id="sqKakao" type="button">견적 복사하고 카카오톡 열기</button>
   <p class="sqmsg" id="sqMsg"></p>
   <details class="sqph" id="sqPh"><summary>카톡 말고 전화로 받을래요</summary>
@@ -1144,7 +1144,7 @@ if($('sqKakao'))$('sqKakao').addEventListener('click',()=>{const st=$('sqStore')
   const txt=`[견적 상담 요청] ${st}\n합계 ${$('qTotal')?$('qTotal').textContent:''}${memo?'\n고민: '+memo:''}\n견적서 보기: ${url}`;
   const copied=copyTxt(txt);
   try{run('logQuote',BRAND,'kakao',{store:st,total:$('qTotal')?$('qTotal').textContent:'',items:shareItems(S.share),memo,url:longUrl}).catch(()=>{})}catch(e){}
-  m.className='sqmsg ok';m.innerHTML=copied?'✓ 견적서 링크가 복사됐어요!<br>카카오톡 채팅창을 꾹 눌러 <b>붙여넣기</b> 후 보내주세요.':'카카오톡 채팅창에 아래 링크를 보내주세요<br><b style="word-break:break-all">'+esc(url)+'</b>';
+  m.className='sqmsg ok';m.innerHTML='✓ 견적서가 담당자에게 전달됐어요!<br>카카오톡에 한마디만 남겨주시면 바로 연락드릴게요.'+(copied?'<br><small>(견적 링크도 복사돼 있어요)</small>':'<br><small style="word-break:break-all">'+esc(url)+'</small>');
   SQ.sent=true;$('sqKakao').textContent='다시 복사하고 카카오톡 열기';
   // 카카오 채널 채팅에 '이전 페이지'로 견적 주소가 같이 찍히게, 여는 순간만 주소에 견적 코드를 붙여둠
   const code=(url.match(/^https:\/\/is\.gd\/([A-Za-z0-9_-]+)$/)||[])[1],keep=location.href;
