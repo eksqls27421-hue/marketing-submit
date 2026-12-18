@@ -524,7 +524,7 @@ function helpEl(t){
 function fieldBox(f, ...inputs){
   const box = el('div', {class:'field', 'data-key': f.key});
   const lb = el('label', {class:'lb', text: f.label});
-  if (f.required) lb.appendChild(el('span', {class:'req', text:'*'}));
+  if (f.required || f.requiredIf) lb.appendChild(el('span', {class:'req', text:'*'}));
   box.appendChild(lb);
   if (f.help) box.appendChild(helpEl(f.help));
   inputs.forEach(i => box.appendChild(i));
@@ -985,6 +985,8 @@ async function uploadVideo(token, name, file, onProgress){
 // ---------- 검사 ----------
 // 숫자 칸 최솟값: f.min, 없으면 이름의 '(50건 이상)'에서 읽음
 function numMin(f) { if (f.min != null) return Number(f.min) || 0; const m = /(\d+)\s*건\s*이상/.exec(f.label || ''); return m ? Number(m[1]) : 0; }
+// requiredIf: {key, value} → 그 칸에서 value를 골랐을 때만 필수 (예: 신규 유료등록일 때 여권)
+function isReq(form, f){ if (f.required) return true; const c = f.requiredIf; if (!c) return false; const x = form.querySelector('[name="' + c.key + '"]:checked') || form.querySelector('[name="' + c.key + '"]:not([type=radio]):not([type=checkbox])'); return !!x && x.value === c.value; }
 function collect(){
   const form = $('theForm'); const answers = {}; const errors = [];
   const storeName = form.querySelector('[name="__store"]').value.trim();
@@ -992,7 +994,7 @@ function collect(){
   allFields().forEach(f => {
     let v;
     if (f.type === 'photo' || f.type === 'video'){
-      if (f.required && !photos[f.key].length) errors.push([f.key, f.type === 'video' ? '영상을 1개 이상 올려주세요.' : '사진을 1장 이상 올려주세요.']);
+      if (isReq(form, f) && !photos[f.key].length) errors.push([f.key, f.type === 'video' ? '영상을 1개 이상 올려주세요.' : '사진을 1장 이상 올려주세요.']);
       return;
     }
     if (f.type === 'menus'){
@@ -1005,7 +1007,7 @@ function collect(){
     else if (f.type === 'radio') v = (form.querySelector('[name="'+f.key+'"]:checked') || {}).value || '';
     else v = (form.querySelector('[name="'+f.key+'"]').value || '').trim();
     const empty = Array.isArray(v) ? !v.length : !v;
-    if (f.required && empty) errors.push([f.key, '필수 항목이에요.']);
+    if (isReq(form, f) && empty) errors.push([f.key, '필수 항목이에요.']);
     else if (!empty && f.type === 'pin' && !/^[0-9]{4}$/.test(v)) errors.push([f.key, '숫자 4자리로 정해주세요.']);
     else if (!empty && f.type === 'number' && !(Number(v) >= numMin(f))) errors.push([f.key, numMin(f) > 0 ? '최소 ' + numMin(f) + '건 이상 적어주세요.' : '0 이상의 숫자로 적어주세요.']);
     else if (!empty && f.type === 'tel' && !/^0\d{8,10}$/.test(v.replace(/[^0-9]/g, ''))) errors.push([f.key, '전화번호를 다시 확인해주세요. (예: 010-1234-5678)']);
@@ -1348,6 +1350,33 @@ async function openSub(s){
       dl.appendChild(el('dt', {text:'서류 삭제 (테스트·중복 서류 정리용)'})); dl.appendChild(el('dd', null, [delB]));
     }
   } else if (s.status || s.id){ add('진행 상태', el('dd', null, [stBadge(s.status)])); }
+  if (!CONFIG.adminMode && s.id){ // 사장님·대행사: 단빈님이 확인하기 전(미확인)인 서류는 직접 삭제
+    const stv = s.status && typeof s.status === 'object' ? s.status.status : s.status;
+    const paid = s.payStatus || (s.status && typeof s.status === 'object' && s.status.payStatus);
+    const dd = el('dd');
+    if ((stv || '미확인') === '미확인' && !paid){
+      const delB = el('button', {type:'button', class:'delsub', text:'🗑 이 서류 삭제'});
+      delB.addEventListener('click', async () => {
+        if (!confirm('"' + (s.store || '') + ' · ' + s.form + '" 서류를 지울까요?\n지우면 되돌릴 수 없어요. 다시 보내시려면 새로 작성해주세요.')) return;
+        let cr = mineCreds;
+        if (!cr){
+          const ph = prompt('본인 확인을 위해 기본 정보(또는 대행사 정보)에 적으신 담당자 연락처를 넣어주세요.', ''); if (!ph) return;
+          const pw = prompt('비밀번호 숫자 4자리를 넣어주세요.', ''); if (!pw) return;
+          cr = {phone: ph, pin: pw};
+        }
+        delB.disabled = true; delB.textContent = '지우는 중…';
+        try {
+          await run('deleteMySubmission', cr.phone, cr.pin, s.id);
+          mineCreds = cr;
+          try { const l = JSON.parse(localStorage.getItem('mySubs') || '[]').filter(x => x.id !== s.id); localStorage.setItem('mySubs', JSON.stringify(l)); } catch (e){}
+          wrap.remove(); alert('서류를 지웠어요.'); renderMine();
+        } catch (e){ alert((e && e.message) || '지우지 못했어요.'); delB.disabled = false; delB.textContent = '🗑 이 서류 삭제'; }
+      });
+      dd.appendChild(delB);
+      dd.appendChild(el('div', {class:'help', style:'margin:6px 0 0', text:'잘못 보내셨다면 여기서 지우고 다시 보내주세요. 담당자가 확인한 뒤에는 카톡으로 말씀해주세요.'}));
+    } else dd.appendChild(el('div', {class:'help', style:'margin:0', text:'담당자가 이미 확인한 서류예요. 수정·삭제는 카톡으로 말씀해주세요.'}));
+    add('서류 삭제', dd);
+  }
   s.fields.forEach(([k, v]) => add(k, linkOrText(v)));
   const ph = el('div', {class:'thumbs'});
   const phInfo = el('dd', {text: s.folderId ? '사진 불러오는 중…' : '사진 없음'});
@@ -1436,6 +1465,7 @@ async function renderLogins(){
   q.addEventListener('input', draw); draw();
 }
 // ---------- 매장용: 내가 보낸 서류 ----------
+let mineCreds = null; // '보낸 서류 확인'에서 연락처로 찾았을 때 (서류 삭제할 때 다시 묻지 않게)
 function myLocal(){ try { return JSON.parse(localStorage.getItem('mySubs') || '[]'); } catch (e){ return []; } }
 function saveMine(storeName, answers, id){
   try {
@@ -1479,6 +1509,7 @@ function renderMine(){
     btn.disabled = true; st.textContent = '찾는 중…'; box2.innerHTML = '';
     try {
       const r = await run('mySubmissions', inp.value, pin.value);
+      mineCreds = {phone: inp.value, pin: pin.value};
       st.textContent = r.length ? r.length + '건을 찾았어요.' : '맞는 내역을 찾지 못했어요. 기본 정보에 적으신 연락처·비밀번호인지 확인해주세요.';
       subCards(box2, r);
     } catch (e){ if (!codeExpired(e)) st.textContent = (e && e.message) || '찾지 못했어요. 잠시 후 다시 해주세요.'; }
