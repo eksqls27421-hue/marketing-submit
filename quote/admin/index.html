@@ -1139,7 +1139,7 @@ if($('sqStore'))['change','blur'].forEach(e=>{$('sqStore').addEventListener(e,sq
 let sqT=null;if($('sqStore'))['sqStore','sqMemo'].forEach(i=>$(i).addEventListener('input',()=>{clearTimeout(sqT);sqT=setTimeout(sqPrep,500)}));
 
 const KAKAO_CHAT='https://pf.kakao.com/_BxhYvX/chat';
-const BIZ_ID=encodeURIComponent('위펀플랜'),BIZ_EVENT='quote'; // 채널 검색용 아이디(@ 뒤) — 챗봇 '견적상담' 블록 이벤트 이름
+const BIZ_ID='',BIZ_EVENT='quote'; // 채널 검색용 아이디(@ 뒤) — 챗봇 '견적상담' 블록 이벤트 이름
 function sqLink(st){const x=S.share,d=new Date(),g=($('sqMemo')&&$('sqMemo').value.trim().slice(0,400))||'';return SEND_URL+'#q='+enc({...x,n:st,r:1,...(g?{g}:{}),h:(typeof pmode=='undefined'||pmode!='pick')?(S.hook||''):'',d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`})}
 // 누르는 순간 바로 복사하고 카카오톡을 열어요 (기다리는 동안 복사가 막히지 않게 링크는 창을 열 때 미리 만들어둠)
 function sqBeacon(st,memo,longUrl){const lq=JSON.stringify({fn:'logQuote',args:[BRAND,'kakao',{store:st,total:$('qTotal')?$('qTotal').textContent:'',items:shareItems(S.share),memo,url:longUrl}]});
