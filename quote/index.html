@@ -1079,8 +1079,12 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')ov.classList.remove('
 function shareItems(x){return x.it.map(i=>i.n+' '+Number(i.q).toLocaleString('ko-KR')+(i.u||'')+' · '+(i.a==null?'예산 협의':(i.e?'약 ':'')+Number(i.a).toLocaleString('ko-KR')+'원'))}
 const SEND_URL=(typeof OWNER_URL!='undefined'?OWNER_URL:location.origin+location.pathname);
 let SQ={st:'',url:''};
-function sqPrep(){const st=$('sqStore').value.trim();if(!st||!S.share||!S.share.it.length)return;const L=sqLink(st);if(SQ.long===L&&SQ.url)return;SQ={st,url:'',long:L};
-  shorten(L).then(u=>{if(SQ.long===L&&u)SQ.url=u}).catch(()=>{})}
+// 카톡 버튼은 짧은 견적 링크가 준비된 뒤에 눌리게 (그래야 카카오 '이전 페이지'에 견적 코드가 같이 찍혀요)
+function sqBtn(ready){const b=$('sqKakao');if(!b)return;b.disabled=!ready;b.textContent=ready?(SQ.sent?'다시 복사하고 카카오톡 열기':'견적 복사하고 카카오톡 열기'):'견적 링크 준비 중…'}
+function sqPrep(){const st=$('sqStore').value.trim();if(!st||!S.share||!S.share.it.length){sqBtn(true);return}const L=sqLink(st);if(SQ.long===L&&(SQ.url||SQ.pending))return;
+  const sent=SQ.sent;SQ={st,url:'',long:L,pending:true,sent};sqBtn(false);
+  const fin=u=>{if(SQ.long!==L||!SQ.pending)return;SQ.pending=false;if(u)SQ.url=u;sqBtn(true)};
+  shorten(L).then(fin).catch(()=>fin(''));setTimeout(()=>fin(''),6000)}
 function copyTxt(txt){let ok=false;try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);ok=document.execCommand('copy');ta.remove()}catch(e){}
   try{navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}return ok}
 if($('sendQ'))$('sendQ').addEventListener('click',()=>{const x=S.share;if(!x||!x.it.length){window.open(KAKAO_CHAT,'_blank','noopener');return}
@@ -1099,7 +1103,7 @@ if($('sqKakao'))$('sqKakao').addEventListener('click',()=>{const st=$('sqStore')
   const copied=copyTxt(txt);
   try{run('logQuote',BRAND,'kakao',{store:st,total:$('qTotal')?$('qTotal').textContent:'',items:shareItems(S.share),memo,url:longUrl}).catch(()=>{})}catch(e){}
   m.className='sqmsg ok';m.innerHTML=copied?'✓ 견적서 링크가 복사됐어요!<br>카카오톡 채팅창을 꾹 눌러 <b>붙여넣기</b> 후 보내주세요.':'카카오톡 채팅창에 아래 링크를 보내주세요<br><b style="word-break:break-all">'+esc(url)+'</b>';
-  $('sqKakao').textContent='다시 복사하고 카카오톡 열기';
+  SQ.sent=true;$('sqKakao').textContent='다시 복사하고 카카오톡 열기';
   // 카카오 채널 채팅에 '이전 페이지'로 견적 주소가 같이 찍히게, 여는 순간만 주소에 견적 코드를 붙여둠
   const code=(url.match(/^https:\/\/is\.gd\/([A-Za-z0-9_-]+)$/)||[])[1],keep=location.href;
   if(code)try{history.replaceState(history.state,'',location.pathname.replace(/\/?$/,'/')+'g/'+code)}catch(e){}
