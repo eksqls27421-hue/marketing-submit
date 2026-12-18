@@ -384,7 +384,7 @@ body.admin .fab{display:block}.fab small{display:block;font-weight:400;font-size
 .boxh{font-size:16px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}.boxre{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;color:var(--ink)}
 .boxf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.boxf button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13.5px;cursor:pointer;color:var(--ink)}.boxf button[aria-pressed=true]{background:var(--pu);color:#fff;border-color:var(--pu)}
 .boxlist{display:grid;gap:8px}.bxi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.bxi .t{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}.bxi .k{border-radius:999px;padding:2px 9px;font-weight:700;font-size:12px;background:var(--soft);color:var(--pu2)}.bxi .k.send{background:#fff1d6;color:#8a5a00}.bxi .k.pay{background:#e3f4ea;color:#1a7a4c}
-.bxi .s{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-weight:800;font-size:16px}.bxi .it{white-space:pre-line;font-size:13px;color:var(--mute);margin-top:4px}.bxi .m{font-size:13.5px;margin-top:4px}.bxi a{font-size:14px;font-weight:700;color:var(--pu2)}.bxa{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.bxa button{border:none;background:var(--pu);color:#fff;border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:700;cursor:pointer}</style><!--/ADM-->
+.bxi .s{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-weight:800;font-size:16px}.bxi .it{white-space:pre-line;font-size:13px;color:var(--mute);margin-top:4px}.bxi .m{font-size:13.5px;margin-top:4px}.bxi a{font-size:14px;font-weight:700;color:var(--pu2)}.bxdel{margin-left:auto;border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}.bxdel.sure{border-color:#c62828;color:#fff;background:#c62828}.bxa{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.bxa button{border:none;background:var(--pu);color:#fff;border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:700;cursor:pointer}</style><!--/ADM-->
 <div class="ov" id="sq" role="dialog" aria-modal="true" aria-label="카카오톡으로 상담받기"><div class="box sqbox">
   <p style="margin:0;font-weight:900;font-size:21px">카카오톡으로 바로 상담받기</p><p class="note" style="margin:4px 0 14px">지금 보고 계신 견적서를 담당자에게 보내드려요.</p>
   <label class="sqf">매장명<input id="sqStore" autocomplete="organization" placeholder="예) 스케줄 성수"></label>
@@ -967,9 +967,10 @@ $('items').addEventListener('change',e=>{const i=e.target;if(!i.dataset.id)retur
 $('pm').addEventListener('change',e=>{mode=e.target.value;if(pmode=='pick'){renderPick();drawPick()}else{edits={};render()}});
 if(ADMIN){admin=true;document.body.classList.add('admin')}
 let SHARED_ON=false;
-function canBack(){return !SHARED_ON&&((typeof pmode!='undefined'&&pmode=='pick')||cur>0)}
+function canBack(){return SHARED_ON||((typeof pmode!='undefined'&&pmode=='pick')||cur>0)}
 function backUI(){const b=$('backBtn');if(b)b.classList.toggle('on',canBack())}
 function goBack(){if($('ov').classList.contains('on')){$('ov').classList.remove('on');return}
+  if(SHARED_ON){if(history.length>1&&document.referrer)history.back();else location.href=location.pathname+location.search;return}
   if(history.state&&history.state.v){history.back();return}
   if(typeof pmode!='undefined'&&pmode=='pick'){setPmode('diag',false);return}if(cur>0)go(cur-1,false)}
 $('backBtn').addEventListener('click',goBack);
@@ -1024,7 +1025,7 @@ function showShared(x){
   document.querySelector('main').prepend(sec);
   if(x.r){const q=sec.querySelector('.qacc');if(q)q.remove();const n=sec.querySelector('.qnote');if(n)n.textContent=x.r==2?'사장님이 견적 페이지에서 결과까지 본 견적이에요. 아직 보내지는 않았어요.':'사장님이 견적 페이지에서 보낸 견적이에요. 금액은 담당자 확인 후 확정돼요.'}
   const msg=t=>$('qMsg').textContent=t;
-  $('qcp').onclick=async()=>{try{await navigator.clipboard.writeText('신한은행 140-016-250426');$('qcp').textContent='복사됐어요'}catch(e){msg('계좌번호: 신한은행 140-016-250426')}};
+  if($('qcp'))$('qcp').onclick=async()=>{try{await navigator.clipboard.writeText('신한은행 140-016-250426');$('qcp').textContent='복사됐어요'}catch(e){msg('계좌번호: 신한은행 140-016-250426')}};
   $('qShare').onclick=async()=>{const url=location.href;if(navigator.share){navigator.share({title:x.n+' 견적서 · 위펀',text:x.n+' 견적서예요 ('+f(net+vat)+', 부가세 '+(x.v?'포함':'별도')+')',url}).catch(()=>{})}else{try{await navigator.clipboard.writeText(url);msg('링크를 복사했어요.')}catch(e){msg('주소창의 링크를 복사해주세요.')}}};
   $('qPrint').onclick=()=>window.print();
   $('qMore').onclick=()=>{const o=$('qMoreBox').classList.toggle('hidden');$('qMore').setAttribute('aria-expanded',!o);$('qMore').textContent=o?'자세한 설명 보기':'설명 접기';if(!o)$('qMoreBox').scrollIntoView({behavior:'smooth',block:'start'})};
@@ -1173,10 +1174,17 @@ function boxDraw(){const L=BOX.filter(x=>!boxK||x.kind==boxK);const el=$('boxLis
   const kc=k=>(k=='사장님이 보냄'||k=='카톡으로 보냄')?'send':k=='결제용 링크'?'pay':'';
   el.innerHTML=L.map(x=>`<div class="bxi"><div class="t"><span class="k ${kc(x.kind)}">${esc(x.kind)}</span><span>${esc(x.time)}</span>${x.phone?`<span>📞 ${esc(x.phone)}</span>`:''}</div>
     <div class="s"><span>${esc(x.store)}</span><span>${esc(x.total||'')}</span></div>${x.memo?`<div class="m">💬 ${esc(x.memo)}</div>`:''}<div class="it">${esc(x.items)}</div>
-    <div class="bxa">${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">견적서 열기 ›</a>`:''}${/#q=/.test(x.url||'')&&x.kind!='결제용 링크'?`<button type="button" data-edit="${esc(x.url)}">수정해서 결제 링크 만들기</button>`:''}</div></div>`).join('')}
+    <div class="bxa">${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">견적서 열기 ›</a>`:''}${/#q=/.test(x.url||'')&&x.kind!='결제용 링크'?`<button type="button" data-edit="${esc(x.url)}">수정해서 결제 링크 만들기</button>`:''}${x.row?`<button type="button" class="bxdel" data-del="${BOX.indexOf(x)}">삭제</button>`:''}</div></div>`).join('')}
 async function boxLoad(){const el=$('boxList');if(el)el.innerHTML='<p class="note">불러오는 중…</p>';let pw='';try{pw=localStorage.getItem(BRAND+'StaffPw')||''}catch(e){}
   try{const r=await run('listQuotes',BRAND,pw);BOX=r.items||[];if($('boxSheet'))$('boxSheet').href=r.url;boxDraw()}catch(e){if(el)el.innerHTML='<p class="note">보관함을 못 불러왔어요. 잠시 후 [새로고침]을 눌러주세요.</p>'}}
-if($('boxList'))$('boxList').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(!b)return;try{const x=dec(b.dataset.edit.split('#q=')[1]);$('box').classList.remove('on');loadForEdit(x)}catch(er){alert('이 견적은 불러올 수 없어요.')}});
+if($('boxList'))$('boxList').addEventListener('click',async e=>{const d=e.target.closest('[data-del]');
+  if(d){const x=BOX[+d.dataset.del];if(!x)return;
+    if(d.dataset.sure!='1'){d.dataset.sure='1';d.textContent='한 번 더 누르면 삭제';d.classList.add('sure');setTimeout(()=>{if(d.isConnected&&d.dataset.sure=='1'){d.dataset.sure='';d.textContent='삭제';d.classList.remove('sure')}},3000);return}
+    d.disabled=true;d.textContent='지우는 중…';let pw='';try{pw=localStorage.getItem(BRAND+'StaffPw')||''}catch(er){}
+    try{const ok=await run('deleteQuote',BRAND,x.row,x.time,x.store,pw);if(!ok)throw 0;BOX.forEach(y=>{if(y.row>x.row)y.row--});BOX.splice(BOX.indexOf(x),1);boxDraw()}
+    catch(er){d.disabled=false;d.dataset.sure='';d.classList.remove('sure');d.textContent='삭제 실패 · 다시';}
+    return}
+  const b=e.target.closest('[data-edit]');if(!b)return;try{const x=dec(b.dataset.edit.split('#q=')[1]);$('box').classList.remove('on');loadForEdit(x)}catch(er){alert('이 견적은 불러올 수 없어요.')}});
 if($('boxBtn')){$('boxBtn').addEventListener('click',()=>{$('box').classList.add('on');boxLoad()});$('boxClose').addEventListener('click',()=>$('box').classList.remove('on'));
   $('boxReload').addEventListener('click',boxLoad);$('boxF').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;boxK=b.dataset.k;$('boxF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));boxDraw()})}
 
