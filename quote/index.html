@@ -366,13 +366,15 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
   <label class="sqf">매장명<input id="sqStore" autocomplete="organization" placeholder="예) 우리동네 고깃집 망원점"></label>
   <label class="sqf">고민거리가 있다면 편하게 적어주세요 <span style="font-weight:400;color:var(--mute)">(선택)</span><textarea id="sqMemo" rows="3" placeholder="예) 주말엔 괜찮은데 평일 저녁이 너무 비어요"></textarea></label>
   <ol class="sqsteps"><li>노란 버튼을 누르면 <b>견적서가 담당자에게 바로 전달</b>돼요</li><li>열린 카카오톡에 <b>"상담 원해요"처럼 한마디만</b> 남겨주세요 <small style="display:block;color:var(--mute)">견적 링크도 복사돼 있어서, 붙여넣으면 더 빨리 확인해요</small></li></ol>
+  <button class="btn sqkakao hidden" id="sqShare" type="button">📷 견적서 사진으로 카톡 보내기</button>
+  <p class="note sqshhelp hidden" id="sqShHelp">공유 창에서 <b>카카오톡 → 담당자 채팅방</b>을 고르면 견적서 사진과 링크가 같이 보내져요. 채팅방이 목록에 없으면 아래 버튼으로 채팅방을 먼저 열어주세요.</p>
   <button class="btn sqkakao" id="sqKakao" type="button">견적 복사하고 카카오톡 열기</button>
   <p class="sqmsg" id="sqMsg"></p>
   <details class="sqph" id="sqPh"><summary>카톡 말고 전화로 받을래요</summary>
   <label class="sqf">연락받을 번호<input id="sqPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
   <button class="btn" id="sqSend" type="button" style="width:100%">번호 남기고 상담 신청</button></details>
   <button class="btn ghost" id="sqClose" type="button" style="width:100%;margin-top:12px">닫기</button></div></div>
-<style>.sqf{display:block;font-weight:700;font-size:15px;margin:0 0 12px}.sqf input,.sqf textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;font-weight:400;background:var(--bg);color:var(--ink)}.sqmsg{min-height:1.4em;margin:4px 0 0;font-weight:700;text-align:center}.sqmsg.ok{color:#1a8a5a}.sqmsg.err{color:#c62828}.sqkakao{width:100%;background:#fee500;color:#191600;font-weight:900;font-size:18px;min-height:60px;box-shadow:0 4px 14px rgba(0,0,0,.12)}.sqsteps{margin:4px 0 14px;padding:12px 14px 12px 32px;background:var(--soft);border-radius:12px;font-size:14.5px;line-height:1.7}.sqsteps b{color:var(--pu2)}.sqph{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.sqph summary{cursor:pointer;text-align:center;font-weight:700;color:var(--mute);font-size:14px;list-style:none;padding:6px}.sqph summary::-webkit-details-marker{display:none}.sqph[open] summary{margin-bottom:10px}.sqmsg.ok{color:#1a8a5a;background:#e9f7ef;border-radius:10px;padding:10px}.sqkhelp{margin:6px 0 0;text-align:center}.sqor{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:13.5px;color:var(--mute)}.sqor:before,.sqor:after{content:"";flex:1;height:1px;background:var(--line)}.sqdone{text-align:center;padding:10px 0}.sqdone b{display:block;font-size:20px;margin-bottom:6px}</style>
+<style>.sqf{display:block;font-weight:700;font-size:15px;margin:0 0 12px}.sqf input,.sqf textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;font-weight:400;background:var(--bg);color:var(--ink)}.sqmsg{min-height:1.4em;margin:4px 0 0;font-weight:700;text-align:center}.sqmsg.ok{color:#1a8a5a}.sqmsg.err{color:#c62828}.sqkakao{width:100%;background:#fee500;color:#191600;font-weight:900;font-size:18px;min-height:60px;box-shadow:0 4px 14px rgba(0,0,0,.12)}.sqsteps{margin:4px 0 14px;padding:12px 14px 12px 32px;background:var(--soft);border-radius:12px;font-size:14.5px;line-height:1.7}.sqsteps b{color:var(--pu2)}.sqph{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.sqph summary{cursor:pointer;text-align:center;font-weight:700;color:var(--mute);font-size:14px;list-style:none;padding:6px}.sqph summary::-webkit-details-marker{display:none}.sqph[open] summary{margin-bottom:10px}.sqmsg.ok{color:#1a8a5a;background:#e9f7ef;border-radius:10px;padding:10px}.sqshhelp{margin:6px 0 12px;text-align:center;font-size:13px}.sqkakao.alt{background:var(--soft);color:var(--ink);box-shadow:none;font-size:16px;min-height:52px}.sqkhelp{margin:6px 0 0;text-align:center}.sqor{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:13.5px;color:var(--mute)}.sqor:before,.sqor:after{content:"";flex:1;height:1px;background:var(--line)}.sqdone{text-align:center;padding:10px 0}.sqdone b{display:block;font-size:20px;margin-bottom:6px}</style>
 
 <nav class="nav" aria-label="단계 이동">
   <div class="in">
@@ -1084,7 +1086,7 @@ function shareItems(x){return x.it.map(i=>i.n+' '+Number(i.q).toLocaleString('ko
 const SEND_URL=(typeof OWNER_URL!='undefined'?OWNER_URL:location.origin+location.pathname);
 let SQ={st:'',url:''};
 // 카톡 버튼은 짧은 견적 링크가 준비된 뒤에 눌리게 (그래야 카카오 '이전 페이지'에 견적 코드가 같이 찍혀요)
-function sqBtn(ready){const b=$('sqKakao');if(!b)return;b.disabled=!ready;b.textContent=ready?(SQ.sent?'다시 복사하고 카카오톡 열기':'견적 복사하고 카카오톡 열기'):'견적 링크 준비 중…'}
+function sqBtn(ready){const b=$('sqKakao');if(!b)return;b.disabled=!ready;b.textContent=ready?(SQIMG?'카카오톡 채팅방만 열기':SQ.sent?'다시 복사하고 카카오톡 열기':'견적 복사하고 카카오톡 열기'):'견적 링크 준비 중…';if($('sqShare'))$('sqShare').disabled=!ready}
 function sqPrep(){const st=$('sqStore').value.trim();if(!st||!S.share||!S.share.it.length){sqBtn(true);return}const L=sqLink(st);if(SQ.long===L&&(SQ.url||SQ.pending))return;
   const sent=SQ.sent;SQ={st,url:'',long:L,pending:true,sent};sqBtn(false);
   const fin=u=>{if(SQ.long!==L||!SQ.pending)return;SQ.pending=false;if(u)SQ.url=u;sqBtn(true)};
@@ -1093,29 +1095,44 @@ function copyTxt(txt){let ok=false;try{const ta=document.createElement('textarea
   try{navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}return ok}
 if($('sendQ'))$('sendQ').addEventListener('click',()=>{const x=S.share;if(!x||!x.it.length){window.open(KAKAO_CHAT,'_blank','noopener');return}
   $('sqStore').value=(S.name&&S.name!='매장'?S.name:($('name')?$('name').value.trim():''))||'';$('sqMsg').textContent='';$('sqMsg').className='sqmsg';$('sqPh').open=false;
-  $('sqSend').disabled=false;$('sqSend').textContent='번호 남기고 상담 신청';$('sq').classList.add('on');SQ={st:'',url:''};sqPrep();setTimeout(()=>{if(!$('sqStore').value)$('sqStore').focus()},50)});
+  $('sqSend').disabled=false;$('sqSend').textContent='번호 남기고 상담 신청';$('sq').classList.add('on');SQ={st:'',url:''};sqPrep();setTimeout(sqImgPrep,60);setTimeout(()=>{if(!$('sqStore').value)$('sqStore').focus()},50)});
 if($('sqStore'))['change','blur'].forEach(e=>{$('sqStore').addEventListener(e,sqPrep);$('sqMemo').addEventListener(e,sqPrep)});
 let sqT=null;if($('sqStore'))['sqStore','sqMemo'].forEach(i=>$(i).addEventListener('input',()=>{clearTimeout(sqT);sqT=setTimeout(sqPrep,500)}));
 
 const KAKAO_CHAT='https://pf.kakao.com/_BxhYvX/chat';
 function sqLink(st){const x=S.share,d=new Date(),g=($('sqMemo')&&$('sqMemo').value.trim().slice(0,400))||'';return SEND_URL+'#q='+enc({...x,n:st,r:1,...(g?{g}:{}),h:(typeof pmode=='undefined'||pmode!='pick')?(S.hook||''):'',d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`})}
 // 누르는 순간 바로 복사하고 카카오톡을 열어요 (기다리는 동안 복사가 막히지 않게 링크는 창을 열 때 미리 만들어둠)
+function sqBeacon(st,memo,longUrl){const lq=JSON.stringify({fn:'logQuote',args:[BRAND,'kakao',{store:st,total:$('qTotal')?$('qTotal').textContent:'',items:shareItems(S.share),memo,url:longUrl}]});
+  let ok=false;try{ok=navigator.sendBeacon&&navigator.sendBeacon(API,new Blob([lq],{type:'text/plain;charset=utf-8'}))}catch(e){}
+  if(!ok)try{fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:lq}).catch(()=>{})}catch(e){}}
+const SQ_MOB=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+// 휴대폰: 견적서를 사진으로 만들어 두었다가 공유 창으로 카톡에 보내요 (채팅방에 견적서가 바로 보이게)
+let SQIMG=null;
+function sqImgPrep(){SQIMG=null;if(!SQ_MOB||!navigator.share||typeof html2canvas!='function')return;
+  html2canvas($('quoteBox'),{scale:2,backgroundColor:'#ffffff',ignoreElements:el=>el.classList&&el.classList.contains('noimg')}).then(c=>c.toBlob(b=>{if(!b)return;
+    const f=new File([b],'견적서.png',{type:'image/png'});if(navigator.canShare&&!navigator.canShare({files:[f]}))return;SQIMG=f;
+    $('sqShare').classList.remove('hidden');$('sqShHelp').classList.remove('hidden');$('sqKakao').classList.add('alt');const ss=document.querySelector('#sq .sqsteps');if(ss)ss.classList.add('hidden');$('sqKakao').textContent='카카오톡 채팅방만 열기'},'image/png')).catch(()=>{})}
+if($('sqShare'))$('sqShare').addEventListener('click',()=>{const st=$('sqStore').value.trim(),m=$('sqMsg');
+  if(!st){m.className='sqmsg err';m.textContent='매장명을 먼저 적어주세요.';$('sqStore').focus();return}
+  if(!SQIMG){m.className='sqmsg';m.textContent='견적서 사진을 만드는 중이에요. 잠시 후 다시 눌러주세요.';return}
+  const longUrl=sqLink(st);const url=(SQ.long===longUrl&&SQ.url)?SQ.url:longUrl;const memo=$('sqMemo').value.trim();
+  const txt=`[견적 상담 요청] ${st}\n합계 ${$('qTotal')?$('qTotal').textContent:''}${memo?'\n고민: '+memo:''}\n견적서 보기: ${url}`;
+  sqBeacon(st,memo,longUrl);copyTxt(txt);
+  navigator.share({files:[SQIMG],text:txt}).then(()=>{m.className='sqmsg ok';m.innerHTML='✓ 견적서를 보냈어요! 담당자가 확인하고 바로 연락드릴게요.'})
+    .catch(e=>{if(e&&e.name=='AbortError'){m.className='sqmsg';m.textContent='보내기를 취소했어요. 다시 눌러주세요.'}else{m.className='sqmsg ok';m.innerHTML='✓ 견적서가 담당자에게 전달됐어요!<br>아래 버튼으로 카카오톡을 열어 한마디만 남겨주세요.'}})});
 if($('sqKakao'))$('sqKakao').addEventListener('click',()=>{const st=$('sqStore').value.trim(),m=$('sqMsg');
   if(!st){m.className='sqmsg err';m.textContent='매장명을 먼저 적어주세요.';$('sqStore').focus();return}
   const longUrl=sqLink(st);const url=(SQ.long===longUrl&&SQ.url)?SQ.url:longUrl;const memo=$('sqMemo').value.trim();
   const txt=`[견적 상담 요청] ${st}\n합계 ${$('qTotal')?$('qTotal').textContent:''}${memo?'\n고민: '+memo:''}\n견적서 보기: ${url}`;
   const copied=copyTxt(txt);
   // 카톡으로 넘어가도 끊기지 않게 (아이폰은 페이지를 떠나면 보내던 요청이 끊겨요)
-  const lq=JSON.stringify({fn:'logQuote',args:[BRAND,'kakao',{store:st,total:$('qTotal')?$('qTotal').textContent:'',items:shareItems(S.share),memo,url:longUrl}]});
-  let beaconOk=false;try{beaconOk=navigator.sendBeacon&&navigator.sendBeacon(API,new Blob([lq],{type:'text/plain;charset=utf-8'}))}catch(e){}
-  if(!beaconOk)try{fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:lq}).catch(()=>{})}catch(e){}
+  sqBeacon(st,memo,longUrl);
   m.className='sqmsg ok';m.innerHTML='✓ 견적서가 담당자에게 전달됐어요!<br>카카오톡에 한마디만 남겨주시면 바로 연락드릴게요.'+(copied?'<br><small>(견적 링크도 복사돼 있어요)</small>':'<br><small style="word-break:break-all">'+esc(url)+'</small>');
   SQ.sent=true;$('sqKakao').textContent='다시 복사하고 카카오톡 열기';
   // 카카오 채널 채팅에 '이전 페이지'로 견적 주소가 같이 찍히게, 여는 순간만 주소에 견적 코드를 붙여둠
   const code=(url.match(/^https:\/\/is\.gd\/([A-Za-z0-9_-]+)$/)||[])[1],keep=location.href;
   if(code)try{history.replaceState(history.state,'',location.pathname.replace(/\/?$/,'/')+'g/'+code)}catch(e){}
-  const mob=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
-  if(mob){sessionStorage.setItem('sqBack',keep);location.href=KAKAO_CHAT}   // 휴대폰은 같은 창에서 열어야 카카오톡 앱이 바로 떠요
+  if(SQ_MOB){sessionStorage.setItem('sqBack',keep);location.href=KAKAO_CHAT}   // 휴대폰은 같은 창에서 열어야 카카오톡 앱이 바로 떠요
   else{const w=window.open(KAKAO_CHAT,'_blank');if(!w)location.href=KAKAO_CHAT}
   if(code)setTimeout(()=>{try{history.replaceState(history.state,'',keep)}catch(e){}},4000)});
 window.addEventListener('pageshow',()=>{try{const k=sessionStorage.getItem('sqBack');if(k){sessionStorage.removeItem('sqBack');if(location.href!=k)history.replaceState(history.state,'',k)}}catch(e){}});
