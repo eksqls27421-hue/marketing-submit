@@ -1179,6 +1179,8 @@ if($('sqKakao'))$('sqKakao').addEventListener('click',()=>{const st=$('sqStore')
   // 카카오 채널 채팅에 '이전 페이지'로 견적 주소가 같이 찍히게, 여는 순간만 주소에 견적 코드를 붙여둠
   const code=(url.match(/^https:\/\/is\.gd\/([A-Za-z0-9_-]+)$/)||[])[1],keep=location.href;
   if(code)try{history.replaceState(history.state,'',location.pathname.replace(/\/?$/,'/')+'g/'+code)}catch(e){}
+  // 챗봇 웰컴 블록이 채팅방 입장 때 이 견적을 찾아 링크를 보내요
+  if(code)try{const mk='https://peecbldejsqbtmcfjhxc.supabase.co/functions/v1/kakao-quote-skill?mark=1&b='+BRAND+'&c='+code+'&s='+encodeURIComponent(st.slice(0,60));if(!(navigator.sendBeacon&&navigator.sendBeacon(mk)))fetch(mk,{method:'POST',mode:'no-cors',keepalive:true})}catch(e){}
   const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
   // 아이폰: 카카오 공식 상담 링크(bizmessage)로 열고 견적 코드를 챗봇에 넘겨요 → 챗봇이 채팅방에 견적서 링크를 띄워요
   if(IOS&&code&&BIZ_ID){sessionStorage.setItem('sqBack',keep);try{history.replaceState(history.state,'',keep)}catch(e){}location.href='https://bizmessage.kakao.com/chat/open/@'+BIZ_ID+'?bot=true&event='+BIZ_EVENT+'&extra=q_'+code}
