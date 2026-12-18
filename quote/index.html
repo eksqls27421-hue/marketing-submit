@@ -60,7 +60,8 @@ body:not(.admin) #img{background:var(--soft);color:var(--ink)}
 .ban{display:block;width:100%;max-width:706px;height:auto;min-width:0;flex:1}
 .back{flex:none;border:0;background:#2b2545;color:#fff;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700;font-size:14px;cursor:pointer;display:none}
 .back.on{display:block}
-.otag{flex:none;font-size:12px;font-weight:800;color:#2b2545;background:rgba(255,255,255,.55);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.otag{flex:none;font-size:11px;font-weight:700;color:#2b2545;background:rgba(255,255,255,.5);border-radius:999px;padding:3px 9px;white-space:nowrap;opacity:.85}
+@media(max-width:520px){.top .ban{flex:none;height:38px;width:144px;max-width:none;object-fit:cover;object-position:left center;margin-right:auto}.otag{font-size:10px;padding:2px 7px}.back{padding:6px 11px;min-height:34px;font-size:13px}}
 .restart{text-align:center;margin:14px 0 0}.restart .hintlink{font-size:14px;margin:0}
 .logo{display:flex;align-items:baseline;gap:8px}
 .logo b{font-size:24px;font-weight:900;letter-spacing:.5px}
@@ -320,7 +321,7 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
         <div class="qtot"><span id="qTotLbl">월 광고비 (부가세 포함)</span><b id="qTotal"></b></div>
         
       </div>
-      <div class="qpay"><p>결제 정보</p><div><span>입금 계좌</span><b>신한은행 140-016-250426</b></div><div><span>예금주</span><b>(주)위펀기획</b></div><small>입금자명에 매장명을 적어주세요.</small></div>
+      <div class="qpay admin-only"><p>결제 정보</p><div><span>입금 계좌</span><b>신한은행 140-016-250426</b></div><div><span>예금주</span><b>(주)위펀기획</b></div><small>입금자명에 매장명을 적어주세요.</small></div>
       <div class="qfoot">주식회사 위펀기획 · wefunplan.com · TEL 010-8801-2290<br>서울특별시 마포구 양화로6길 51 3층<br>인플루언서는 예산에 맞춰 섭외되며, 최종 금액은 상담 후 확정됩니다.</div>
     </div>
     <div class="acts">
