@@ -287,6 +287,7 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
 .qfoot{padding:0 22px 20px;font-size:11.5px;color:#9a93bf;line-height:1.6}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .acts .btn{flex:1 1 200px}
+.acts .cta{flex:1 1 100%;flex-direction:column;gap:3px;min-height:76px;font-size:20px;font-weight:900;box-shadow:0 8px 22px rgba(107,84,160,.35);animation:ctaP 2.4s ease-in-out 3}.acts .cta small{font-size:13px;font-weight:500;opacity:.9}@keyframes ctaP{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}@media (prefers-reduced-motion:reduce){.acts .cta{animation:none}}
 #msg{font-size:14px;color:var(--mute);width:100%}
 </style>
     <div id="quoteHome"></div><div id="quoteWrap">
@@ -306,8 +307,8 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
       <div class="qfoot">주식회사 위펀기획 · wefunplan.com · TEL 010-8801-2290<br>서울특별시 마포구 양화로6길 51 3층<br>인플루언서는 예산에 맞춰 섭외되며, 최종 금액은 상담 후 확정됩니다.</div>
     </div>
     <div class="acts">
-      <button class="btn owner-only" id="sendQ" type="button" style="flex-direction:column;flex:2 1 260px;gap:2px">이 견적으로 상담 신청하기<small style="display:block;font-weight:400;font-size:12px;opacity:.85">카카오톡이나 전화로 담당자가 안내해드려요</small></button>
-      <button class="btn" id="img">견적서 이미지 저장</button>
+      <button class="btn owner-only cta" id="sendQ" type="button">💬 이 견적으로 상담 신청하기<small>카카오톡으로 바로 연결돼요 · 무료 상담</small></button>
+      <button class="btn ghost" id="img">견적서 이미지 저장</button>
       
       
       <span id="msg"></span>
@@ -355,16 +356,18 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
 @media print{body *{visibility:hidden}.qdoc,.qdoc *{visibility:visible}.qdoc{position:absolute;left:0;top:0;width:100%;border:0}.qcp{display:none}}
 </style>
 
-<div class="ov" id="sq" role="dialog" aria-modal="true" aria-label="이 견적으로 상담 신청하기"><div class="box sqbox">
-  <p style="margin:0;font-weight:900;font-size:20px">이 견적으로 상담 신청하기</p><p class="note" style="margin:4px 0 14px">지금 보고 계신 견적서와 함께 상담 신청이 들어가요. 편한 방법을 골라주세요.</p>
+<div class="ov" id="sq" role="dialog" aria-modal="true" aria-label="카카오톡으로 상담받기"><div class="box sqbox">
+  <p style="margin:0;font-weight:900;font-size:21px">카카오톡으로 바로 상담받기</p><p class="note" style="margin:4px 0 14px">지금 보고 계신 견적서를 담당자에게 보내드려요.</p>
   <label class="sqf">매장명<input id="sqStore" autocomplete="organization" placeholder="예) 스케줄 성수"></label>
-  <button class="btn sqkakao" id="sqKakao" type="button">카카오톡으로 보내기</button><p class="note sqkhelp" id="sqKHelp">견적서 링크가 복사되고 카카오톡이 열려요. 채팅창에 붙여넣기만 하면 돼요.</p>
-  <p class="sqor">또는 번호를 남겨주시면 담당자가 연락드려요</p>
-  <label class="sqf">연락받을 번호<input id="sqPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
-  <label class="sqf">하고 싶은 말 (선택)<textarea id="sqMemo" rows="3" placeholder="예) 다음 달부터 시작하고 싶어요"></textarea></label>
+  <ol class="sqsteps"><li>노란 버튼을 누르면 <b>견적서 링크가 자동으로 복사</b>돼요</li><li>열린 카카오톡 채팅창을 <b>꾹 눌러 붙여넣기</b> → 보내기</li></ol>
+  <button class="btn sqkakao" id="sqKakao" type="button">견적 복사하고 카카오톡 열기</button>
   <p class="sqmsg" id="sqMsg"></p>
-  <div class="acts" style="margin-top:6px"><button class="btn" id="sqSend" type="button">번호 남기고 보내기</button><button class="btn ghost" id="sqClose" type="button">닫기</button></div></div></div>
-<style>.sqf{display:block;font-weight:700;font-size:15px;margin:0 0 12px}.sqf input,.sqf textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;font-weight:400;background:var(--bg);color:var(--ink)}.sqmsg{min-height:1.4em;margin:4px 0 0;font-weight:700;text-align:center}.sqmsg.ok{color:#1a8a5a}.sqmsg.err{color:#c62828}.sqkakao{width:100%;background:#fee500;color:#191600;font-weight:800}.sqkhelp{margin:6px 0 0;text-align:center}.sqor{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:13.5px;color:var(--mute)}.sqor:before,.sqor:after{content:"";flex:1;height:1px;background:var(--line)}.sqdone{text-align:center;padding:10px 0}.sqdone b{display:block;font-size:20px;margin-bottom:6px}</style>
+  <details class="sqph" id="sqPh"><summary>카톡 말고 전화로 받을래요</summary>
+  <label class="sqf">연락받을 번호<input id="sqPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
+  <label class="sqf">하고 싶은 말 (선택)<textarea id="sqMemo" rows="2" placeholder="예) 다음 달부터 시작하고 싶어요"></textarea></label>
+  <button class="btn" id="sqSend" type="button" style="width:100%">번호 남기고 상담 신청</button></details>
+  <button class="btn ghost" id="sqClose" type="button" style="width:100%;margin-top:12px">닫기</button></div></div>
+<style>.sqf{display:block;font-weight:700;font-size:15px;margin:0 0 12px}.sqf input,.sqf textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;font-weight:400;background:var(--bg);color:var(--ink)}.sqmsg{min-height:1.4em;margin:4px 0 0;font-weight:700;text-align:center}.sqmsg.ok{color:#1a8a5a}.sqmsg.err{color:#c62828}.sqkakao{width:100%;background:#fee500;color:#191600;font-weight:900;font-size:18px;min-height:60px;box-shadow:0 4px 14px rgba(0,0,0,.12)}.sqsteps{margin:4px 0 14px;padding:12px 14px 12px 32px;background:var(--soft);border-radius:12px;font-size:14.5px;line-height:1.7}.sqsteps b{color:var(--pu2)}.sqph{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.sqph summary{cursor:pointer;text-align:center;font-weight:700;color:var(--mute);font-size:14px;list-style:none;padding:6px}.sqph summary::-webkit-details-marker{display:none}.sqph[open] summary{margin-bottom:10px}.sqmsg.ok{color:#1a8a5a;background:#e9f7ef;border-radius:10px;padding:10px}.sqkhelp{margin:6px 0 0;text-align:center}.sqor{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:13.5px;color:var(--mute)}.sqor:before,.sqor:after{content:"";flex:1;height:1px;background:var(--line)}.sqdone{text-align:center;padding:10px 0}.sqdone b{display:block;font-size:20px;margin-bottom:6px}</style>
 
 <nav class="nav" aria-label="단계 이동">
   <div class="in">
@@ -1068,25 +1071,28 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')ov.classList.remove('
 // ===== 사장님 → 담당자에게 견적 보내기 (메일 + 견적 단가표 시트 「견적 요청」 탭) =====
 function shareItems(x){return x.it.map(i=>i.n+' '+Number(i.q).toLocaleString('ko-KR')+(i.u||'')+' · '+(i.a==null?'예산 협의':(i.e?'약 ':'')+Number(i.a).toLocaleString('ko-KR')+'원'))}
 const SEND_URL=(typeof OWNER_URL!='undefined'?OWNER_URL:location.origin+location.pathname);
+let SQ={st:'',url:''};
+function sqPrep(){const st=$('sqStore').value.trim();if(!st||!S.share||!S.share.it.length)return;if(SQ.st===st&&SQ.url)return;const L=sqLink(st);SQ={st,url:'',long:L};
+  shorten(L).then(u=>{if(SQ.long===L&&u)SQ.url=u}).catch(()=>{})}
+function copyTxt(txt){let ok=false;try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);ok=document.execCommand('copy');ta.remove()}catch(e){}
+  try{navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}return ok}
 if($('sendQ'))$('sendQ').addEventListener('click',()=>{const x=S.share;if(!x||!x.it.length){window.open(KAKAO_CHAT,'_blank','noopener');return}
-  $('sqStore').value=(S.name&&S.name!='매장'?S.name:($('name')?$('name').value.trim():''))||'';$('sqMsg').textContent='';$('sqMsg').className='sqmsg';
-  $('sqSend').disabled=false;$('sqSend').textContent='번호 남기고 보내기';$('sq').classList.add('on');setTimeout(()=>($('sqStore').value?$('sqPhone'):$('sqStore')).focus(),50)});
+  $('sqStore').value=(S.name&&S.name!='매장'?S.name:($('name')?$('name').value.trim():''))||'';$('sqMsg').textContent='';$('sqMsg').className='sqmsg';$('sqPh').open=false;
+  $('sqSend').disabled=false;$('sqSend').textContent='번호 남기고 상담 신청';$('sq').classList.add('on');SQ={st:'',url:''};sqPrep();setTimeout(()=>{if(!$('sqStore').value)$('sqStore').focus()},50)});
+if($('sqStore'))['change','blur'].forEach(e=>$('sqStore').addEventListener(e,sqPrep));
 
 const KAKAO_CHAT='https://pf.kakao.com/_BxhYvX/chat';
 function sqLink(st){const x=S.share,d=new Date();return SEND_URL+'#q='+enc({...x,n:st,r:1,h:(typeof pmode=='undefined'||pmode!='pick')?(S.hook||''):'',d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`})}
-if($('sqKakao'))$('sqKakao').addEventListener('click',async()=>{const st=$('sqStore').value.trim(),m=$('sqMsg');
-  if(!st){m.className='sqmsg err';m.textContent='매장명을 적어주세요.';$('sqStore').focus();return}
-  const win=KAKAO_CHAT?window.open('about:blank','_blank'):null;
-  $('sqKakao').disabled=true;$('sqKakao').textContent='링크 만드는 중…';
-  let url=sqLink(st);const longUrl=url;try{const sh=await shorten(url);if(sh)url=sh}catch(e){}
+// 누르는 순간 바로 복사하고 카카오톡을 열어요 (기다리는 동안 복사가 막히지 않게 링크는 창을 열 때 미리 만들어둠)
+if($('sqKakao'))$('sqKakao').addEventListener('click',()=>{const st=$('sqStore').value.trim(),m=$('sqMsg');
+  if(!st){m.className='sqmsg err';m.textContent='매장명을 먼저 적어주세요.';$('sqStore').focus();return}
+  const longUrl=sqLink(st);const url=(SQ.st===st&&SQ.url)?SQ.url:longUrl;
+  const txt=`[견적 상담 요청] ${st}\n합계 ${$('qTotal')?$('qTotal').textContent:''}\n견적서 보기: ${url}`;
+  const copied=copyTxt(txt);
   try{run('logQuote',BRAND,'kakao',{store:st,total:$('qTotal')?$('qTotal').textContent:'',items:shareItems(S.share),url:longUrl}).catch(()=>{})}catch(e){}
-  const txt=`[견적 요청] ${st}\n합계 ${$('qTotal')?$('qTotal').textContent:''}\n견적서 보기: ${url}`;
-  let copied=false;try{await navigator.clipboard.writeText(txt);copied=true}catch(e){}
-  $('sqKakao').disabled=false;$('sqKakao').textContent='카카오톡으로 보내기';
-  if(KAKAO_CHAT){if(win)win.location.href=KAKAO_CHAT;else location.href=KAKAO_CHAT;
-    m.className='sqmsg ok';m.textContent=copied?'✓ 복사됐어요! 카카오톡 채팅창에 붙여넣고 보내주세요.':'카카오톡 채팅창에 이 링크를 보내주세요: '+url}
-  else if(navigator.share){navigator.share({title:st+' 견적 요청',text:txt}).catch(()=>{});m.className='sqmsg ok';m.textContent='카카오톡을 골라 담당자에게 보내주세요.'}
-  else{m.className='sqmsg ok';m.textContent=copied?'✓ 복사됐어요! 카카오톡에 붙여넣어 보내주세요.':url}});
+  m.className='sqmsg ok';m.innerHTML=copied?'✓ 견적서 링크가 복사됐어요!<br>카카오톡 채팅창을 꾹 눌러 <b>붙여넣기</b> 후 보내주세요.':'카카오톡 채팅창에 아래 링크를 보내주세요<br><b style="word-break:break-all">'+esc(url)+'</b>';
+  $('sqKakao').textContent='다시 복사하고 카카오톡 열기';
+  const w=window.open(KAKAO_CHAT,'_blank');if(!w)location.href=KAKAO_CHAT});
 if($('sqClose'))$('sqClose').addEventListener('click',()=>$('sq').classList.remove('on'));
 if($('sqSend'))$('sqSend').addEventListener('click',async()=>{const st=$('sqStore').value.trim(),ph=$('sqPhone').value.trim(),m=$('sqMsg');
   if(!st){m.className='sqmsg err';m.textContent='매장명을 적어주세요.';return}
