@@ -931,10 +931,11 @@ $('items').addEventListener('change',e=>{const i=e.target;if(!i.dataset.id)retur
 if($('pm'))$('pm').addEventListener('change',e=>{mode=e.target.value;if(pmode=='pick'){renderPick();drawPick()}else{edits={};render()}});
 if(ADMIN){admin=true;document.body.classList.add('admin')}
 let SHARED_ON=false;
-function canBack(){return SHARED_ON||((typeof pmode!='undefined'&&pmode=='pick')||cur>0)}
+function sharedBackTo(){try{const r=document.referrer;if(r&&new URL(r).origin==location.origin&&r.split('#')[0]!=location.href.split('#')[0])return r}catch(e){}return null}
+function canBack(){return SHARED_ON?!!(sharedBackTo()||history.length>1):((typeof pmode!='undefined'&&pmode=='pick')||cur>0)}
 function backUI(){const b=$('backBtn');if(b)b.classList.toggle('on',canBack())}
 function goBack(){if($('ov').classList.contains('on')){$('ov').classList.remove('on');return}
-  if(SHARED_ON){if(history.length>1&&document.referrer)history.back();else location.href=location.pathname+location.search;return}
+  if(SHARED_ON){const r=sharedBackTo();if(r)location.href=r;else history.back();return}
   if(history.state&&history.state.v){history.back();return}
   if(typeof pmode!='undefined'&&pmode=='pick'){setPmode('diag',false);return}if(cur>0)go(cur-1,false)}
 $('backBtn').addEventListener('click',goBack);
@@ -984,14 +985,14 @@ function showShared(x){
    <div class="qacc"><div class="qacc1"><span>입금계좌</span><b>신한은행  140-016-250426</b><button type="button" class="qcp" id="qcp">계좌 복사</button></div><div class="qacc2">예금주 (주)위펀기획 · 입금자명은 매장명으로 해주세요.</div></div>
    <p class="qnote">위 금액으로 확정된 견적서예요. 입금이 확인되면 바로 진행해 드려요.</p>
   </div>
-  <div class="qbtns"><button type="button" class="go" id="qMore" aria-expanded="false">자세한 설명 보기</button><button type="button" id="qShare">링크 공유</button><button type="button" id="qPrint">저장 · 인쇄</button></div>
+  <div class="qbtns"><button type="button" class="go" id="qMore" aria-expanded="false">자세한 설명 보기</button><button type="button" id="qPrint">저장 · 인쇄</button></div>
   <div class="qmore hidden" id="qMoreBox">${x.h?`<p class="qhook">${esc(x.h)}</p>`:''}${x.it.map(i=>`<div class="qwhy"><b>${esc(i.n)}</b>${i.w?`<div class="why"><b>왜 이 상품을 골랐나요?</b><br>${esc(i.w)}</div>`:''}${i.x?`<div class="fx"><b>하면 이렇게 돼요</b>${esc(i.x)}</div>`:''}${!i.w&&!i.x?`<p class="note">${esc(i.p)}</p>`:''}</div>`).join('')}</div>
   <p class="note" id="qMsg" style="text-align:center;margin-top:8px"></p>`;
   document.querySelector('main').prepend(sec);
   if(x.r){const q=sec.querySelector('.qacc');if(q)q.remove();const n=sec.querySelector('.qnote');if(n)n.textContent=x.r==2?'사장님이 견적 페이지에서 결과까지 본 견적이에요. 아직 보내지는 않았어요.':'사장님이 견적 페이지에서 보낸 견적이에요. 금액은 담당자 확인 후 확정돼요.'}
   const msg=t=>$('qMsg').textContent=t;
   if($('qcp'))$('qcp').onclick=async()=>{try{await navigator.clipboard.writeText('신한은행 140-016-250426');$('qcp').textContent='복사됐어요'}catch(e){msg('계좌번호: 신한은행 140-016-250426')}};
-  $('qShare').onclick=async()=>{const url=location.href;if(navigator.share){navigator.share({title:x.n+' 견적서 · 위펀',text:x.n+' 견적서예요 ('+f(net+vat)+', 부가세 '+(x.v?'포함':'별도')+')',url}).catch(()=>{})}else{try{await navigator.clipboard.writeText(url);msg('링크를 복사했어요.')}catch(e){msg('주소창의 링크를 복사해주세요.')}}};
+  if($('qShare'))$('qShare').onclick=async()=>{const url=location.href;if(navigator.share){navigator.share({title:x.n+' 견적서 · 위펀',text:x.n+' 견적서예요 ('+f(net+vat)+', 부가세 '+(x.v?'포함':'별도')+')',url}).catch(()=>{})}else{try{await navigator.clipboard.writeText(url);msg('링크를 복사했어요.')}catch(e){msg('주소창의 링크를 복사해주세요.')}}};
   $('qPrint').onclick=()=>window.print();
   $('qMore').onclick=()=>{const o=$('qMoreBox').classList.toggle('hidden');$('qMore').setAttribute('aria-expanded',!o);$('qMore').textContent=o?'자세한 설명 보기':'설명 접기';if(!o)$('qMoreBox').scrollIntoView({behavior:'smooth',block:'start'})};
 
