@@ -3,16 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="unsafe-url">
-<script>/* 카톡 안 브라우저로 열면 사파리·크롬으로 다시 열어요 (카톡 안에서는 채널에 견적 주소가 안 넘어가서) */
+<script>/* 카톡·인스타·페이스북 등 앱 안 브라우저로 열면 사파리·크롬으로 다시 열어요 (앱 안에서는 상담 요청이 채널에 제대로 안 넘어가서) */
 (function(){try{
-  if(!/KAKAOTALK/i.test(navigator.userAgent)||/^#q=/.test(location.hash)||/\/admin\//.test(location.pathname))return;
-  var ext='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href.split('#')[0]);
+  var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua),and=/Android/i.test(ua);
+  var app=/KAKAOTALK/i.test(ua)?'kakao':/Instagram/i.test(ua)?'인스타그램':/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)?'페이스북':/Barcelona|Threads/i.test(ua)?'스레드':/NAVER\(inapp|Line\/|DaumApps|everytimeApp/i.test(ua)?'앱':'';
+  if(!app||!(ios||and)||/^#q=/.test(location.hash)||/\/admin\//.test(location.pathname))return;
+  var url=location.href.split('#')[0],ext;
+  if(app=='kakao')ext='kakaotalk://web/openExternal?url='+encodeURIComponent(url);
+  else if(ios)ext='x-safari-'+url;   // iOS 17+ : 사파리로 열기
+  else ext='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
   window.__extOpen=function(){location.href=ext};
   if(!sessionStorage.getItem('extTry')){sessionStorage.setItem('extTry','1');location.href=ext}
-  var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),br=ios?'사파리':'크롬';
+  var br=ios?'사파리':'크롬',nm=app=='kakao'?'카카오톡':app;
   document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){
     var d=document.createElement('div');d.id='extBan';
-    d.innerHTML='<div style="font-weight:900;font-size:17px;margin-bottom:6px">'+br+'로 열어주세요</div><div style="font-size:14px;line-height:1.6;margin-bottom:12px">카카오톡 안에서는 상담 요청이 담당자에게 제대로 안 넘어가요.</div><button type="button" onclick="__extOpen()" style="width:100%;min-height:52px;border:0;border-radius:14px;background:#fee500;color:#191600;font-weight:900;font-size:17px">'+br+'로 열기</button><div style="font-size:12.5px;color:#666;margin-top:10px;line-height:1.6">안 열리면 오른쪽 아래 <b>⋯</b> 또는 <b>공유</b> 버튼 → <b>'+(ios?'Safari로 열기':'다른 브라우저로 열기')+'</b>를 눌러주세요.</div><button type="button" onclick="this.parentNode.remove()" style="margin-top:10px;border:0;background:none;color:#888;font-size:13px;text-decoration:underline">그냥 여기서 볼게요</button>';
+    d.innerHTML='<div style="font-weight:900;font-size:17px;margin-bottom:6px">'+br+'로 열어주세요</div><div style="font-size:14px;line-height:1.6;margin-bottom:12px">'+nm+' 안에서는 상담 요청이 담당자에게 제대로 안 넘어가요.</div><button type="button" onclick="__extOpen()" style="width:100%;min-height:52px;border:0;border-radius:14px;background:#fee500;color:#191600;font-weight:900;font-size:17px">'+br+'로 열기</button><div style="font-size:12.5px;color:#666;margin-top:10px;line-height:1.6">안 열리면 오른쪽 위·아래 <b>⋯</b> 버튼 → <b>'+(ios?'Safari로 열기 / 외부 브라우저로 열기':'다른 브라우저로 열기 / 외부 브라우저로 열기')+'</b>를 눌러주세요.</div><button type="button" onclick="this.parentNode.remove()" style="margin-top:10px;border:0;background:none;color:#888;font-size:13px;text-decoration:underline">그냥 여기서 볼게요</button>';
     d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#fff;border-radius:18px;padding:18px 18px 12px;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center;font-family:inherit';
     document.body.appendChild(d)},900)});
 }catch(e){}})()</script>
