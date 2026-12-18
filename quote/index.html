@@ -121,7 +121,7 @@ input[type=text]:focus,input[type=url]:focus,select:focus{border-color:var(--pu)
     <p class="no">1 / 6</p>
     <h2>어떤 매장인가요?</h2>
     <p class="lead">매장명을 넣으면 주소·업종과 네이버·카카오·구글 리뷰 현황을 찾아와요. 매장명 없이 바로 다음으로 넘어가도 돼요.</p>
-    <label class="field"><span>매장명</span><input type="text" id="name" placeholder="예) 스케줄 성수" autocomplete="off"></label>
+    <label class="field"><span>매장명</span><input type="text" id="name" placeholder="예) 우리동네 고깃집 망원점" autocomplete="off"></label>
     <p class="hint" id="nameHint">매장명을 입력한 뒤 <b>잠시만 기다려주세요!</b> 주소·업종·리뷰를 알아서 찾아와요. <button type="button" class="hintlink" id="manualOpen">직접 입력할게요</button></p>
     <p class="st" id="findSt"></p>
     <div class="found hidden" id="found"><p class="fk">이 매장이 맞나요?</p><b class="fn" id="fName"></b>
@@ -360,7 +360,7 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
 
 <div class="ov" id="sq" role="dialog" aria-modal="true" aria-label="카카오톡으로 상담받기"><div class="box sqbox">
   <p style="margin:0;font-weight:900;font-size:21px">카카오톡으로 바로 상담받기</p><p class="note" style="margin:4px 0 14px">지금 보고 계신 견적서를 담당자에게 보내드려요.</p>
-  <label class="sqf">매장명<input id="sqStore" autocomplete="organization" placeholder="예) 스케줄 성수"></label>
+  <label class="sqf">매장명<input id="sqStore" autocomplete="organization" placeholder="예) 우리동네 고깃집 망원점"></label>
   <ol class="sqsteps"><li>노란 버튼을 누르면 <b>견적서 링크가 자동으로 복사</b>돼요</li><li>열린 카카오톡 채팅창을 <b>꾹 눌러 붙여넣기</b> → 보내기</li></ol>
   <button class="btn sqkakao" id="sqKakao" type="button">견적 복사하고 카카오톡 열기</button>
   <p class="sqmsg" id="sqMsg"></p>
@@ -847,7 +847,7 @@ $('type').addEventListener('change',()=>{typeAuto=false});
 function guessType(t){const r=TYPE_RULE.find(([re])=>re.test(t));if(r&&typeAuto)$('type').value=r[1]}
 $('link').addEventListener('input',()=>{linkAuto=!$('link').value});
 $('fYes').addEventListener('click',()=>{$('fBtns').classList.add('hidden');$('fOk').classList.remove('hidden')});
-$('fNo').addEventListener('click',()=>{$('found').classList.add('hidden');$('nameHint').classList.remove('hidden');$('findStats').classList.add('hidden');D={};lastQ='';$('findSt').className='st';$('findSt').textContent='다른 지점이면 매장명을 지점까지 다시 적어주세요. (예: 더기와 합정점) 아니면 아래에 직접 넣어주세요.';showManual()});
+$('fNo').addEventListener('click',()=>{$('found').classList.add('hidden');$('nameHint').classList.remove('hidden');$('findStats').classList.add('hidden');D={};lastQ='';$('findSt').className='st';$('findSt').textContent='다른 지점이면 매장명을 지점까지 다시 적어주세요. (예: 우리동네 고깃집 망원점) 아니면 아래에 직접 넣어주세요.';showManual()});
 function showManual(){$('manual').classList.remove('hidden')}
 $('manualOpen').addEventListener('click',()=>{showManual();$('addrIn').focus()});
 $('addrIn').addEventListener('input',()=>{D.addr=$('addrIn').value.trim()});
@@ -898,7 +898,7 @@ async function autoFind(){
   if(found){st.className='st';st.textContent='';$('fName').textContent=(kp&&kp.name)||found.name;$('fAddr').textContent=(kp&&kp.address)||found.address||'-';$('fCat').textContent=(kp&&kp.category)||$('type').value;
     $('found').classList.remove('hidden'),$('nameHint').classList.add('hidden');$('fBtns').classList.remove('hidden');$('fOk').classList.add('hidden');showStats(true)}
   else if(np===undefined&&kp===undefined){st.className='st';st.textContent='매장명으로 네이버 지도 링크를 넣어뒀어요. 정확한 링크가 있으면 바꿔 넣어주세요.'}
-  else{st.className='st';st.textContent='매장을 찾지 못했어요. 지점명까지 넣어보시거나, 아래에 주소·업종을 직접 넣어주세요. (예: 더기와 합정점)';showManual()}
+  else{st.className='st';st.textContent='매장을 찾지 못했어요. 지점명까지 넣어보시거나, 아래에 주소·업종을 직접 넣어주세요. (예: 우리동네 고깃집 망원점)';showManual()}
 }
 
 // ===== 예시 매장 (담당자) =====
