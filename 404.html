@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="unsafe-url"><title>견적서 여는 중</title>
 <script>(function(){var m=location.pathname.match(/\/g\/([A-Za-z0-9_-]{4,20})\/?$/);if(!m)return;
+// 아이폰 시험용(12-19): #kakao2 = 1.5초 뒤 이동(누른 직후가 아니라 앱 바로 열림을 피해 카카오 웹페이지를 거치게), #kakao3 = 직접 눌러 새 창
+if(location.hash=='#kakao2'){setTimeout(function(){location.href='https://pf.kakao.com/_BxhYvX/chat'},1500);return}
+if(location.hash=='#kakao3')return;
 if(location.hash=='#kakao'){location.replace('https://pf.kakao.com/_BxhYvX/chat');return}
 location.replace('https://is.gd/'+m[1]);})();</script>
 <style>body{font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;color:#333;text-align:center;padding:20px}a{color:#555}</style></head>
 <body><div><p style="font-size:18px;font-weight:700" id="t">페이지를 찾을 수 없어요</p><p><a id="h" href="./">처음 화면으로 가기</a></p></div>
-<script>if(location.hash=='#kakao'){document.getElementById('t').textContent='카카오톡으로 연결하고 있어요…';document.getElementById('h').href='https://pf.kakao.com/_BxhYvX/chat';document.getElementById('h').textContent='안 넘어가면 여기를 눌러주세요'}else{var b=location.pathname.split('/').filter(Boolean)[0];if(b)document.getElementById('h').href='/'+b+'/quote/';}</script></body></html>
+<script>if(location.hash=='#kakao2'||location.hash=='#kakao3'){document.getElementById('t').textContent=location.hash=='#kakao2'?'카카오톡으로 연결하고 있어요… (시험 2)':'아래 버튼을 눌러주세요 (시험 3)';var h=document.getElementById('h');h.href='https://pf.kakao.com/_BxhYvX/chat';h.target='_blank';h.textContent='카카오톡 채널 열기'}else if(location.hash=='#kakao'){document.getElementById('t').textContent='카카오톡으로 연결하고 있어요…';document.getElementById('h').href='https://pf.kakao.com/_BxhYvX/chat';document.getElementById('h').textContent='안 넘어가면 여기를 눌러주세요'}else{var b=location.pathname.split('/').filter(Boolean)[0];if(b)document.getElementById('h').href='/'+b+'/quote/';}</script></body></html>
