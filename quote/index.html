@@ -774,7 +774,7 @@ function quote(L,nm){
 const KWV={};let kwAsk='';
 const vfmt=n=>n>=10000?(Math.round(n/1000)/10)+'만':n.toLocaleString();
 function drawKw(kw){
-  $('dKw').innerHTML=kw.map(k=>{const v=KWV[k.replace(/\s/g,'')];return`<span>${esc(k)}${v==null?'':`<small>${v<10?'월 10회 미만':'월 '+vfmt(v)+'회 검색'}</small>`}</span>`}).join('')+
+  $('dKw').innerHTML=kw.map(k=>{const v=KWV[k.replace(/\s/g,'')];return`<span>${esc(k)}${v==null?'':`<small>${v<=10?'월 10회 미만':'월 '+vfmt(v)+'회 검색'}</small>`}</span>`}).join('')+
     (kw.some(k=>KWV[k.replace(/\s/g,'')]!=null)?'<p class="kwn">네이버 월간 검색량 (PC+모바일, 최근 30일)</p>':'');
   const need=kw.filter(k=>!(k.replace(/\s/g,'') in KWV)),key=need.join('|');
   if(!need.length||key==kwAsk)return;kwAsk=key;
