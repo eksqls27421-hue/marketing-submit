@@ -1147,7 +1147,10 @@ if($('sqKakao'))$('sqKakao').addEventListener('click',()=>{const st=$('sqStore')
   // 카카오 채널 채팅에 '이전 페이지'로 견적 주소가 같이 찍히게, 여는 순간만 주소에 견적 코드를 붙여둠
   const code=(url.match(/^https:\/\/is\.gd\/([A-Za-z0-9_-]+)$/)||[])[1],keep=location.href;
   if(code)try{history.replaceState(history.state,'',location.pathname.replace(/\/?$/,'/')+'g/'+code)}catch(e){}
-  if(SQ_MOB){sessionStorage.setItem('sqBack',keep);location.href=KAKAO_CHAT}   // 휴대폰은 같은 창에서 열어야 카카오톡 앱이 바로 떠요
+  const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+  // 아이폰: 우리 사이트 중간 페이지(…/g/코드#kakao)를 한 번 거쳐서 카톡을 열어요 → 아이폰이 앱으로 바로 건너뛰지 않아 견적 주소가 같이 넘어가요
+  if(IOS&&code){sessionStorage.setItem('sqBack',keep);try{history.replaceState(history.state,'',keep)}catch(e){}location.href=location.pathname.replace(/\/g\/[^/]*$/,'').replace(/\/?$/,'/')+'g/'+code+'#kakao'}
+  else if(SQ_MOB){sessionStorage.setItem('sqBack',keep);location.href=KAKAO_CHAT}   // 휴대폰은 같은 창에서 열어야 카카오톡 앱이 바로 떠요
   else{const w=window.open(KAKAO_CHAT,'_blank');if(!w)location.href=KAKAO_CHAT}
   if(code)setTimeout(()=>{try{history.replaceState(history.state,'',keep)}catch(e){}},4000)});
 window.addEventListener('pageshow',()=>{try{const k=sessionStorage.getItem('sqBack');if(k){sessionStorage.removeItem('sqBack');if(location.href!=k)history.replaceState(history.state,'',k)}}catch(e){}});
