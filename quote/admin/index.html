@@ -1146,7 +1146,8 @@ function sqBeacon(st,memo,longUrl){const lq=JSON.stringify({fn:'logQuote',args:[
 const SQ_MOB=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 // 휴대폰: 견적서를 사진으로 만들어 두었다가 공유 창으로 카톡에 보내요 (채팅방에 견적서가 바로 보이게)
 let SQIMG=null;
-function sqImgPrep(){SQIMG=null;if(!SQ_MOB||!navigator.share||typeof html2canvas!='function')return;
+const SQ_PHOTO=false; // 공유 창은 친구 목록만 떠서 채널로 바로 못 보냄 → 끔 (2026-12-18)
+function sqImgPrep(){SQIMG=null;if(!SQ_PHOTO||!SQ_MOB||!navigator.share||typeof html2canvas!='function')return;
   html2canvas($('quoteBox'),{scale:2,backgroundColor:'#ffffff',ignoreElements:el=>el.classList&&el.classList.contains('noimg')}).then(c=>c.toBlob(b=>{if(!b)return;
     const f=new File([b],'견적서.png',{type:'image/png'});if(navigator.canShare&&!navigator.canShare({files:[f]}))return;SQIMG=f;
     $('sqShare').classList.remove('hidden');$('sqShHelp').classList.remove('hidden');$('sqKakao').classList.add('alt');const ss=document.querySelector('#sq .sqsteps');if(ss)ss.classList.add('hidden');$('sqKakao').textContent='카카오톡 채팅방만 열기'},'image/png')).catch(()=>{})}
