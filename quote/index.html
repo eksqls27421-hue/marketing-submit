@@ -3,7 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="unsafe-url">
-<script>/* 카톡 안 브라우저로 열면 사파리·크롬으로 다시 열어요 (카톡 안에서는 채널에 견적 주소가 안 넘어가서) */(function(){try{if(/KAKAOTALK/i.test(navigator.userAgent)&&!/^#q=/.test(location.hash)&&!/\/admin\//.test(location.pathname)&&!sessionStorage.getItem('extTry')){sessionStorage.setItem('extTry','1');location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}}catch(e){}})()</script>
+<script>/* 카톡 안 브라우저로 열면 사파리·크롬으로 다시 열어요 (카톡 안에서는 채널에 견적 주소가 안 넘어가서) */
+(function(){try{
+  if(!/KAKAOTALK/i.test(navigator.userAgent)||/^#q=/.test(location.hash)||/\/admin\//.test(location.pathname))return;
+  var ext='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href.split('#')[0]);
+  window.__extOpen=function(){location.href=ext};
+  if(!sessionStorage.getItem('extTry')){sessionStorage.setItem('extTry','1');location.href=ext}
+  var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),br=ios?'사파리':'크롬';
+  document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){
+    var d=document.createElement('div');d.id='extBan';
+    d.innerHTML='<div style="font-weight:900;font-size:17px;margin-bottom:6px">'+br+'로 열어주세요</div><div style="font-size:14px;line-height:1.6;margin-bottom:12px">카카오톡 안에서는 상담 요청이 담당자에게 제대로 안 넘어가요.</div><button type="button" onclick="__extOpen()" style="width:100%;min-height:52px;border:0;border-radius:14px;background:#fee500;color:#191600;font-weight:900;font-size:17px">'+br+'로 열기</button><div style="font-size:12.5px;color:#666;margin-top:10px;line-height:1.6">안 열리면 오른쪽 아래 <b>⋯</b> 또는 <b>공유</b> 버튼 → <b>'+(ios?'Safari로 열기':'다른 브라우저로 열기')+'</b>를 눌러주세요.</div><button type="button" onclick="this.parentNode.remove()" style="margin-top:10px;border:0;background:none;color:#888;font-size:13px;text-decoration:underline">그냥 여기서 볼게요</button>';
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#fff;border-radius:18px;padding:18px 18px 12px;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center;font-family:inherit';
+    document.body.appendChild(d)},900)});
+}catch(e){}})()</script>
 <script>(function(){var g=new URLSearchParams(location.search).get('go');if(g&&/^[A-Za-z0-9_-]{4,20}$/.test(g))location.replace('https://is.gd/'+g)})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>위펀 마케팅 견적</title>
