@@ -75,7 +75,7 @@ input[type=text]:focus,input[type=url]:focus,select:focus{border-color:var(--pu)
 .found .fk{margin:0 0 4px;color:var(--pu2);font-weight:700;font-size:14px}.found .fn{display:block;font-size:20px;font-weight:900;margin-bottom:8px}
 .frow{display:grid;grid-template-columns:3.5em minmax(0,1fr);gap:8px;font-size:15px;padding:4px 0}.frow span{color:var(--mute)}
 .fbtn{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.fbtn .btn{flex:1 1 140px;min-height:46px;font-size:15px}.fok{margin:10px 0 0;color:#1a8a5a;font-weight:700}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px}
 @media(max-width:380px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stats b.na{color:var(--mute);font-size:15px;font-weight:700}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.stats small{display:block;color:var(--mute);font-size:12px}.stats b{font-size:18px;font-weight:900}.stats b.bad{color:#d0365a}.stats b.ok{color:#1a8a5a}
@@ -94,7 +94,10 @@ input[type=text]:focus,input[type=url]:focus,select:focus{border-color:var(--pu)
 .btn:disabled{opacity:.45;cursor:default}
 .pre{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px;margin-top:6px}
 .pre button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:64px;text-align:left}
-.pre button:hover{border-color:var(--pu)}.pre button b{display:block;font-size:15px}.pre button small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.pre button:hover{border-color:var(--pu)}.pre button b{display:block;font-size:15px}.pre button small{display:block;color:var(--mute);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pretabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:8px;scrollbar-width:none}.pretabs::-webkit-scrollbar{display:none}.pretabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink)}.pretabs button[aria-pressed=true]{background:var(--pu);border-color:var(--pu);color:#fff}
+.prebox .pre{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}.prebox .pre button{min-height:0;padding:10px 12px;border-width:1px}.prebox .pre button b{font-size:14.5px}.prebox .pre .premore{text-align:center;color:var(--pu2);font-weight:700;font-size:14px;background:transparent;border-style:dashed}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .admbox{border:2px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:18px}
 .admin-only{display:none}body.admin .admin-only{display:block}body.admin .owner-only{display:none!important}
 </style>
@@ -124,7 +127,7 @@ input[type=text]:focus,input[type=url]:focus,select:focus{border-color:var(--pu)
     <label class="field"><span>업종</span>
       <select id="type"><optgroup label="음식점"><option>한식</option><option>고기구이</option><option>바베큐·캠핑</option><option>치킨·호프</option><option>양식·카페</option><option>일식·중식</option><option>주점</option><option>가족·단체 모임 위주</option></optgroup><optgroup label="음식점이 아니에요"><option>뷰티 (헤어·네일·피부)</option><option>병원·의원</option><option>숙박 (호텔·펜션)</option><option>학원·교육</option><option>쇼핑·소매</option><option>기타 서비스</option></optgroup></select>
     </label>
-    <div class="admbox"><b>매장명 없이 예시로 둘러보기</b><p class="st" style="margin:2px 0 10px">우리 매장과 비슷한 상황을 누르면 어떤 상품이 왜 필요한지 바로 볼 수 있어요.</p><div class="pre" id="presets"></div></div>
+    <div class="admbox prebox"><b>매장명 없이 예시로 둘러보기</b><p class="st" style="margin:2px 0 10px">비슷한 매장을 누르면 어떤 상품이 왜 필요한지 바로 보여드려요.</p><div class="pretabs" id="preTabs"></div><div class="pre" id="presets"></div></div>
   </section>
   <section class="step hidden" data-s="1">
     <p class="no">2 / 6</p>
@@ -295,7 +298,7 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
       <button class="btn owner-only" id="sendQ" type="button">담당자에게 견적 보내기</button>
       <button class="btn" id="img">견적서 이미지 저장</button>
       <!--ADM--><button class="btn ghost admin-only" id="shareBtn" style="flex:1 1 200px">결제용 견적서 링크 복사<small style="display:block;font-weight:400;font-size:12px">확정된 견적 · 사장님께 보내는 링크 · 실가격·마진 없음</small></button><!--/ADM-->
-      <a class="btn ghost owner-only" href="http://pf.kakao.com/" id="talk">상담 신청하기</a>
+      <a class="btn ghost owner-only" href="https://pf.kakao.com/_BxhYvX/chat" target="_blank" rel="noopener" id="talk">상담 신청하기</a>
       
       <span id="msg"></span>
     </div>
@@ -495,6 +498,8 @@ const fam=s=>s.type=='가족·단체 모임 위주';
 const NONFOOD=['뷰티 (헤어·네일·피부)','병원·의원','숙박 (호텔·펜션)','학원·교육','쇼핑·소매','기타 서비스'];
 const nf=s=>!!s&&NONFOOD.includes(s.type);
 const FOOD_ONLY=['expM','krmk','twmk','jpmk'];
+const HOSP_BAN=['expM','expT','blogTop','nrev','krev','cafe','krmk','twmk','jpmk','xhs1','xhs10','kol','cnStart','cnSilver','dprev','gdrev']; // 의료법 제56조(치료경험담 광고 금지)
+const hosp=s=>!!s&&s.type=='병원·의원';
 function W(t){if(!nf(S)||t==null)return t;return String(t).replace(/지도·맛집 앱/g,'지도·리뷰 앱').replace(/맛집 앱/g,'리뷰 앱').replace(/맛집 정보/g,'매장 정보').replace(/맛집 체험단/g,'블로그 체험단').replace(/중국인 맛집/g,'중국인 추천').replace(/맛집/g,'인기 매장').replace(/먹스타/g,'인플루언서').replace(/음식 기획/g,'콘텐츠 기획').replace(/식당/g,'매장').replace(/메뉴/g,'서비스')}
 function wTree(el){if(!el||!nf(S))return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=W(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}
 const fx=s=>s.cn||s.jp||s.en;
@@ -582,6 +587,9 @@ const PRESET=[
  {n:'리뷰는 많은데 손님이 줄어든 식당',d:'리뷰 300개 이상 · 새 손님 늘리기 · 월 100~200만원',type:'한식',area:'office',goals:['new'],targets:['kr'],budget:'2',stage:'run',reviews:'2',adExp:'some'},
  {n:'새로 연 동네 미용실',d:'오픈 2개월 · 리뷰 적음 · 월 50~100만원',type:'뷰티 (헤어·네일·피부)',area:'local',goals:['new','review'],targets:['kr'],budget:'1',stage:'new',reviews:'0',adExp:'none'},
  {n:'외국인 손님 받고 싶은 네일·피부샵',d:'홍대·명동 관광지 · 중국·일본 손님 · 월 100~200만원',type:'뷰티 (헤어·네일·피부)',area:'tour',goals:['foreign'],targets:['cn','jp'],budget:'2',stage:'run',reviews:'1',adExp:'some'},
+ {n:'새로 연 동네 의원',d:'개원 3개월 · 검색 노출 · 월 50~100만원',type:'병원·의원',area:'local',goals:['new','search'],targets:['kr'],budget:'1',stage:'new',reviews:'0',adExp:'none'},
+ {n:'검색에 잘 안 보이는 치과',d:'운영 중 · 지역 검색 1위 · 월 100~200만원',type:'병원·의원',area:'local',goals:['search'],targets:['kr'],budget:'2',stage:'run',reviews:'1',adExp:'some'},
+ {n:'외국인 환자 받고 싶은 피부과',d:'강남·명동 · 중국·일본 손님 · 월 100~200만원',type:'병원·의원',area:'tour',goals:['foreign'],targets:['cn','jp'],budget:'2',stage:'run',reviews:'1',adExp:'some'},
  {n:'주말 예약을 채우고 싶은 펜션',d:'가족·커플 손님 · 검색·리뷰 · 월 50~100만원',type:'숙박 (호텔·펜션)',area:'local',goals:['search','review'],targets:['kr'],budget:'1',stage:'run',reviews:'1',adExp:'none'}
 ];
 
@@ -609,7 +617,7 @@ function build(t){
   if(fw.cafeWeak)ev.cafe=[3,`네이버 카페에서 우리 가게 이야기가 ${tt.cafe}건밖에 없어요. 동네 입소문이 아직 안 난 상태예요.`];
   if(fw.gWeak){const g=tt.google;['mgmt2','ads'].forEach(id=>ev[id]=[2,`구글 지도 리뷰가 ${g.count||0}개${g.rating?'(평점 '+g.rating+'점)':''}라 구글로 찾는 손님(특히 외국인)에게 약해요.`])}
   if(fw.revWeak)ev.nrev=[3,`네이버 방문자 리뷰가 ${tt.naverVisitor}개예요. 50개는 넘어야 비교할 때 밀리지 않아요.`];
-  const ranked=P.map(p=>{const r=(nf(S)&&FOOD_ONLY.includes(p.id))?[0]:RULE[p.id]?RULE[p.id](S):[0];let sc=r[0],why=r[1];const e=ev[p.id];
+  const ranked=P.map(p=>{const r=((nf(S)&&FOOD_ONLY.includes(p.id))||(hosp(S)&&HOSP_BAN.includes(p.id)))?[0]:RULE[p.id]?RULE[p.id](S):[0];let sc=r[0],why=r[1];const e=ev[p.id];
     if(sc>0&&e){sc+=e[0];if(e[1])why=e[1]+' '+why}else if(sc<=0&&e&&e[0]>=3&&S.kr){sc=e[0];why=e[1]}
     return{p,score:sc,why}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
   const maxN=S.adExp=='none'?[2,3,4][t]:[3,4,6][t];
@@ -785,6 +793,7 @@ function render(){
   const G=diag();$('rHook').textContent=G.hook;S.hook=G.hook;
   const li=a=>a.map(([b,sm])=>`<li><b>${esc(b)}</b><small>${esc(sm)}</small></li>`).join('');
   $('dGood').innerHTML=li(G.good);$('dLack').innerHTML=li(G.lack)||'<li><b>크게 부족한 점이 없어요</b><small>지금 잘 되는 걸 더 키우는 데 집중해요.</small></li>';
+  if(hosp(S))$('dLack').insertAdjacentHTML('beforeend','<li><b>병원은 후기·체험단 광고가 제한돼요</b><small>의료법상 치료 후기·체험단·리뷰 작업은 위험해서, 검색·지도 노출과 광고 위주로 골랐어요.</small></li>');
   const ad=(D.kp&&D.kp.address)||(D.np&&D.np.address)||'';
   $('dInfo').innerHTML=[D.kp&&D.kp.category,ad,G.R&&('카카오맵 '+G.R.rt+'점'+(G.R.cnt?' · 평가 '+G.R.cnt+'건':''))].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
   $('dKwBox').classList.toggle('hidden',!G.kw.length);$('dKw').innerHTML=G.kw.map(k=>`<span>${esc(k)}</span>`).join('');
@@ -844,12 +853,10 @@ function SW(){const t=D.st||{};const f={};
 function showStats(loading){const t=D.st||{};const f=SW(),c=(ok,bad)=>bad?'bad':ok?'ok':'';const n=v=>Number(v).toLocaleString('ko-KR');
   const L=loading?'불러오는 중':'-';
   const it=[
-   ['네이버 방문자 리뷰',t.naverVisitor!=null?n(t.naverVisitor)+'개':null,c(t.naverVisitor>=300,f.revWeak),''],
    ['네이버 블로그 리뷰',t.naverBlogReview!=null?n(t.naverBlogReview)+'개':t.blog!=null?n(t.blog)+'개':null,c(f.blogGood,f.blogWeak),t.blog30!=null?`최근 한 달 블로그 ${t.blog30}개`:''],
    ['네이버 별점',t.naverScore?t.naverScore+'점':null,c(t.naverScore>=4.5,t.naverScore&&t.naverScore<4.2),''],
    ['카카오맵 별점',t.kakao?t.kakao.rating+'점':null,t.kakao?c(t.kakao.rating>=4.3,t.kakao.rating<4):'',t.kakao&&t.kakao.count!=null?`평가 ${n(t.kakao.count)}건`:''],
-   ['구글 별점',t.google?(t.google.rating?t.google.rating+'점':'리뷰 없음'):null,t.google?c(f.gGood,f.gWeak):'',t.google?`리뷰 ${n(t.google.count||0)}개`:''],
-   ['네이버 카페 글',t.cafe!=null?n(t.cafe)+'개':null,c(f.cafeGood,f.cafeWeak),'']];
+   ['구글 별점',t.google?(t.google.rating?t.google.rating+'점':'리뷰 없음'):null,t.google?c(f.gGood,f.gWeak):'',t.google?`리뷰 ${n(t.google.count||0)}개`:'']];
   $('findStats').innerHTML=it.map(([a,b,cl,sm])=>`<div><small>${a}</small><b class="${b==null?'na':cl}">${esc(b??L)}</b>${sm?`<small>${esc(sm)}</small>`:''}</div>`).join('');$('findStats').classList.remove('hidden')}
 function autoAnswer(){const t=D.st;if(!t)return;
   if(t.naverVisitor!=null){const v=t.naverVisitor<50?'0':t.naverVisitor<300?'1':'2';const r=document.querySelector(`[name=reviews][value="${v}"]`);if(r)r.checked=true}
@@ -878,7 +885,14 @@ async function autoFind(){
 }
 
 // ===== 예시 매장 (담당자) =====
-$('presets').innerHTML=PRESET.map((p,i)=>`<button type="button" data-pre="${i}"><b>${esc(p.n)}</b><small>${esc(p.d)}</small></button>`).join('');
+const PRE_CAT=p=>p.type=='뷰티 (헤어·네일·피부)'?'뷰티':p.type=='병원·의원'?'병원':p.type=='숙박 (호텔·펜션)'?'숙박':/외국인|중국|일본|관광/.test(p.n)?'외국인 손님':'음식점';
+const PRE_CATS=['음식점','외국인 손님','뷰티','병원','숙박'].filter(c=>PRESET.some(p=>PRE_CAT(p)==c));let preCat=PRE_CATS[0];
+let preAll=false;
+function drawPresets(){$('preTabs').innerHTML=PRE_CATS.map(c=>`<button type="button" data-pc="${c}" aria-pressed="${c==preCat}">${c}</button>`).join('');
+  const L=PRESET.map((p,i)=>[p,i]).filter(([p])=>PRE_CAT(p)==preCat);const V=preAll?L:L.slice(0,4);
+  $('presets').innerHTML=V.map(([p,i])=>`<button type="button" data-pre="${i}"><b>${esc(p.n)}</b><small>${esc(p.d)}</small></button>`).join('')+(L.length>V.length?`<button type="button" class="premore" data-more="1">예시 ${L.length-V.length}개 더 보기 ⌄</button>`:'')}
+drawPresets();$('preTabs').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;preCat=b.dataset.pc;preAll=false;drawPresets()});
+$('presets').addEventListener('click',e=>{if(e.target.closest('[data-more]')){preAll=true;drawPresets()}});
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;const p=PRESET[+b.dataset.pre];
   $('name').value=p.n;lastQ=p.n;D={};$('type').value=p.type;$('link').value='https://map.naver.com/p/search/'+encodeURIComponent(p.n);
   document.querySelectorAll('.step:not(.res) input[type=checkbox],.step:not(.res) input[type=radio]').forEach(i=>{
@@ -1047,7 +1061,7 @@ if($('sendQ'))$('sendQ').addEventListener('click',()=>{const x=S.share;if(!x||!x
   $('sqStore').value=(S.name&&S.name!='매장'?S.name:($('name')?$('name').value.trim():''))||'';$('sqMsg').textContent='';$('sqMsg').className='sqmsg';
   $('sqSend').disabled=false;$('sqSend').textContent='번호 남기고 보내기';$('sq').classList.add('on');setTimeout(()=>($('sqStore').value?$('sqPhone'):$('sqStore')).focus(),50)});
 
-const KAKAO_CHAT='';
+const KAKAO_CHAT='https://pf.kakao.com/_BxhYvX/chat';
 function sqLink(st){const x=S.share,d=new Date();return SEND_URL+'#q='+enc({...x,n:st,r:1,h:(typeof pmode=='undefined'||pmode!='pick')?(S.hook||''):'',d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`})}
 if($('sqKakao'))$('sqKakao').addEventListener('click',async()=>{const st=$('sqStore').value.trim(),m=$('sqMsg');
   if(!st){m.className='sqmsg err';m.textContent='매장명을 적어주세요.';$('sqStore').focus();return}
