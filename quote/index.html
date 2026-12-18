@@ -368,6 +368,7 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
   <p style="margin:0;font-weight:900;font-size:21px">카카오톡으로 바로 상담받기</p><p class="note" style="margin:4px 0 14px">지금 보고 계신 견적서를 담당자에게 보내드려요.</p>
   <label class="sqf">매장명<input id="sqStore" autocomplete="organization" placeholder="예) 우리동네 고깃집 망원점"></label>
   <label class="sqf">고민거리가 있다면 편하게 적어주세요 <span style="font-weight:400;color:var(--mute)">(선택)</span><textarea id="sqMemo" rows="3" placeholder="예) 주말엔 괜찮은데 평일 저녁이 너무 비어요"></textarea></label>
+  <label class="sqf hidden" id="sqAtWrap">휴대폰 번호 <span style="font-weight:400;color:var(--mute)">(견적서를 카카오톡으로 보내드려요)</span><input id="sqAtPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-1234-5678"></label>
   <ol class="sqsteps"><li>노란 버튼을 누르면 <b>견적서가 담당자에게 바로 전달</b>돼요</li><li>열린 카카오톡에 <b>"상담 원해요"처럼 한마디만</b> 남겨주세요 <small style="display:block;color:var(--mute)">견적 링크도 복사돼 있어서, 붙여넣으면 더 빨리 확인해요</small></li></ol>
   <button class="btn sqkakao hidden" id="sqShare" type="button">📷 견적서 사진으로 카톡 보내기</button>
   <p class="note sqshhelp hidden" id="sqShHelp">공유 창에서 <b>카카오톡 → 담당자 채팅방</b>을 고르면 견적서 사진과 링크가 같이 보내져요. 채팅방이 목록에 없으면 아래 버튼으로 채팅방을 먼저 열어주세요.</p>
@@ -1106,6 +1107,9 @@ if($('sqStore'))['change','blur'].forEach(e=>{$('sqStore').addEventListener(e,sq
 let sqT=null;if($('sqStore'))['sqStore','sqMemo'].forEach(i=>$(i).addEventListener('input',()=>{clearTimeout(sqT);sqT=setTimeout(sqPrep,500)}));
 
 const KAKAO_CHAT='https://pf.kakao.com/_BxhYvX/chat';
+// 알림톡: 카톡 버튼 누르면 입력한 번호로 채널 이름의 견적서 링크 알림톡을 보내요 (템플릿 승인·서버 키 등록 뒤 true로)
+const AT_ON=false,AT_API='https://peecbldejsqbtmcfjhxc.supabase.co/functions/v1/alimtalk-quote';
+if(AT_ON&&$('sqAtWrap')){$('sqAtWrap').classList.remove('hidden');try{const v=localStorage.getItem('sqAtPhone');if(v)$('sqAtPhone').value=v}catch(e){}}
 const BIZ_ID='',BIZ_EVENT='quote'; // 채널 검색용 아이디(@ 뒤) — 챗봇 '견적상담' 블록 이벤트 이름
 function sqLink(st){const x=S.share,d=new Date(),g=($('sqMemo')&&$('sqMemo').value.trim().slice(0,400))||'';return SEND_URL+'#q='+enc({...x,n:st,r:1,...(g?{g}:{}),h:(typeof pmode=='undefined'||pmode!='pick')?(S.hook||''):'',d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`})}
 // 누르는 순간 바로 복사하고 카카오톡을 열어요 (기다리는 동안 복사가 막히지 않게 링크는 창을 열 때 미리 만들어둠)
@@ -1142,6 +1146,9 @@ if($('sqKakao'))$('sqKakao').addEventListener('click',()=>{const st=$('sqStore')
   if(code)try{history.replaceState(history.state,'',location.pathname.replace(/\/?$/,'/')+'g/'+code)}catch(e){}
   // 챗봇 웰컴 블록이 채팅방 입장 때 이 견적을 찾아 링크를 보내요
   if(code)try{const mk='https://peecbldejsqbtmcfjhxc.supabase.co/functions/v1/kakao-quote-skill?mark=1&b='+BRAND+'&c='+code+'&s='+encodeURIComponent(st.slice(0,60));if(!(navigator.sendBeacon&&navigator.sendBeacon(mk)))fetch(mk,{method:'POST',mode:'no-cors',keepalive:true})}catch(e){}
+  // 알림톡: 번호를 적었으면 채널 이름으로 견적서 링크를 보내요
+  const atp=AT_ON&&$('sqAtPhone')?$('sqAtPhone').value.replace(/\D/g,''):'';
+  if(code&&/^01[016789]\d{7,8}$/.test(atp))try{localStorage.setItem('sqAtPhone',$('sqAtPhone').value.trim());const ab=new Blob([JSON.stringify({b:BRAND,c:code,s:st.slice(0,40),p:atp})],{type:'text/plain;charset=utf-8'});if(!(navigator.sendBeacon&&navigator.sendBeacon(AT_API,ab)))fetch(AT_API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:ab}).catch(()=>{});m.innerHTML='✓ 견적서가 담당자에게 전달됐어요!<br>카카오톡으로 견적서 링크도 보내드렸어요.'}catch(e){}
   const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
   // 아이폰: 카카오 공식 상담 링크(bizmessage)로 열고 견적 코드를 챗봇에 넘겨요 → 챗봇이 채팅방에 견적서 링크를 띄워요
   if(IOS&&code&&BIZ_ID){sessionStorage.setItem('sqBack',keep);try{history.replaceState(history.state,'',keep)}catch(e){}location.href='https://bizmessage.kakao.com/chat/open/@'+BIZ_ID+'?bot=true&event='+BIZ_EVENT+'&extra=q_'+code}
