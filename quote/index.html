@@ -127,6 +127,7 @@ input[type=text]:focus,input[type=url]:focus,select:focus{border-color:var(--pu)
       <div class="fbtn" id="fBtns"><button type="button" class="btn" id="fYes">네, 맞아요</button><button type="button" class="btn ghost" id="fNo">아니에요, 다시 찾기</button></div>
       <p class="fok hidden" id="fOk">✓ 매장을 확인했어요</p></div>
     <div class="stats hidden" id="findStats"></div>
+    
     <div class="manual hidden" id="manual"><p class="mk">매장 정보를 직접 넣어주세요</p>
     <label class="field"><span>주소</span><input type="text" id="addrIn" placeholder="예) 서울 마포구 양화로 49 (동네만 적어도 돼요)" autocomplete="off"></label>
     <label class="field admin-only"><span>매장 링크</span><input type="url" id="link" placeholder="자동으로 들어가요"></label>
@@ -854,6 +855,7 @@ function SW(){const t=D.st||{};const f={};
 function showStats(loading){const t=D.st||{};const f=SW(),c=(ok,bad)=>bad?'bad':ok?'ok':'';const n=v=>Number(v).toLocaleString('ko-KR');
   const L=loading?'불러오는 중':'-';
   const it=[
+   ['네이버 방문자 리뷰',t.naverVisitor!=null?n(t.naverVisitor)+'개':null,c(t.naverVisitor>=300,f.revWeak),''],
    ['네이버 블로그 리뷰',t.naverBlogReview!=null?n(t.naverBlogReview)+'개':t.blog!=null?n(t.blog)+'개':null,c(f.blogGood,f.blogWeak),t.blog30!=null?`최근 한 달 블로그 ${t.blog30}개`:''],
    ['네이버 별점',t.naverScore?t.naverScore+'점':null,c(t.naverScore>=4.5,t.naverScore&&t.naverScore<4.2),''],
    ['카카오맵 별점',t.kakao?t.kakao.rating+'점':null,t.kakao?c(t.kakao.rating>=4.3,t.kakao.rating<4):'',t.kakao&&t.kakao.count!=null?`평가 ${n(t.kakao.count)}건`:'']
@@ -862,6 +864,10 @@ function showStats(loading){const t=D.st||{};const f=SW(),c=(ok,bad)=>bad?'bad':
   const sh=it.filter(x=>x[0].startsWith('카카오')||x[1]!=null);
   $('findStats').style.gridTemplateColumns=sh.length==1?'minmax(0,260px)':`repeat(${Math.min(sh.length,4)},minmax(0,1fr))`;
   $('findStats').innerHTML=sh.map(([a,b,cl,sm])=>`<div><small>${a}</small><b class="${b==null?'na':cl}">${esc(b??L)}</b>${sm?`<small>${esc(sm)}</small>`:''}</div>`).join('');$('findStats').classList.remove('hidden')}
+// 담당자: 네이버 리뷰 수 직접 입력 → 진단 반영
+if($('nvVis')){const nv=()=>{D.st=D.st||{};const v=$('nvVis').value,b=$('nvBlog').value;D.st.naverVisitor=v===''?null:+v;D.st.naverBlogReview=b===''?null:+b;if(b!=='')D.st.blog=+b;showStats();autoAnswer();const r=document.querySelector('.step.res');if(r&&!r.classList.contains('hidden'))render()};
+  ['input','change'].forEach(e=>{$('nvVis').addEventListener(e,nv);$('nvBlog').addEventListener(e,nv)});
+  $('nvOpen').addEventListener('click',()=>{const q=(D.kp&&D.kp.name)||S.name||$('name').value||'';window.open('https://map.naver.com/p/search/'+encodeURIComponent(q),'_blank','noopener')})}
 function autoAnswer(){const t=D.st;if(!t)return;
   if(t.naverVisitor!=null){const v=t.naverVisitor<50?'0':t.naverVisitor<300?'1':'2';const r=document.querySelector(`[name=reviews][value="${v}"]`);if(r)r.checked=true}
   if(t.kakao&&t.kakao.rating<4)$('lowRating').checked=true}
@@ -880,8 +886,8 @@ async function autoFind(){
   const found=np||kp;
   if(kp&&kp.category)guessType(kp.category+' '+q);
   const rt=kp&&parseFloat(String(kp.rating||''));if(rt&&rt<4)$('lowRating').checked=true;
-  D.st=null;$('findStats').classList.add('hidden');$('found').classList.add('hidden');
-  if(found){ldShow('리뷰·블로그·별점을 분석하고 있어요');run('storeStats',(found&&found.name)||q,(kp&&kp.address)||(np&&np.address)||'').then(x=>{ldHide();if($('name').value.trim()!==q||!x)return;D.st=x;showStats();autoAnswer()}).catch(()=>{ldHide();if($('name').value.trim()===q)showStats()})}else ldHide();
+  D.st=null;if($('nvVis')){$('nvVis').value='';$('nvBlog').value=''}$('findStats').classList.add('hidden');$('found').classList.add('hidden');
+  if(found){ldShow('리뷰·블로그·별점을 분석하고 있어요');run('storeStats',(found&&found.name)||q,(kp&&kp.address)||(np&&np.address)||'').then(x=>{ldHide();if($('name').value.trim()!==q||!x)return;D.st=x;showStats();autoAnswer();if($('nvVis')&&($('nvVis').value!==''||$('nvBlog').value!==''))$('nvVis').dispatchEvent(new Event('input'))}).catch(()=>{ldHide();if($('name').value.trim()===q)showStats()})}else ldHide();
   if(found){st.className='st';st.textContent='';$('fName').textContent=(kp&&kp.name)||found.name;$('fAddr').textContent=(kp&&kp.address)||found.address||'-';$('fCat').textContent=(kp&&kp.category)||$('type').value;
     $('found').classList.remove('hidden'),$('nameHint').classList.add('hidden');$('fBtns').classList.remove('hidden');$('fOk').classList.add('hidden');showStats(true)}
   else if(np===undefined&&kp===undefined){st.className='st';st.textContent='매장명으로 네이버 지도 링크를 넣어뒀어요. 정확한 링크가 있으면 바꿔 넣어주세요.'}
