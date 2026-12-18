@@ -27,7 +27,7 @@
   .vialine{font-size:13.5px;color:#4a4466;background:#f3f0ff;border-radius:999px;padding:7px 14px;margin:4px 0 10px;display:inline-block}
   .agvia{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed #b9aef0}
   .agvia b{display:block;font-size:14.5px;color:#3f2f9a}.agvia span{display:block;font-size:13px;color:#4a4466;margin-top:2px}
-  .aglink{display:block;grid-column:1/-1;text-align:center;margin:2px 0 6px;font-size:16px;font-weight:600;color:var(--pt);text-decoration:underline;text-underline-offset:4px}
+  .aglink{display:block;justify-self:center;grid-column:1/-1;width:fit-content;margin:4px auto 8px;padding:10px 22px;border:1.5px solid var(--pt);border-radius:999px;font-size:15px;font-weight:700;color:var(--pt);text-decoration:none;background:transparent}.aglink:hover{background:var(--pt);color:#fff}
   .agbox{background:#f3f0ff;border:1.5px solid #b9aef0;border-radius:14px;padding:14px 16px;margin:8px 0 14px}
   .agt{font-weight:800;font-size:16px;color:#3f2f9a}
   .agbox .ln{display:block}
@@ -370,7 +370,7 @@ function renderHome(){
     if (g.title) list.appendChild(el('div', {class:'grp'}, [el('b', {text:g.title}), g.desc ? el('span', {text:g.desc}) : null]));
     items.forEach(f => list.appendChild(card(f)));
     if (g.id === 'basic' && !AG_PARAM && !VIA_CODE && !CONFIG.adminMode) // 사장님 링크: 기본 정보 바로 아래에 대행사 입구
-      list.appendChild(el('a', {class:'aglink', href: location.pathname + '?agency=form', text:'대행사는 여기 클릭해주세요!'}));
+      list.appendChild(el('a', {class:'aglink', href: location.pathname + '?agency=form', text:'대행사는 여기로 →'}));
   });
   // 사장님 화면에서 '대행사이시면' 누르고 들어오면 대행사 정보 신청서를 바로 열기 (처음 한 번)
   if (AG_PARAM && AG_Q.get('agency') === 'form' && !window.__agOpened && !agencyInfo().done){ window.__agOpened = true; setTimeout(() => openForm('agency_basic'), 0); }
