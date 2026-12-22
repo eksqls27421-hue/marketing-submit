@@ -381,7 +381,7 @@ body.admin .fab{display:block}.fab small{display:block;font-weight:400;font-size
 </style>
 <!--ADM--><div class="ov boxov" id="box" role="dialog" aria-modal="true" aria-label="보관함·설정"><div class="box boxpan">
  <div class="boxhd"><b>보관함 · 설정</b><button class="btn ghost" id="boxClose" type="button">닫기</button></div>
- <h3 class="boxh">단가표</h3><div class="sbar" id="sheetBar"><span><b>단가표 시트</b> <small id="sbSt">불러오는 중…</small></span><span class="sbb"><a class="hidden" id="sbOpen" target="_blank" rel="noopener">시트 열기</a><button type="button" id="sbReload">다시 불러오기</button></span></div>
+ <h3 class="boxh">단가표</h3><div class="sbar" id="sheetBar"><span><b>단가표 시트</b> <small id="sbSt">불러오는 중…</small></span><span class="sbb"><a class="hidden" id="sbOpen" target="_blank" rel="noopener">시트 열기</a><button type="button" class="hidden" id="pnOpen">변경·비고 보기</button><button type="button" id="sbReload">다시 불러오기</button></span></div>
 <style>.sbar{display:none;max-width:760px;margin:12px auto 0;padding:10px 14px;border:1px dashed var(--line);border-radius:14px;background:var(--card);font-size:14px;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.sbar small{color:var(--mute);font-size:13px}.sbb{display:flex;gap:6px}.sbb a,.sbb button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink);text-decoration:none;cursor:pointer;min-height:34px;display:inline-flex;align-items:center}</style>
  <h3 class="boxh">견적 보관함 <button type="button" class="boxre" id="boxReload">새로고침</button></h3>
  <div class="boxf" id="boxF"><button data-k="" aria-pressed="true">전체</button><button data-k="사장님이 보냄" aria-pressed="false">번호 남김</button><button data-k="카톡으로 보냄" aria-pressed="false">카톡으로 보냄</button><button data-k="결제용 링크" aria-pressed="false">결제용 링크</button><button data-k="사장님이 본 견적" aria-pressed="false">사장님이 본 견적</button></div>
@@ -393,6 +393,8 @@ body.admin .fab{display:block}.fab small{display:block;font-weight:400;font-size
 .boxf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.boxf button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13.5px;cursor:pointer;color:var(--ink)}.boxf button[aria-pressed=true]{background:var(--pu);color:#fff;border-color:var(--pu)}
 .boxlist{display:grid;gap:8px}.bxi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.bxi .t{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}.bxi .k{border-radius:999px;padding:2px 9px;font-weight:700;font-size:12px;background:var(--soft);color:var(--pu2)}.bxi .k.send{background:#fff1d6;color:#8a5a00}.bxi .k.pay{background:#e3f4ea;color:#1a7a4c}
 .bxi .s{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-weight:800;font-size:16px}.bxi .it{white-space:pre-line;font-size:13px;color:var(--mute);margin-top:4px}.bxi .m{font-size:13.5px;margin-top:4px}.bxi a{font-size:14px;font-weight:700;color:var(--pu2)}.bxdel{margin-left:auto;border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}.bxdel.sure{border-color:#c62828;color:#fff;background:#c62828}.bxa{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.bxa button{border:none;background:var(--pu);color:#fff;border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:700;cursor:pointer}</style><!--/ADM-->
+<!--ADM--><div class="ov" id="pn" role="dialog" aria-modal="true" aria-labelledby="pnTitle"><div class="box pnbox"><p id="pnTitle"></p><div id="pnBody"></div><button class="btn" id="pnOk" type="button">확인했어요</button></div></div>
+<style>#pn{z-index:12}.pnbox{max-width:460px!important;text-align:left}#pnTitle{margin:0 0 4px;font-weight:900;font-size:21px}#pnBody h4{margin:16px 0 6px;font-size:14px;color:var(--mute)}#pnBody ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}#pnBody li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.5}#pnBody li small,#pnBody s{color:var(--mute);font-size:13px}#pnBody .pnn li{background:#fff8e1;border-color:#f3d27a;color:#3d2f00}#pnBody .pnn small{color:#8a6100}#pnBody .pnn p{margin:4px 0 0;white-space:pre-wrap}#pnBody .pnn i{font-style:normal;font-size:12px;font-weight:700;background:#c62828;color:#fff;border-radius:999px;padding:2px 8px;margin-right:6px}#pnOk{margin-top:16px;width:100%}</style><!--/ADM-->
 <div class="ov" id="sq" role="dialog" aria-modal="true" aria-label="카카오톡으로 상담받기"><div class="box sqbox">
   <p style="margin:0;font-weight:900;font-size:21px">카카오톡으로 바로 상담받기</p><p class="note" style="margin:4px 0 14px">보고 계신 견적서를 카카오톡으로 받아보세요.</p>
   <label class="sqf">매장명<input id="sqStore" autocomplete="organization" placeholder="예) 우리동네 고깃집 망원점"></label>
@@ -1251,16 +1253,40 @@ if($('boxList'))$('boxList').addEventListener('click',async e=>{const d=e.target
 if($('boxBtn')){$('boxBtn').addEventListener('click',()=>{$('box').classList.add('on');boxLoad()});$('boxClose').addEventListener('click',()=>$('box').classList.remove('on'));
   $('boxReload').addEventListener('click',boxLoad);$('boxF').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;boxK=b.dataset.k;$('boxF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));boxDraw()})}
 
+// ===== 담당자: 단가표 변경 알림 + 비고 팝업 (2026-12-22) =====
+const PN_KEY=BRAND+'PriceSeen';let pnSig='',pnLast=0;
+function pnSeen(){try{return JSON.parse(localStorage.getItem(PN_KEY)||'null')}catch(e){return null}}
+function pnNotes(r){return(r.items||[]).filter(x=>x.note&&x.use!==false)}
+function pnMakeSig(r){return JSON.stringify([(r.changes||[]).map(c=>[c.n,c.t]),pnNotes(r).map(x=>[x.id,x.note])])}
+function pnFresh(r){const s=pnSeen(),ch=r.changes||[];
+  if(!s){const lim=new Date(Date.now()+9*36e5-7*864e5).toISOString().slice(0,16).replace('T',' ');return{ch:ch.filter(c=>c.t>=lim),nt:pnNotes(r)}}
+  return{ch:ch.filter(c=>c.t>s.t||(c.t==s.t&&c.n>s.n)),nt:pnNotes(r).filter(x=>(s.notes||{})[x.id]!==x.note)}}
+function pnShow(r,all){const f=pnFresh(r),ch=(all?r.changes||[]:f.ch).slice().reverse(),nt=pnNotes(r),isNew=new Set(f.nt.map(x=>x.id));
+  $('pnTitle').textContent=!all&&f.ch.length?'단가표가 변경됐어요':!all&&f.nt.length?'단가표 비고를 확인해주세요':'단가표 변경·비고';
+  const li=c=>`<li><b>${esc(c.name)}</b> <small>${esc(c.f)} · ${esc(c.t.slice(5))}</small><br>${c.a?`<s>${esc(c.a)}</s> → `:''}<strong>${esc(c.b||'삭제됨')}</strong></li>`;
+  $('pnBody').innerHTML=(nt.length?`<h4>비고 · 특이사항</h4><ul class="pnn">${nt.map(x=>`<li>${isNew.has(x.id)?'<i>새 글</i>':''}<b>${esc(x.name)}</b> <small>${x.price==null?'협의':won(x.price)}</small><p>${esc(x.note)}</p></li>`).join('')}</ul>`:'')
+    +(ch.length?`<h4>${all?'최근 30일 변경':'바뀐 단가'}</h4><ul>${ch.map(li).join('')}</ul>`:'')||'<p class="note">최근 30일 동안 바뀐 단가와 비고가 없어요.</p>';
+  $('pn').classList.add('on')}
+function priceNews(r){if(!r.staff||!Array.isArray(r.changes))return;pnSig=pnMakeSig(r);pnLast=Date.now();$('pnOpen').classList.remove('hidden');
+  if(SHARED_ON)return;const f=pnFresh(r);if(f.ch.length||f.nt.length)pnShow(r,false)}
+$('pnOk').addEventListener('click',()=>{const r=PSRC||{},ch=r.changes||[],l=ch[ch.length-1],s=pnSeen()||{t:'',n:0},m={};pnNotes(r).forEach(x=>m[x.id]=x.note);
+  try{localStorage.setItem(PN_KEY,JSON.stringify({t:l?l.t:s.t,n:l?l.n:s.n,notes:m}))}catch(e){}$('pn').classList.remove('on')});
+$('pnOpen').addEventListener('click',()=>{if(PSRC)pnShow(PSRC,true)});
+async function pnPoll(){if(document.hidden||!pnSig||$('lock')||SHARED_ON||Date.now()-pnLast<60000)return;pnLast=Date.now();
+  try{let pw='';try{pw=localStorage.getItem(BRAND+'StaffPw')||''}catch(e){}const r=await run('quotePrices',BRAND,pw);if(r&&r.staff&&Array.isArray(r.changes)&&pnMakeSig(r)!==pnSig)loadPrices(pw)}catch(e){}}
+setInterval(pnPoll,180000);document.addEventListener('visibilitychange',pnPoll);
+
 // ===== 단가표: 구글 시트에서 불러오기 (시트를 고치면 1분 안에 반영) =====
 function applyPrices(items){const m={};items.forEach(x=>m[x.id]=x);
   [BASE,P].forEach(arr=>{for(let i=arr.length-1;i>=0;i--){const p=arr[i],x=m[p.id];if(!x)continue;
     if(x.use===false){arr.splice(i,1);continue}
     ['name','unit','pt'].forEach(k=>{if(x[k])p[k]=x[k]});
     if(!p.neg&&'price' in x)p.price=x.price;if(p.neg&&x.nb)p.nb=x.nb;
-    ['own','cost','ownCost','costNote','vendor','margin'].forEach(k=>{if(k in x)p[k]=x[k]===''?null:x[k]})}})}
+    ['own','cost','ownCost','costNote','vendor','margin','note'].forEach(k=>{if(k in x)p[k]=x[k]===''?null:x[k]})}})}
 async function loadPrices(pw){const st=$('sbSt');if(st)st.textContent='불러오는 중…';
   try{const r=await run('quotePrices',BRAND,pw||'');if(!r||!r.items||!r.items.length)throw 0;PSRC=r;applyPrices(r.items);
     if(st)st.textContent=r.updated+' 수정본 반영 · 시트를 고치면 1분 안에 바뀌어요';
+    try{priceNews(r)}catch(e){}
     if($('sbOpen')&&r.url){$('sbOpen').href=r.url;$('sbOpen').classList.remove('hidden')}
     try{ptable()}catch(e){}
     if(typeof pmode!='undefined'&&pmode=='pick'){if(typeof renderPick=='function'){renderPick();drawPick()}}else if(cur==STEPS.length-1&&!SHARED_ON)render();
