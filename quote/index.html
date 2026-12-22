@@ -365,14 +365,14 @@ s.og{color:#b3acd0;font-weight:400;font-size:13px;margin-right:6px}.fr{color:#1a
 </style>
 
 <div class="ov" id="sq" role="dialog" aria-modal="true" aria-label="카카오톡으로 상담받기"><div class="box sqbox">
-  <p style="margin:0;font-weight:900;font-size:21px">카카오톡으로 바로 상담받기</p><p class="note" style="margin:4px 0 14px">지금 보고 계신 견적서를 담당자에게 보내드려요.</p>
+  <p style="margin:0;font-weight:900;font-size:21px">카카오톡으로 바로 상담받기</p><p class="note" style="margin:4px 0 14px">보고 계신 견적서를 카카오톡으로 받아보세요.</p>
   <label class="sqf">매장명<input id="sqStore" autocomplete="organization" placeholder="예) 우리동네 고깃집 망원점"></label>
   <label class="sqf">고민거리가 있다면 편하게 적어주세요 <span style="font-weight:400;color:var(--mute)">(선택)</span><textarea id="sqMemo" rows="3" placeholder="예) 주말엔 괜찮은데 평일 저녁이 너무 비어요"></textarea></label>
   <label class="sqf hidden" id="sqAtWrap">휴대폰 번호 <span style="font-weight:400;color:var(--mute)">(견적서를 카카오톡으로 보내드려요)</span><input id="sqAtPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-1234-5678"></label>
-  <ol class="sqsteps"><li>노란 버튼을 누르면 <b>견적서가 담당자에게 바로 전달</b>돼요</li><li>열린 카카오톡에 <b>"상담 원해요"처럼 한마디만</b> 남겨주세요 <small style="display:block;color:var(--mute)">견적 링크도 복사돼 있어서, 붙여넣으면 더 빨리 확인해요</small></li></ol>
+  <ol class="sqsteps"><li>노란 버튼을 누르면 <b>카카오톡 채팅방이 열려요</b> <small style="display:block;color:var(--mute)">담당자에게도 견적서가 함께 전달돼요</small></li><li>열린 카카오톡 채팅방에 <b>"견적"</b>이라고 보내주세요 <small style="display:block;color:var(--mute)">견적서 링크를 바로 답장해 드려요. 복사된 문구를 붙여넣어 보내도 돼요</small></li></ol>
   <button class="btn sqkakao hidden" id="sqShare" type="button">📷 견적서 사진으로 카톡 보내기</button>
   <p class="note sqshhelp hidden" id="sqShHelp">공유 창에서 <b>카카오톡 → 담당자 채팅방</b>을 고르면 견적서 사진과 링크가 같이 보내져요. 채팅방이 목록에 없으면 아래 버튼으로 채팅방을 먼저 열어주세요.</p>
-  <button class="btn sqkakao" id="sqKakao" type="button">견적 복사하고 카카오톡 열기</button>
+  <button class="btn sqkakao" id="sqKakao" type="button">카카오톡 열고 견적서 받기</button>
   <p class="sqmsg" id="sqMsg"></p>
   <details class="sqph" id="sqPh"><summary>카톡 말고 전화로 받을래요</summary>
   <label class="sqf">연락받을 번호<input id="sqPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
@@ -1139,8 +1139,8 @@ if($('sqKakao'))$('sqKakao').addEventListener('click',()=>{const st=$('sqStore')
   const copied=copyTxt(txt);
   // 카톡으로 넘어가도 끊기지 않게 (아이폰은 페이지를 떠나면 보내던 요청이 끊겨요)
   sqBeacon(st,memo,longUrl);
-  m.className='sqmsg ok';m.innerHTML='✓ 견적서가 담당자에게 전달됐어요!<br>카카오톡에 한마디만 남겨주시면 바로 연락드릴게요.'+(copied?'<br><small>(견적 링크도 복사돼 있어요)</small>':'<br><small style="word-break:break-all">'+esc(url)+'</small>');
-  SQ.sent=true;$('sqKakao').textContent='다시 복사하고 카카오톡 열기';
+  m.className='sqmsg ok';m.innerHTML='✓ 견적서가 담당자에게 전달됐어요!<br>열린 채팅방에 <b>"견적"</b>이라고 보내주시면 견적서 링크가 바로 와요.'+(copied?'<br><small>(견적 링크도 복사돼 있어요)</small>':'<br><small style="word-break:break-all">'+esc(url)+'</small>');
+  SQ.sent=true;$('sqKakao').textContent='카카오톡 다시 열기';
   // 카카오 채널 채팅에 '이전 페이지'로 견적 주소가 같이 찍히게, 여는 순간만 주소에 견적 코드를 붙여둠
   const code=(url.match(/^https:\/\/is\.gd\/([A-Za-z0-9_-]+)$/)||[])[1],keep=location.href;
   if(code)try{history.replaceState(history.state,'',location.pathname.replace(/\/?$/,'/')+'g/'+code)}catch(e){}
