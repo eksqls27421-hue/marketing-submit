@@ -398,7 +398,7 @@ body.admin .fab{display:block}.fab small{display:block;font-weight:400;font-size
   <label class="sqf">매장명<input id="sqStore" autocomplete="organization" placeholder="예) 우리동네 고깃집 망원점"></label>
   <label class="sqf">고민거리가 있다면 편하게 적어주세요 <span style="font-weight:400;color:var(--mute)">(선택)</span><textarea id="sqMemo" rows="3" placeholder="예) 주말엔 괜찮은데 평일 저녁이 너무 비어요"></textarea></label>
   <label class="sqf hidden" id="sqAtWrap">휴대폰 번호 <span style="font-weight:400;color:var(--mute)">(견적서를 카카오톡으로 보내드려요)</span><input id="sqAtPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-1234-5678"></label>
-  <ol class="sqsteps"><li>노란 버튼을 누르면 <b>카카오톡 채팅방이 열려요</b> <small style="display:block;color:var(--mute)">담당자에게도 견적서가 함께 전달돼요</small></li><li>열린 카카오톡 채팅방에 <b>"견적"</b>이라고 보내주세요 <small style="display:block;color:var(--mute)">견적서 링크를 바로 답장해 드려요. 복사된 문구를 붙여넣어 보내도 돼요</small></li></ol>
+  <ol class="sqsteps"><li>노란 버튼을 누르면 <b>카카오톡 채팅방이 열려요</b> <small style="display:block;color:var(--mute)">담당자에게도 견적서가 함께 전달돼요</small></li><li>채팅방에 <b>견적서 링크가 자동으로 와요</b> <small style="display:block;color:var(--mute)">따로 입력하지 않으셔도 돼요. 궁금한 점은 그 채팅방에 편하게 남겨주세요</small></li></ol>
   <button class="btn sqkakao hidden" id="sqShare" type="button">📷 견적서 사진으로 카톡 보내기</button>
   <p class="note sqshhelp hidden" id="sqShHelp">공유 창에서 <b>카카오톡 → 담당자 채팅방</b>을 고르면 견적서 사진과 링크가 같이 보내져요. 채팅방이 목록에 없으면 아래 버튼으로 채팅방을 먼저 열어주세요.</p>
   <button class="btn sqkakao" id="sqKakao" type="button">카카오톡 열고 견적서 받기</button>
@@ -1149,6 +1149,7 @@ const KAKAO_CHAT='https://pf.kakao.com/_BxhYvX/chat';
 // 알림톡: 카톡 버튼 누르면 입력한 번호로 채널 이름의 견적서 링크 알림톡을 보내요 (템플릿 승인·서버 키 등록 뒤 true로)
 const AT_ON=false,AT_API='https://peecbldejsqbtmcfjhxc.supabase.co/functions/v1/alimtalk-quote';
 if(AT_ON&&$('sqAtWrap')){$('sqAtWrap').classList.remove('hidden');try{const v=localStorage.getItem('sqAtPhone');if(v)$('sqAtPhone').value=v}catch(e){}}
+const BOT_ID='위펀플랜'; // 카카오 채널 검색용 아이디 — 챗봇 말 보내기 링크에 써요
 const BIZ_ID='',BIZ_EVENT='quote'; // 채널 검색용 아이디(@ 뒤) — 챗봇 '견적상담' 블록 이벤트 이름
 function sqLink(st){const x=S.share,d=new Date(),g=($('sqMemo')&&$('sqMemo').value.trim().slice(0,400))||'';return SEND_URL+'#q='+enc({...x,n:st,r:1,...(g?{g}:{}),h:(typeof pmode=='undefined'||pmode!='pick')?(S.hook||''):'',d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`})}
 // 누르는 순간 바로 복사하고 카카오톡을 열어요 (기다리는 동안 복사가 막히지 않게 링크는 창을 열 때 미리 만들어둠)
@@ -1178,7 +1179,7 @@ if($('sqKakao'))$('sqKakao').addEventListener('click',()=>{const st=$('sqStore')
   const copied=copyTxt(txt);
   // 카톡으로 넘어가도 끊기지 않게 (아이폰은 페이지를 떠나면 보내던 요청이 끊겨요)
   sqBeacon(st,memo,longUrl);
-  m.className='sqmsg ok';m.innerHTML='✓ 견적서가 담당자에게 전달됐어요!<br>열린 채팅방에 <b>"견적"</b>이라고 보내주시면 견적서 링크가 바로 와요.'+(copied?'<br><small>(견적 링크도 복사돼 있어요)</small>':'<br><small style="word-break:break-all">'+esc(url)+'</small>');
+  m.className='sqmsg ok';m.innerHTML='✓ 견적서가 담당자에게 전달됐어요!<br>열린 채팅방에 견적서 링크가 자동으로 와요.'+(copied?'<br><small>(견적 링크도 복사돼 있어요)</small>':'<br><small style="word-break:break-all">'+esc(url)+'</small>');
   SQ.sent=true;$('sqKakao').textContent='카카오톡 다시 열기';
   // 카카오 채널 채팅에 '이전 페이지'로 견적 주소가 같이 찍히게, 여는 순간만 주소에 견적 코드를 붙여둠
   const code=(url.match(/^https:\/\/is\.gd\/([A-Za-z0-9_-]+)$/)||[])[1],keep=location.href;
@@ -1191,6 +1192,7 @@ if($('sqKakao'))$('sqKakao').addEventListener('click',()=>{const st=$('sqStore')
   const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
   // 아이폰: 카카오 공식 상담 링크(bizmessage)로 열고 견적 코드를 챗봇에 넘겨요 → 챗봇이 채팅방에 견적서 링크를 띄워요
   if(IOS&&code&&BIZ_ID){sessionStorage.setItem('sqBack',keep);try{history.replaceState(history.state,'',keep)}catch(e){}location.href='https://bizmessage.kakao.com/chat/open/@'+BIZ_ID+'?bot=true&event='+BIZ_EVENT+'&extra=q_'+code}
+  else if(SQ_MOB&&code&&BOT_ID){sessionStorage.setItem('sqBack',keep);location.href='https://pf.kakao.com/talk/bot/@'+encodeURIComponent(BOT_ID)+'/'+encodeURIComponent('견적 q_'+code)}   // 휴대폰(아이폰 포함): 챗봇 말 보내기 링크 → "견적 q_코드"가 자동으로 보내지고 챗봇이 견적서 링크를 답장해요 (12-22)
   else if(SQ_MOB){sessionStorage.setItem('sqBack',keep);location.href=KAKAO_CHAT}   // 휴대폰은 같은 창에서 열어야 카카오톡 앱이 바로 떠요
   else{const w=window.open(KAKAO_CHAT,'_blank');if(!w)location.href=KAKAO_CHAT}
   if(code)setTimeout(()=>{try{history.replaceState(history.state,'',keep)}catch(e){}},4000)});
