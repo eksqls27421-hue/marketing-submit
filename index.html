@@ -544,7 +544,8 @@ function renderField(f){
     case 'email':    return fieldBox(f, el('input', {type:'email', name:f.key, inputmode:'email', autocomplete:'email', placeholder:ph, value: f.remember ? (remembered(f.key)) : ''}));
     case 'url': {
       const uin = linkInput(el('input', {type:'url', name:f.key, inputmode:'url', placeholder:ph}));
-      if (f.auto === 'kakao'){ uin.dataset.kakao = '1'; uin.addEventListener('input', () => { uin.dataset.auto = ''; }); }
+      if (f.auto === 'kakao'){ uin.dataset.kakao = '1'; uin.addEventListener('input', () => { uin.dataset.auto = ''; });
+        uin.addEventListener('change', () => { if (/kakao|kko\.to/.test(uin.value)) autoFillKakao(); }); } // 링크를 직접 넣으면 그 매장 기준으로 다시 채움
       const kids = [uin];
       if (f.search) kids.push(el('div', {class:'linkrow'}, [el('a', {class:'search-link', 'data-engine': f.search, target:'_blank', rel:'noopener', href:'#', text: f.search === 'kakao' ? '🔍 카카오맵에서 찾기' : f.search === 'google' ? '🔍 구글 지도에서 찾기' : '🔍 네이버에서 찾기'}), el('span', {class:'st' + (f.auto === 'kakao' ? ' kakaoSt' : ''), text: f.search === 'google' ? '구글 지도 → 매장 → 공유 → 링크 복사 후 붙여넣으시면 됩니다.' : '매장 페이지 → 공유 → 복사 후 그대로 붙여넣으시면 링크만 자동으로 남습니다.'})]));
       return fieldBox(f, ...kids);
@@ -664,8 +665,10 @@ let lastAuto = '';
 async function autoFillKakao(){
   if (!current || !current.fields.some(f => f.kakao)) return;
   const q = storeNameNow(); const fid = current.id;
-  if (q.length < 2 || q + '|' + fid === lastAuto) return;
-  lastAuto = q + '|' + fid;
+  const kIn = document.querySelector('input[data-kakao="1"]');
+  const kLink = kIn && kIn.dataset.auto !== '1' ? kIn.value.trim() : ''; // 매장이 직접 넣은 카카오맵 링크
+  if (q.length < 2 || q + '|' + fid + '|' + kLink === lastAuto) return;
+  lastAuto = q + '|' + fid + '|' + kLink;
   const form = $('theForm');
   const apply = r => {
     if (r && r.vals && storeNameNow() === q && current && current.id === fid) Object.keys(r.vals).forEach(k => {
@@ -678,10 +681,10 @@ async function autoFillKakao(){
   const st = aiUI && document.contains(aiUI.st) ? aiUI.st : null;
   const say = t => { if (st && current && current.id === fid) st.textContent = t; };
   say('🔎 매장 정보 찾는 중… (주소·영업시간)');
-  try { apply(await run('autoFill', fid, q, acode())); } catch (e){ codeExpired(e); }
+  try { apply(await run('autoFill', fid, q, acode(), '', kLink)); } catch (e){ codeExpired(e); }
   if (current && current.fields.some(f => (f.tr && f.from === '__store') || f.kakao === 'addressEn' || f.kakao === 'addressCn')){
     say('🔤 영문·중국어로 바꾸는 중…');
-    try { apply(await run('autoFill', fid, q, acode(), 'tr')); } catch (e){}
+    try { apply(await run('autoFill', fid, q, acode(), 'tr', kLink)); } catch (e){}
   }
   say('매장명만 넣고 누르면 빈칸을 자동으로 채워드립니다. 채운 내용은 꼭 확인하고 수정해 주시기 바랍니다.');
   // 중국 양식은 매장명만 넣으면 AI 칸(매장명 영문·중국어, 어필 포인트, 키워드 등)까지 자동으로 채움
